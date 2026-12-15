@@ -1,0 +1,69 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import type { ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+
+import { colors, gradients, spacing } from '@/constants/theme';
+
+type Props = {
+  children: ReactNode;
+  /** Wrap content in a ScrollView (default true). */
+  scroll?: boolean;
+  /** Use the soft background gradient. */
+  gradient?: keyof typeof gradients;
+  padded?: boolean;
+  edges?: Edge[];
+  contentStyle?: ViewStyle;
+  /** Avoid the keyboard (screens with text inputs). */
+  keyboard?: boolean;
+};
+
+/** Standard page wrapper: safe area, background, padding, optional scroll. */
+export function Screen({
+  children,
+  scroll = true,
+  gradient,
+  padded = true,
+  edges = ['top'],
+  contentStyle,
+  keyboard = false,
+}: Props) {
+  const inner = scroll ? (
+    <ScrollView
+      contentContainerStyle={[padded && styles.padded, styles.scrollContent, contentStyle]}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}>
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.flex, padded && styles.padded, contentStyle]}>{children}</View>
+  );
+
+  const body = keyboard ? (
+    <KeyboardAvoidingView
+      style={styles.flex}
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {inner}
+    </KeyboardAvoidingView>
+  ) : (
+    inner
+  );
+
+  return (
+    <View style={styles.root}>
+      {gradient && (
+        <LinearGradient colors={gradients[gradient]} style={StyleSheet.absoluteFill} />
+      )}
+      <SafeAreaView style={styles.flex} edges={edges}>
+        {body}
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.background },
+  flex: { flex: 1 },
+  padded: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg },
+  scrollContent: { paddingBottom: spacing.xxxl, flexGrow: 1 },
+});

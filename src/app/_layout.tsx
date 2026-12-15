@@ -1,0 +1,63 @@
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { LoadingState } from '@/components/StateViews';
+import { colors } from '@/constants/theme';
+import { SessionProvider, useSession } from '@/providers/SessionProvider';
+
+export default function RootLayout() {
+  return (
+    <SafeAreaProvider>
+      <SessionProvider>
+        <StatusBar style="dark" />
+        <RootNavigator />
+      </SessionProvider>
+    </SafeAreaProvider>
+  );
+}
+
+/**
+ * Route guards:
+ *  - signed out              → welcome, sign-in, sign-up
+ *  - signed in, no profile   → onboarding
+ *  - signed in, onboarded    → main tabs
+ * Privacy, About and Crisis Support are always reachable.
+ */
+function RootNavigator() {
+  const { status, user, profile } = useSession();
+
+  if (status === 'loading') return <LoadingState fullscreen />;
+
+  const signedIn = !!user;
+  const onboarded = !!profile?.onboardingCompleted;
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: colors.background },
+        headerStyle: { backgroundColor: colors.background },
+        headerTintColor: colors.forest,
+        headerShadowVisible: false,
+      }}>
+      <Stack.Protected guard={!signedIn} redirectTo={onboarded ? '(tabs)' : 'onboarding'}>
+        <Stack.Screen name="index" />
+        <Stack.Screen name="sign-in" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="sign-up" options={{ headerShown: true, title: '' }} />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && !onboarded} redirectTo={signedIn ? '(tabs)' : 'index'}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+
+      <Stack.Protected guard={signedIn && onboarded} redirectTo={signedIn ? 'onboarding' : 'index'}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+
+      <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />
+      <Stack.Screen name="about" options={{ headerShown: true, title: 'About NaVi' }} />
+      <Stack.Screen name="crisis-support" options={{ headerShown: true, title: 'Get help now' }} />
+    </Stack>
+  );
+}
