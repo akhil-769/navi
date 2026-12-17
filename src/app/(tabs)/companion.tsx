@@ -1,49 +1,132 @@
-import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
-import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { ChatBubble } from '@/components/ChatBubble';
+import { CrisisCard } from '@/components/CrisisCard';
 import { Icon } from '@/components/Icon';
-import { EmptyState, ErrorState } from '@/components/StateViews';
+import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { config } from '@/constants/config';
 import { colors, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
+import { friendlyError } from '@/lib/errors';
+import { ChatError, fetchMessages, listConversations, sendMessage } from '@/services/chat';
 import type { ChatMessage } from '@/types';
 
 /**
  * AI Companion chat.
- * Phase 1: full chat UI. Sending shows a clear "not connected" message instead of a fake reply.
- * Phase 4 connects this to the secure `companion-chat` Edge Function and saves history.
+ * Messages go to the secure `companion-chat` Edge Function; the AI key never reaches the app.
+ * Opens the most recent conversation, or the one chosen in Conversations (?c=<id>).
  */
 export default function Companion() {
   const router = useRouter();
+  const params = useLocalSearchParams<{ c?: string }>();
+
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [draft, setDraft] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
+  const [crisisReplies, setCrisisReplies] = useState<Set<string>>(new Set());
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
-  const trimmed = draft.trim();
-  const tooLong = trimmed.length > config.maxMessageLength;
-
-  function send() {
-    if (!trimmed || tooLong) return;
-    const msg: ChatMessage = {
-      id: String(Date.now()),
-      role: 'user',
-      content: trimmed,
-      createdAt: new Date().toISOString(),
-      status: 'failed',
+  // Load the chosen (or most recent) conversation.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        // ?c=new → start empty; ?c=<id> → that conversation; nothing → the most recent one.
+        let id = params.c === 'new' ? null : (params.c ?? null);
+        if (!params.c) id = (await listConversations(1))[0]?.id ?? null;
+        const msgs = id ? await fetchMessages(id) : [];
+        if (cancelled) return;
+        setConversationId(id);
+        setMessages(msgs);
+        setCrisisReplies(new Set());
+        setSendError(null);
+        setLoadState('ready');
+      } catch (e) {
+        if (cancelled) return;
+        setLoadError(friendlyError(e, 'We could not load your conversation.'));
+        setLoadState('error');
+      }
+    })();
+    return () => {
+      cancelled = true;
     };
-    setMessages((m) => [...m, msg]);
+  }, [params.c, loadAttempt]);
+
+  // Keep the newest message (and any crisis card) in view. Runs after the list has laid out.
+  useEffect(() => {
+    const timers = [50, 300].map((ms) => setTimeout(() => listRef.current?.scrollToEnd({ animated: ms > 50 }), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [messages, sending, sendError, crisisReplies]);
+
+  const send = useCallback(
+    async (text: string, replaceId?: string) => {
+      const content = text.trim();
+      if (!content || content.length > config.maxMessageLength || sending) return;
+
+      const tempId = `temp-${Date.now()}`;
+      const pending: ChatMessage = {
+        id: tempId,
+        role: 'user',
+        content,
+        createdAt: new Date().toISOString(),
+        status: 'sending',
+      };
+      setMessages((m) => [...m.filter((x) => x.id !== replaceId), pending]);
+      setSending(true);
+      setSendError(null);
+
+      try {
+        const res = await sendMessage(content, conversationId);
+        setConversationId(res.conversationId);
+        setMessages((m) => [...m.filter((x) => x.id !== tempId), res.userMessage, res.reply]);
+        if (res.crisis) setCrisisReplies((s) => new Set(s).add(res.reply.id));
+      } catch (e) {
+        // Keep the message on screen as "not sent" so nothing is lost; it can be retried.
+        setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, status: 'failed' } : x)));
+        if (e instanceof ChatError && e.code === 'not_found') setConversationId(null);
+        setSendError(e instanceof Error ? e.message : "NaVi couldn't reply just now. Please try again.");
+      } finally {
+        setSending(false);
+      }
+    },
+    [conversationId, sending],
+  );
+
+  function onSendPress() {
+    const text = draft;
     setDraft('');
-    setError('The AI companion is not connected yet. It will be set up in a later milestone.');
+    void send(text);
   }
 
   function newConversation() {
+    if (sending) return;
+    setConversationId(null);
     setMessages([]);
-    setError(null);
+    setCrisisReplies(new Set());
+    setSendError(null);
+    if (params.c && params.c !== 'new') router.setParams({ c: 'new' });
   }
+
+  const trimmed = draft.trim();
+  const tooLong = trimmed.length > config.maxMessageLength;
+  const canSend = !!trimmed && !tooLong && !sending && loadState === 'ready';
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
@@ -55,43 +138,55 @@ export default function Companion() {
           </AppText>
         </View>
         <View style={styles.headerActions}>
-          <Pressable
-            onPress={() => router.push('/crisis-support')}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Get help now">
-            <Icon name="medkit-outline" size={22} color={colors.textMuted} />
-          </Pressable>
-          <Pressable
-            onPress={newConversation}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Start a new conversation">
-            <Icon name="create-outline" size={22} color={colors.forest} />
-          </Pressable>
+          <HeaderButton icon="medkit-outline" label="Get help now" onPress={() => router.push('/crisis-support')} />
+          <HeaderButton icon="time-outline" label="Previous conversations" onPress={() => router.push('/conversations')} />
+          <HeaderButton icon="create-outline" label="Start a new conversation" onPress={newConversation} />
         </View>
       </View>
 
-      <KeyboardAvoidingView
-        style={styles.flex}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <FlatList
-          ref={listRef}
-          data={messages}
-          keyExtractor={(m) => m.id}
-          renderItem={({ item }) => <ChatBubble message={item} />}
-          contentContainerStyle={styles.list}
-          onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={
-            <EmptyState
-              icon="chatbubbles-outline"
-              title="NaVi is listening"
-              message="Say whatever is on your mind. There's no right or wrong way to start."
-            />
-          }
-          ListFooterComponent={error ? <ErrorState message={error} /> : undefined}
-        />
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {loadState === 'loading' ? (
+          <LoadingState message="Opening your conversation…" />
+        ) : loadState === 'error' ? (
+          <View style={styles.centerPad}>
+            <ErrorState message={loadError ?? 'Something went wrong.'} onRetry={() => setLoadAttempt((a) => a + 1)} />
+          </View>
+        ) : (
+          <FlatList
+            ref={listRef}
+            data={messages}
+            keyExtractor={(m) => m.id}
+            renderItem={({ item }) => (
+              <>
+                <ChatBubble message={item} onRetry={() => send(item.content, item.id)} />
+                {crisisReplies.has(item.id) && <CrisisCard onPress={() => router.push('/crisis-support')} />}
+              </>
+            )}
+            contentContainerStyle={styles.list}
+            onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <EmptyState
+                icon="chatbubbles-outline"
+                title="NaVi is listening"
+                message="Say whatever is on your mind. There's no right or wrong way to start."
+              />
+            }
+            ListFooterComponent={
+              <>
+                {sending && (
+                  <View style={styles.thinking} accessibilityLiveRegion="polite">
+                    <ActivityIndicator size="small" color={colors.sage} />
+                    <AppText variant="caption" color={colors.textMuted}>
+                      NaVi is thinking…
+                    </AppText>
+                  </View>
+                )}
+                {sendError && !sending && <ErrorState message={sendError} />}
+              </>
+            }
+          />
+        )}
 
         <View style={styles.composer}>
           <TextInput
@@ -104,11 +199,11 @@ export default function Companion() {
             accessibilityLabel="Message"
           />
           <Pressable
-            onPress={send}
-            disabled={!trimmed || tooLong}
+            onPress={onSendPress}
+            disabled={!canSend}
             accessibilityRole="button"
             accessibilityLabel="Send message"
-            style={[styles.send, (!trimmed || tooLong) && { opacity: 0.4 }]}>
+            style={[styles.send, !canSend && { opacity: 0.4 }]}>
             <Icon name="arrow-up" size={22} color={colors.white} />
           </Pressable>
         </View>
@@ -125,9 +220,18 @@ export default function Companion() {
   );
 }
 
+function HeaderButton({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label}>
+      <Icon name={icon} size={22} color={colors.forest} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
+  centerPad: { flex: 1, justifyContent: 'center', padding: spacing.xl },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -139,6 +243,7 @@ const styles = StyleSheet.create({
   },
   headerActions: { flexDirection: 'row', gap: spacing.xl },
   list: { padding: spacing.lg, flexGrow: 1, justifyContent: 'flex-end', gap: spacing.xs },
+  thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

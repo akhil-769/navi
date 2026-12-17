@@ -1,0 +1,6 @@
+# Supabase CLI settings used when deploying functions.
+
+[functions.companion-chat]
+# The function verifies the user's session itself (supabase.auth.getUser), which works with
+# both the new and the legacy Supabase API keys.
+verify_jwt = false

@@ -65,6 +65,7 @@ function RootNavigator() {
 
       <Stack.Protected guard={signedIn && onboarded} redirectTo={signedIn ? 'onboarding' : 'index'}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="conversations" options={{ headerShown: true, title: 'Conversations' }} />
       </Stack.Protected>
 
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />

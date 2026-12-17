@@ -10,13 +10,12 @@ NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 | 1 | Project setup, design system, navigation, all screen layouts | ✅ Done |
 | 2 | Supabase auth, database migrations, onboarding & profiles saved, Row Level Security | ✅ Done |
 | 3 | Mood check-ins, Happy Meter, daily activities with saved completion | ✅ Done |
-| 4 | Secure AI chat (Edge Function), saved conversations | Next |
-| 5 | Reminders, profile editing, account deletion, privacy & safety | |
+| 4 | Secure AI chat (Edge Function), saved conversations | ✅ Done |
+| 5 | Reminders, profile editing, account deletion, privacy & safety | Next |
 | 6 | Real-device testing, fixes, Android APK | |
 
-> Accounts, profiles, mood check-ins and daily activities are saved in Supabase. Activity ticks also
-> work offline and sync later. AI chat arrives in Phase 4; until then it shows a clear "not connected yet"
-> message instead of fake replies.
+> Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
+> Activity ticks also work offline and sync later.
 
 ## Set up Supabase (free, one time, about 10 minutes)
 
@@ -40,6 +39,68 @@ NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 If you see an "Almost there" screen, step 4 or 5 is not done yet.
 
 **Never** put the `secret` / `service_role` key or the database password in `.env` or anywhere in the app.
+
+## Set up the AI companion (free, one time)
+
+The app never talks to the AI directly. It calls a small server function, `companion-chat`, that runs on
+Supabase and keeps your AI key secret. It works with any **OpenAI-compatible** provider.
+
+### 1. Get a free AI key
+
+**Recommended: Groq** (free tier; per its data page, requests aren't retained by default).
+Create an account at [console.groq.com](https://console.groq.com) → **API Keys** → **Create API key**. Copy it.
+- `AI_BASE_URL` = `https://api.groq.com/openai/v1`
+- `AI_MODEL` = a model ID from Groq's **Models** page that is available on the free plan
+  (for example `openai/gpt-oss-120b`; check that it is still listed).
+
+**Alternative: OpenRouter.** Use `https://openrouter.ai/api/v1` and a model ID ending in `:free`.
+In OpenRouter's privacy settings, keep "allow training" **off**.
+
+Avoid free tiers whose terms let the provider use or human-review your users' messages (for example,
+Google's free Gemini API tier). Free tiers have small daily limits shared by *all* your users: fine for
+testing, but plan on a paid tier before a real launch.
+
+### 2. Deploy the function
+
+**Option A: in the Supabase dashboard (no tools needed)**
+1. **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Name it exactly `companion-chat`, delete the sample code, and paste in all of
+   `supabase/functions/companion-chat/index.ts`. Click **Deploy**.
+3. Open the function's **Details/Settings** and turn **off** "Verify JWT"/"Enforce JWT verification".
+   (The function checks the user's login itself, which works with Supabase's new API keys.)
+
+**Option B: with the Supabase CLI** (from this folder)
+
+```bash
+npx supabase login
+```
+
+```bash
+npx supabase link --project-ref YOUR_PROJECT_REF
+```
+
+```bash
+npx supabase functions deploy companion-chat --no-verify-jwt
+```
+
+### 3. Add the secrets
+
+Dashboard: **Edge Functions** → **Secrets** → add `AI_API_KEY`, `AI_BASE_URL` and `AI_MODEL`.
+Or with the CLI:
+
+```bash
+npx supabase secrets set AI_API_KEY=your-key AI_BASE_URL=https://api.groq.com/openai/v1 AI_MODEL=your-model-id
+```
+
+The AI key goes **only** here, never in `.env` or the app. To switch provider later, just change these
+three secrets; no code changes or app update needed.
+
+### What the function does
+Checks the user is logged in → validates the message (max 2000 characters) → limits each user to
+8 messages a minute and 150 a day → if the message contains crisis language, replies with fixed safety
+guidance and a "Get help now" card (no AI involved) → otherwise sends the person's first name and the
+last 20 messages of that conversation to the AI → saves both messages → returns the reply. If the AI is
+not set up or fails, the app shows a clear message and lets you retry; nothing fake is ever shown.
 
 ## Run it on your Android phone (Windows)
 
@@ -83,10 +144,11 @@ src/
   hooks/          React hooks
   lib/            Logic and helpers (Supabase client, secure session storage, errors, dates, mood stats…)
   providers/      Shared state: session (Supabase Auth + profile), mood entries, daily activities
-  services/       Database calls (profiles, reminders, mood entries, activities)
+  services/       Database and server calls (profiles, reminders, mood, activities, chat)
   types/          Shared TypeScript types
 supabase/
   migrations/     Database tables, Row Level Security policies and privileges
+  functions/companion-chat/  Secure AI chat server function
 scripts/db-tests/ Local security tests for the database rules
 ```
 
