@@ -9,13 +9,14 @@ NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 | --- | --- | --- |
 | 1 | Project setup, design system, navigation, all screen layouts | ✅ Done |
 | 2 | Supabase auth, database migrations, onboarding & profiles saved, Row Level Security | ✅ Done |
-| 3 | Mood check-ins, Happy Meter, daily activities with saved completion | Next |
-| 4 | Secure AI chat (Edge Function), saved conversations | |
+| 3 | Mood check-ins, Happy Meter, daily activities with saved completion | ✅ Done |
+| 4 | Secure AI chat (Edge Function), saved conversations | Next |
 | 5 | Reminders, profile editing, account deletion, privacy & safety | |
 | 6 | Real-device testing, fixes, Android APK | |
 
-> Accounts, onboarding and profiles are saved in Supabase. Mood saving, activity completion and
-> AI chat arrive in Phases 3–4; until then they show a clear "not connected yet" message instead of fake results.
+> Accounts, profiles, mood check-ins and daily activities are saved in Supabase. Activity ticks also
+> work offline and sync later. AI chat arrives in Phase 4; until then it shows a clear "not connected yet"
+> message instead of fake replies.
 
 ## Set up Supabase (free, one time, about 10 minutes)
 
@@ -81,8 +82,8 @@ src/
   constants/      theme.ts (colours/typography), config.ts, content, activities, crisis resources
   hooks/          React hooks
   lib/            Logic and helpers (Supabase client, secure session storage, errors, dates, mood stats…)
-  providers/      Session state (Supabase Auth + profile)
-  services/       Database calls (profiles, reminder preferences)
+  providers/      Shared state: session (Supabase Auth + profile), mood entries, daily activities
+  services/       Database calls (profiles, reminders, mood entries, activities)
   types/          Shared TypeScript types
 supabase/
   migrations/     Database tables, Row Level Security policies and privileges

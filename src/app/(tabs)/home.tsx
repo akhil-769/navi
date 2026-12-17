@@ -7,24 +7,22 @@ import { HappyMeter } from '@/components/HappyMeter';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
-import { DAILY_MESSAGES } from '@/constants/content';
+import { DAILY_MESSAGES, MOODS } from '@/constants/content';
 import { colors, spacing } from '@/constants/theme';
-import { useTodayActivities } from '@/hooks/useTodayActivities';
-import { formatLongDate, hashString, timeOfDayGreeting, toLocalDateKey } from '@/lib/dates';
-import { weeklySummary } from '@/lib/moodStats';
+import { LoadingState } from '@/components/StateViews';
+import { formatLongDate, hashString, timeOfDayGreeting } from '@/lib/dates';
+import { useActivities } from '@/providers/ActivitiesProvider';
+import { useMood } from '@/providers/MoodProvider';
 import { useSession } from '@/providers/SessionProvider';
-import type { MoodEntry } from '@/types';
 
 export default function Home() {
   const router = useRouter();
   const { profile, notificationPrefs } = useSession();
-  const activities = useTodayActivities();
+  const mood = useMood();
+  const activities = useActivities();
+  const todayMood = mood.todayEntry ? MOODS.find((m) => m.score === mood.todayEntry!.moodScore) : null;
 
-  // Mood entries are loaded from Supabase in Phase 3. Until then there are none, never fake ones.
-  const moodEntries: MoodEntry[] = [];
-  const summary = weeklySummary(moodEntries);
-
-  const message = DAILY_MESSAGES[hashString(toLocalDateKey()) % DAILY_MESSAGES.length];
+  const message = DAILY_MESSAGES[hashString(mood.dateKey) % DAILY_MESSAGES.length];
   const firstName = profile?.name.split(' ')[0] ?? '';
 
   return (
@@ -55,13 +53,13 @@ export default function Home() {
       <SectionHeader title="Today's mood" />
       <Card onPress={() => router.navigate('/mood')} accessibilityLabel="Check in with your mood">
         <View style={styles.row}>
-          <Icon name="happy-outline" size={24} color={colors.sage} />
+          <Icon name={todayMood?.icon ?? 'happy-outline'} size={24} color={colors.sage} />
           <View style={{ flex: 1 }}>
             <AppText variant="bodyStrong">
-              {summary.todayScore ? 'You checked in today' : 'How are you feeling today?'}
+              {todayMood ? `Today you're feeling: ${todayMood.label}` : 'How are you feeling today?'}
             </AppText>
             <AppText variant="caption" color={colors.textMuted}>
-              A quick check-in takes a few seconds.
+              {todayMood ? 'Tap to view or update your check-in.' : 'A quick check-in takes a few seconds.'}
             </AppText>
           </View>
           <Icon name="chevron-forward" size={18} color={colors.textFaint} />
@@ -69,21 +67,48 @@ export default function Home() {
       </Card>
 
       <SectionHeader
-        title="Today's activities"
-        actionLabel="See all"
+        title={
+          activities.status === 'ready'
+            ? `Today's activities · ${activities.completedCount}/${activities.items.length}`
+            : "Today's activities"
+        }
+        actionLabel="Open"
         onAction={() => router.navigate('/activities')}
       />
-      <Card>
-        {activities.map((a, i) => (
-          <View key={a.id} style={[styles.row, i > 0 && styles.activityDivider]}>
-            <Icon name={a.icon} size={20} color={colors.sage} />
-            <AppText style={{ flex: 1 }}>{a.text}</AppText>
-          </View>
-        ))}
+      <Card onPress={() => router.navigate('/activities')} accessibilityLabel="Open today's activities">
+        {activities.status === 'loading' ? (
+          <LoadingState />
+        ) : (
+          activities.items.map((a, i) => (
+            <View key={a.templateId} style={[styles.row, i > 0 && styles.activityDivider]}>
+              <Icon
+                name={a.completed ? 'checkmark-circle' : a.icon}
+                size={20}
+                color={a.completed ? colors.success : colors.sage}
+              />
+              <AppText style={{ flex: 1 }} color={a.completed ? colors.textMuted : colors.text}>
+                {a.text}
+              </AppText>
+            </View>
+          ))
+        )}
       </Card>
 
       <SectionHeader title="Happy Meter" />
-      <HappyMeter summary={summary} onCheckIn={() => router.navigate('/mood')} showChart={false} />
+      {mood.status === 'ready' ? (
+        <HappyMeter summary={mood.summary} onCheckIn={() => router.navigate('/mood')} showChart={false} />
+      ) : mood.status === 'loading' ? (
+        <Card>
+          <LoadingState />
+        </Card>
+      ) : (
+        <Card>
+          <AppText color={colors.textMuted}>{mood.error}</AppText>
+          <AppText variant="label" color={colors.sage} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
+            Try again
+          </AppText>
+        </Card>
+      )}
 
       <Card tone="cream" style={{ marginTop: spacing.xl }} onPress={() => router.navigate('/profile')}>
         <View style={styles.row}>
