@@ -65,6 +65,8 @@ export default function Onboarding() {
     setSaving(true);
     setSaveError(null);
     try {
+      // Reminder settings first: saving the profile switches straight into the main app.
+      await saveNotificationPrefs({ enabled: !!reminderTime, reminderTime: reminderTime ?? '20:00' });
       await saveProfile({
         name: name.trim(),
         age: Number(age),
@@ -75,10 +77,8 @@ export default function Onboarding() {
         consentAt: new Date().toISOString(),
         onboardingCompleted: true,
       });
-      await saveNotificationPrefs({ enabled: !!reminderTime, reminderTime: reminderTime ?? '20:00' });
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'We could not save your details. Please try again.');
-    } finally {
       setSaving(false);
     }
   }

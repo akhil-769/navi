@@ -2,28 +2,36 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { Disclaimer } from '@/components/Disclaimer';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ErrorState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
-import { colors, spacing } from '@/constants/theme';
+import { colors, radius, spacing } from '@/constants/theme';
 import { validateEmail, validatePassword } from '@/lib/validation';
 
 type Props = {
   title: string;
   subtitle: string;
   submitLabel: string;
-  onSubmit: (email: string, password: string) => Promise<void>;
-  isPreview: boolean;
+  /** May return a success message to show instead of navigating (e.g. "check your email"). */
+  onSubmit: (email: string, password: string) => Promise<string | void>;
   footer?: React.ReactNode;
+  passwordAutoComplete?: 'password' | 'new-password';
 };
 
 /** Shared email + password form for sign-in and sign-up. */
-export function AuthForm({ title, subtitle, submitLabel, onSubmit, isPreview, footer }: Props) {
+export function AuthForm({
+  title,
+  subtitle,
+  submitLabel,
+  onSubmit,
+  footer,
+  passwordAutoComplete = 'password',
+}: Props) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string | null; password?: string | null }>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit() {
@@ -33,8 +41,10 @@ export function AuthForm({ title, subtitle, submitLabel, onSubmit, isPreview, fo
 
     setLoading(true);
     setSubmitError(null);
+    setInfo(null);
     try {
-      await onSubmit(email.trim(), password);
+      const message = await onSubmit(email.trim(), password);
+      if (message) setInfo(message);
     } catch (e) {
       setSubmitError(e instanceof Error ? e.message : 'Something went wrong. Please try again.');
     } finally {
@@ -48,10 +58,6 @@ export function AuthForm({ title, subtitle, submitLabel, onSubmit, isPreview, fo
         <AppText variant="title">{title}</AppText>
         <AppText color={colors.textMuted}>{subtitle}</AppText>
       </View>
-
-      {isPreview && (
-        <Disclaimer text="Preview mode: accounts are not saved yet. Real sign-in is connected in the next milestone." />
-      )}
 
       <TextField
         label="Email"
@@ -69,14 +75,19 @@ export function AuthForm({ title, subtitle, submitLabel, onSubmit, isPreview, fo
         value={password}
         onChangeText={setPassword}
         secureTextEntry
-        autoComplete="password"
-        textContentType="password"
+        autoComplete={passwordAutoComplete}
+        textContentType={passwordAutoComplete === 'new-password' ? 'newPassword' : 'password'}
         placeholder="At least 8 characters"
         error={errors.password}
         onSubmitEditing={handleSubmit}
       />
 
       {submitError && <ErrorState message={submitError} />}
+      {info && (
+        <View style={styles.info} accessibilityRole="alert">
+          <AppText color={colors.forest}>{info}</AppText>
+        </View>
+      )}
 
       <PrimaryButton title={submitLabel} onPress={handleSubmit} loading={loading} />
       {footer}
@@ -86,4 +97,5 @@ export function AuthForm({ title, subtitle, submitLabel, onSubmit, isPreview, fo
 
 const styles = StyleSheet.create({
   container: { gap: spacing.lg },
+  info: { backgroundColor: colors.sageSoft, borderRadius: radius.md, padding: spacing.lg },
 });

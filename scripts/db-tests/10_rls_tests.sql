@@ -1,0 +1,90 @@
+\set QUIET on
+create schema test;
+grant usage on schema test to anon, authenticated, service_role;
+create function test.expect_fail(q text, label text) returns void language plpgsql as $$
+begin
+  begin execute q; raise notice 'FAIL (was allowed): %', label;
+  exception when others then raise notice 'PASS: % -> %', label, sqlerrm; end;
+end $$;
+create function test.expect_ok(q text, label text) returns void language plpgsql as $$
+begin
+  begin execute q; raise notice 'PASS: %', label;
+  exception when others then raise notice 'FAIL: % -> %', label, sqlerrm; end;
+end $$;
+create function test.expect_count(q text, n int, label text) returns void language plpgsql as $$
+declare c int;
+begin
+  execute 'select count(*) from (' || q || ') s' into c;
+  if c = n then raise notice 'PASS: % (% rows)', label, c;
+  else raise notice 'FAIL: % (expected %, got %)', label, n, c; end if;
+end $$;
+grant execute on all functions in schema test to anon, authenticated, service_role;
+
+insert into auth.users (id, email) values
+  ('aaaaaaaa-0000-0000-0000-000000000001', 'a@x.com'),
+  ('bbbbbbbb-0000-0000-0000-000000000002', 'b@x.com');
+
+-- ===== User A =====
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001"}', false);
+
+select test.expect_ok($$insert into public.profiles (id,name,age,profession,interests,consent_at,onboarding_completed)
+  values ('aaaaaaaa-0000-0000-0000-000000000001','Akhil',24,'student','{Music}',now(),true)$$, 'A creates own profile');
+select test.expect_fail($$insert into public.profiles (id,name,age,profession,consent_at)
+  values ('bbbbbbbb-0000-0000-0000-000000000002','Evil',30,'other',now())$$, 'A cannot create a profile for B');
+select test.expect_fail($$update public.profiles set age = 16 where id = auth.uid()$$, 'Age under 18 rejected');
+select test.expect_fail($$update public.profiles set profession = 'astronaut' where id = auth.uid()$$, 'Unknown profession rejected');
+select test.expect_fail($$update public.profiles set consent_at = null where id = auth.uid()$$, 'Consent timestamp required');
+select test.expect_ok($$update public.profiles set name = 'Akhil K' where id = auth.uid()$$, 'A edits own profile');
+
+select test.expect_ok($$insert into public.mood_entries (mood_score, note, entry_date) values (4, 'ok day', current_date)$$, 'A records today''s mood');
+select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (3, current_date)$$, 'Second mood entry same day rejected');
+select test.expect_ok($$insert into public.mood_entries (mood_score, entry_date) values (3, current_date) on conflict (user_id, entry_date) do update set mood_score = excluded.mood_score$$, 'Same-day check-in can be updated (upsert)');
+select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (6, current_date - 1)$$, 'Mood score 6 rejected');
+select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (2, current_date - 30)$$, 'Back-dated check-in rejected');
+select test.expect_fail($$insert into public.mood_entries (user_id, mood_score, entry_date) values ('bbbbbbbb-0000-0000-0000-000000000002', 1, current_date)$$, 'A cannot write a mood entry as B');
+
+select test.expect_ok($$insert into public.daily_activities (activity_date, template_id, activity_text) values (current_date, 'water', 'Drink a glass of water.')$$, 'A saves an activity');
+select test.expect_ok($$update public.daily_activities set completed = true, completed_at = now() where template_id = 'water'$$, 'A completes an activity');
+select test.expect_ok($$insert into public.notification_preferences (enabled, reminder_time) values (true, '21:00')$$, 'A saves reminder prefs');
+
+select test.expect_ok($$insert into public.conversations (id, title) values ('cccccccc-0000-0000-0000-000000000003', 'First chat')$$, 'A starts a conversation');
+select test.expect_fail($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', auth.uid(), 'assistant', 'fake AI reply')$$, 'App cannot insert messages directly (no forged AI replies)');
+reset role;
+
+-- The Edge Function (service role) writes messages
+set role service_role;
+select test.expect_ok($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'user', 'hello')$$, 'Service role stores a message');
+select test.expect_fail($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'user', 'wrong owner')$$, 'Message cannot point at someone else''s conversation');
+select test.expect_fail($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'system', 'x')$$, 'Invalid message role rejected');
+reset role;
+
+-- ===== User B =====
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002"}', false);
+select test.expect_count('select * from public.profiles', 0, 'B sees no other profiles');
+select test.expect_count('select * from public.mood_entries', 0, 'B sees none of A''s moods');
+select test.expect_count('select * from public.daily_activities', 0, 'B sees none of A''s activities');
+select test.expect_count('select * from public.conversations', 0, 'B sees none of A''s conversations');
+select test.expect_count('select * from public.messages', 0, 'B sees none of A''s messages');
+select test.expect_count('select * from public.notification_preferences', 0, 'B sees none of A''s prefs');
+select test.expect_ok($$update public.mood_entries set note = 'hacked'$$, 'B update statement runs');
+select test.expect_ok($$delete from public.conversations$$, 'B delete statement runs');
+reset role;
+select test.expect_count($$select * from public.mood_entries where note = 'hacked'$$, 0, 'A''s data unchanged by B''s update');
+select test.expect_count($$select * from public.conversations$$, 1, 'A''s conversation survived B''s delete');
+
+-- ===== Signed-out visitor =====
+set role anon;
+select set_config('request.jwt.claims', '', false);
+select test.expect_fail('select * from public.profiles', 'Signed-out visitor cannot read profiles');
+select test.expect_fail('select * from public.mood_entries', 'Signed-out visitor cannot read moods');
+reset role;
+
+-- ===== Account deletion cascades =====
+delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
+select test.expect_count($$
+  select id from public.profiles union all select id from public.mood_entries
+  union all select id from public.daily_activities union all select id from public.conversations
+  union all select id from public.messages union all select id from public.notification_preferences$$,
+  0, 'Deleting the user removes ALL of their data');

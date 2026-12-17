@@ -2,8 +2,11 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
-import { LoadingState } from '@/components/StateViews';
-import { colors } from '@/constants/theme';
+import { PrimaryButton } from '@/components/PrimaryButton';
+import { Screen } from '@/components/Screen';
+import { SetupRequired } from '@/components/SetupRequired';
+import { ErrorState, LoadingState } from '@/components/StateViews';
+import { colors, spacing } from '@/constants/theme';
 import { SessionProvider, useSession } from '@/providers/SessionProvider';
 
 export default function RootLayout() {
@@ -25,9 +28,18 @@ export default function RootLayout() {
  * Privacy, About and Crisis Support are always reachable.
  */
 function RootNavigator() {
-  const { status, user, profile } = useSession();
+  const { status, configMissing, user, profile, loadError, reload, signOut } = useSession();
 
+  if (configMissing) return <SetupRequired />;
   if (status === 'loading') return <LoadingState fullscreen />;
+  if (status === 'error') {
+    return (
+      <Screen edges={['top', 'bottom']} contentStyle={{ justifyContent: 'center', gap: spacing.md }}>
+        <ErrorState message={loadError ?? 'Something went wrong.'} onRetry={reload} />
+        <PrimaryButton title="Log out" variant="ghost" onPress={signOut} />
+      </Screen>
+    );
+  }
 
   const signedIn = !!user;
   const onboarded = !!profile?.onboardingCompleted;

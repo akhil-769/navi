@@ -6,7 +6,7 @@ import { Screen } from '@/components/Screen';
 import { useSession } from '@/providers/SessionProvider';
 
 export default function SignIn() {
-  const { signIn, isPreview } = useSession();
+  const { signIn } = useSession();
   const router = useRouter();
 
   return (
@@ -16,7 +16,6 @@ export default function SignIn() {
         subtitle="Log in to continue with NaVi."
         submitLabel="Log in"
         onSubmit={signIn}
-        isPreview={isPreview}
         footer={
           <PrimaryButton
             title="New here? Create an account"

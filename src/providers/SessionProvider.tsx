@@ -1,14 +1,25 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from 'react';
 
+import { friendlyError } from '@/lib/errors';
+import { supabase } from '@/lib/supabase';
+import * as profileService from '@/services/profile';
 import type { NotificationPreferences, Profile } from '@/types';
 
 /**
- * Session state for the whole app.
+ * Session state for the whole app, backed by Supabase Auth and the `profiles` table.
  *
- * PHASE 1 (current): an in-memory PREVIEW so every screen and route guard can be tried.
- * Nothing is saved: closing the app signs you out. `isPreview` is true so screens can say so.
- * PHASE 2 replaces the internals with Supabase Auth + the `profiles` table while keeping
- * this same interface, so screens do not need to change.
+ * status:
+ *  - 'loading'  checking the saved session / loading the profile
+ *  - 'ready'    we know who the user is (or that nobody is signed in)
+ *  - 'error'    signed in, but the profile could not be loaded (e.g. offline); can retry
  */
 
 export interface SessionUser {
@@ -17,66 +28,177 @@ export interface SessionUser {
 }
 
 export interface SessionContextValue {
-  status: 'loading' | 'ready';
+  status: 'loading' | 'ready' | 'error';
+  /** True when .env is missing the Supabase settings. */
+  configMissing: boolean;
   user: SessionUser | null;
   profile: Profile | null;
   notificationPrefs: NotificationPreferences | null;
-  isPreview: boolean;
+  loadError: string | null;
   signIn: (email: string, password: string) => Promise<void>;
-  signUp: (email: string, password: string) => Promise<void>;
+  /** Resolves with needsEmailConfirmation=true when Supabase requires the email to be confirmed first. */
+  signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
   saveProfile: (profile: Omit<Profile, 'id'>) => Promise<void>;
   saveNotificationPrefs: (prefs: NotificationPreferences) => Promise<void>;
+  reload: () => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
+  const configMissing = !supabase;
+  const [authChecked, setAuthChecked] = useState(configMissing);
   const [user, setUser] = useState<SessionUser | null>(null);
-  const [profile, setProfile] = useState<Profile | null>(null);
-  const [notificationPrefs, setNotificationPrefs] = useState<NotificationPreferences | null>(null);
+  // Loaded data and errors are tagged with the user (and attempt) they belong to, so stale
+  // results from a previous user or attempt are simply ignored.
+  const [data, setData] = useState<{
+    userId: string;
+    profile: Profile | null;
+    prefs: NotificationPreferences | null;
+  } | null>(null);
+  const [failure, setFailure] = useState<{ userId: string; attempt: number; message: string } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
-  const signIn = useCallback(async (email: string) => {
-    setUser({ id: `preview-${email.toLowerCase()}`, email });
+  // 1. Restore the saved session and listen for sign-in / sign-out / expiry.
+  useEffect(() => {
+    if (!supabase) return;
+    const toUser = (u: { id: string; email?: string } | null | undefined): SessionUser | null =>
+      u ? { id: u.id, email: u.email ?? '' } : null;
+
+    supabase.auth
+      .getSession()
+      .then(({ data }) => setUser(toUser(data.session?.user)))
+      .catch(() => setUser(null))
+      .finally(() => setAuthChecked(true));
+
+    // Keep this callback synchronous: Supabase warns against awaiting its own calls in here.
+    const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser((prev) => {
+        const next = toUser(session?.user);
+        return prev?.id === next?.id && prev?.email === next?.email ? prev : next;
+      });
+    });
+    return () => data.subscription.unsubscribe();
   }, []);
 
-  const signUp = useCallback(async (email: string) => {
-    setUser({ id: `preview-${email.toLowerCase()}`, email });
-    setProfile(null);
+  // 2. Whenever the signed-in user changes (or on retry), load their profile and reminder settings.
+  const userId = user?.id ?? null;
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    Promise.all([profileService.fetchProfile(userId), profileService.fetchNotificationPrefs(userId)])
+      .then(([profile, prefs]) => {
+        if (!cancelled) setData({ userId, profile, prefs });
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setFailure({
+          userId,
+          attempt,
+          message: friendlyError(e, 'We could not load your profile. Please try again.'),
+        });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, attempt]);
+
+  const current = data && data.userId === userId ? data : null;
+  const profile = current?.profile ?? null;
+  const notificationPrefs = current?.prefs ?? null;
+  const currentFailure =
+    !current && failure && failure.userId === userId && failure.attempt === attempt ? failure : null;
+  const loadError = currentFailure?.message ?? null;
+
+  const signIn = useCallback(async (email: string, password: string) => {
+    if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) throw new Error(friendlyError(error));
+  }, []);
+
+  const signUp = useCallback(async (email: string, password: string) => {
+    if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
+    const { data, error } = await supabase.auth.signUp({ email, password });
+    if (error) throw new Error(friendlyError(error));
+    // With "Confirm email" switched on, Supabase returns a user but no session yet.
+    return { needsEmailConfirmation: !data.session };
   }, []);
 
   const signOut = useCallback(async () => {
-    setUser(null);
-    setProfile(null);
-    setNotificationPrefs(null);
+    if (!supabase) return;
+    const { error } = await supabase.auth.signOut();
+    // If the server can't be reached, still clear the session on this device.
+    if (error) await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const saveProfile = useCallback(
     async (p: Omit<Profile, 'id'>) => {
-      if (!user) throw new Error('You need to be signed in.');
-      setProfile({ ...p, id: user.id });
+      if (!userId) throw new Error('Please log in again.');
+      try {
+        const saved = await profileService.saveProfile(userId, p);
+        setData((d) => ({ userId, profile: saved, prefs: d?.userId === userId ? d.prefs : null }));
+      } catch (e) {
+        throw new Error(friendlyError(e, 'We could not save your details. Please try again.'));
+      }
     },
-    [user],
+    [userId],
   );
 
-  const saveNotificationPrefs = useCallback(async (prefs: NotificationPreferences) => {
-    setNotificationPrefs(prefs);
-  }, []);
+  const saveNotificationPrefs = useCallback(
+    async (prefs: NotificationPreferences) => {
+      if (!userId) throw new Error('Please log in again.');
+      try {
+        const saved = await profileService.saveNotificationPrefs(userId, prefs);
+        setData((d) => ({ userId, profile: d?.userId === userId ? d.profile : null, prefs: saved }));
+      } catch (e) {
+        throw new Error(friendlyError(e, 'We could not save your reminder settings. Please try again.'));
+      }
+    },
+    [userId],
+  );
+
+  const reload = useCallback(() => setAttempt((a) => a + 1), []);
+
+  const status: SessionContextValue['status'] = !authChecked
+    ? 'loading'
+    : !user
+      ? 'ready'
+      : current
+        ? 'ready'
+        : currentFailure
+          ? 'error'
+          : 'loading';
 
   const value = useMemo<SessionContextValue>(
     () => ({
-      status: 'ready',
+      status,
+      configMissing,
       user,
       profile,
       notificationPrefs,
-      isPreview: true,
+      loadError,
       signIn,
       signUp,
       signOut,
       saveProfile,
       saveNotificationPrefs,
+      reload,
     }),
-    [user, profile, notificationPrefs, signIn, signUp, signOut, saveProfile, saveNotificationPrefs],
+    [
+      status,
+      configMissing,
+      user,
+      profile,
+      notificationPrefs,
+      loadError,
+      signIn,
+      signUp,
+      signOut,
+      saveProfile,
+      saveNotificationPrefs,
+      reload,
+    ],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
