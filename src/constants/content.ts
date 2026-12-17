@@ -45,6 +45,22 @@ export const COMPANION_STYLES: { value: CompanionStyle; label: string; descripti
   },
 ];
 
+/** Greeting under "Hi, I'm …" on an empty chat, matched to the chosen style. */
+export const COMPANION_WELCOME: Record<CompanionStyle, string> = {
+  friend: "I'm here to chat about anything: big, small or somewhere in between. How's it going?",
+  supporter: "I'm in your corner. Tell me what's on your plate, and we'll take it one step at a time.",
+  guide: "Take your time. Tell me what's on your mind, and we can explore it together, gently.",
+};
+
+/** One-tap ways to start a conversation when you don't know what to say. */
+export const CONVERSATION_STARTERS = [
+  'I had a rough day',
+  "I'm feeling anxious",
+  'Something good happened today',
+  'I just need to vent',
+  "I can't switch off my thoughts",
+];
+
 export const COMPANION_STYLE_NOTE =
   'Whatever style you choose, your companion is an AI, not a therapist or doctor. You can change this any time in Profile.';
 

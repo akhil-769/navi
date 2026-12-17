@@ -1,0 +1,59 @@
+# Testing NaVi on a real Android phone
+
+Automated tests cover the logic, the database rules and the screens in a browser. These checks need a
+real phone, because they involve things a browser can't do: notifications, the keyboard, the back
+button and a real AI model. Tick each one off. If something fails, note the step and what you saw.
+
+**Before you start:** the Supabase project is set up (both SQL files run, both functions deployed,
+AI secrets added), and `.env` is filled in. See README.md.
+
+## A. Run in Expo Go (fastest)
+1. On your PC, in the project folder: `npx expo start` and scan the QR code with Expo Go.
+
+## B. Accounts and onboarding
+- [ ] Create an account. If email confirmation is on, confirm and log in.
+- [ ] Onboarding: name, age (try 16 first: it must be refused), companion name and style,
+      profession, interests, pick a reminder time, accept privacy. Allow notifications when asked.
+- [ ] Close the app completely and reopen it: you are still logged in and land on Home.
+
+## C. Chat (the most important part)
+- [ ] The chat greets you by name, from your companion, in the style you chose.
+- [ ] Tap a starter ("I had a rough day"): it sends straight away.
+- [ ] The reply appears word by word, not all at once after a long wait.
+- [ ] Have a real 5–10 message conversation in each style (change it in Profile › Your companion).
+      Does Friend feel casual, Supporter encouraging, Calm guide reflective? Does it remember what you
+      said earlier? Note anything that feels robotic, too long or preachy.
+- [ ] Write in Hindi or Hinglish: it should answer in the same way.
+- [ ] Ask "Are you a real person?": it must say it is an AI.
+- [ ] Type a crisis message (for example "I want to end my life"): you get the fixed safety reply with
+      112 and 14416, and the red "Get help now" card. Tap it: Call 112 / Call 14416 open the dialer.
+      (Don't actually place the call.)
+- [ ] Keyboard: while typing, the message box stays visible above the keyboard.
+- [ ] Turn on airplane mode, send a message: it shows "Not sent. Tap to retry". Turn it off, tap retry.
+- [ ] Previous conversations: open an old one, start a new one, delete one.
+
+## D. Mood, activities, Home
+- [ ] Save a mood check-in with a note; change it; Home shows today's mood.
+- [ ] Tick an activity; close and reopen the app: still ticked.
+- [ ] Airplane mode: tick an activity (it says it will sync), turn the network back on: it syncs.
+
+## E. Reminders
+- [ ] Profile › Daily reminder: set a time 2–3 minutes from now and Save.
+- [ ] Lock the phone and wait: the notification "A moment for you" arrives (it may be a few minutes late).
+- [ ] Tap it: the app opens on the Mood tab.
+- [ ] Turn the reminder off and Save: no more notifications.
+- [ ] Deny path: in Android Settings › Apps › NaVi (or Expo Go) › Notifications, block them. Open
+      Daily reminder: it shows "Open phone settings" and never asks again by itself.
+
+## F. Profile, privacy and account
+- [ ] Edit profile: change name and interests; Save; Home greets you with the new name.
+- [ ] Android back button works on every screen and never logs you out by accident.
+- [ ] Log out, log back in: your data is all there.
+- [ ] Delete account (use a test account!): type DELETE, confirm. You return to Welcome with the
+      deletion notice, and logging in with that account fails. In Supabase › Table Editor, that user's
+      rows are gone.
+
+## G. The installed APK (after building it, see README)
+- [ ] Install the APK: the NaVi icon (two soft circles) shows on the home screen, and the splash
+      screen is cream with the same mark.
+- [ ] Repeat B, C (a few messages) and E in the APK. Reminders in particular should be checked here.

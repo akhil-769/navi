@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
-  ActivityIndicator,
   FlatList,
   KeyboardAvoidingView,
   Platform,
@@ -14,9 +13,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { ChatBubble } from '@/components/ChatBubble';
+import { ChatWelcome } from '@/components/ChatWelcome';
+import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { CrisisCard } from '@/components/CrisisCard';
 import { Icon } from '@/components/Icon';
-import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
+import { ErrorState, LoadingState } from '@/components/StateViews';
+import { TypingBubble } from '@/components/TypingBubble';
 import { config } from '@/constants/config';
 import { DEFAULT_COMPANION_NAME } from '@/constants/content';
 import { colors, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
@@ -41,6 +43,8 @@ export default function Companion() {
   const params = useLocalSearchParams<{ c?: string }>();
   const { profile } = useSession();
   const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
+  const companionStyle = profile?.companionStyle ?? 'friend';
+  const firstName = profile?.name.split(' ')[0] ?? '';
   const noReply = `${companion} couldn't reply just now. Please try again.`;
 
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -147,13 +151,16 @@ export default function Companion() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
-        <View>
-          <AppText variant="heading" numberOfLines={1}>
-            {companion}
-          </AppText>
-          <AppText variant="caption" color={colors.textMuted}>
-            {STYLE_CAPTION[profile?.companionStyle ?? 'friend']}
-          </AppText>
+        <View style={styles.who}>
+          <CompanionAvatar name={companion} size={38} />
+          <View style={styles.flex}>
+            <AppText variant="heading" numberOfLines={1}>
+              {companion}
+            </AppText>
+            <AppText variant="caption" color={colors.textMuted}>
+              {STYLE_CAPTION[companionStyle]}
+            </AppText>
+          </View>
         </View>
         <View style={styles.headerActions}>
           <HeaderButton icon="medkit-outline" label="Get help now" onPress={() => router.push('/crisis-support')} />
@@ -184,11 +191,14 @@ export default function Companion() {
             onContentSizeChange={() => listRef.current?.scrollToEnd({ animated: true })}
             keyboardShouldPersistTaps="handled"
             ListEmptyComponent={
-              <EmptyState
-                icon="chatbubbles-outline"
-                title={`${companion} is listening`}
-                message="Say whatever is on your mind. There's no right or wrong way to start."
-              />
+              sending ? undefined : (
+                <ChatWelcome
+                  companion={companion}
+                  firstName={firstName}
+                  companionStyle={companionStyle}
+                  onPick={(text) => void send(text)}
+                />
+              )
             }
             ListFooterComponent={
               <>
@@ -197,14 +207,7 @@ export default function Companion() {
                     message={{ id: 'streaming', role: 'assistant', content: streamingText, createdAt: new Date().toISOString() }}
                   />
                 )}
-                {sending && !streamingText && (
-                  <View style={styles.thinking} accessibilityLiveRegion="polite">
-                    <ActivityIndicator size="small" color={colors.sage} />
-                    <AppText variant="caption" color={colors.textMuted}>
-                      {companion} is thinking…
-                    </AppText>
-                  </View>
-                )}
+                {sending && !streamingText && <TypingBubble name={companion} />}
                 {sendError && !sending && <ErrorState message={sendError} />}
               </>
             }
@@ -264,9 +267,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
   },
+  who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1, marginRight: spacing.md },
   headerActions: { flexDirection: 'row', gap: spacing.xl },
   list: { padding: spacing.lg, flexGrow: 1, justifyContent: 'flex-end', gap: spacing.xs },
-  thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
   composer: {
     flexDirection: 'row',
     alignItems: 'flex-end',

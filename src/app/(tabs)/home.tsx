@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
+import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { HappyMeter } from '@/components/HappyMeter';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
@@ -39,9 +40,7 @@ export default function Home() {
       </AppText>
 
       <Card tone="blue" style={styles.companionCard} onPress={() => router.navigate('/companion')} accessibilityLabel={`Talk to ${companion}`}>
-        <View style={styles.companionIcon}>
-          <Icon name="chatbubble-ellipses-outline" size={24} color={colors.forest} />
-        </View>
+        <CompanionAvatar name={companion} size={48} />
         <View style={{ flex: 1 }}>
           <AppText variant="bodyStrong">Talk to {companion}</AppText>
           <AppText variant="caption" color={colors.textMuted}>
@@ -131,14 +130,6 @@ export default function Home() {
 
 const styles = StyleSheet.create({
   companionCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
-  companionIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   activityDivider: {
     marginTop: spacing.md,

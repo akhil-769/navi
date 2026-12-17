@@ -12,7 +12,7 @@ NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 | 3 | Mood check-ins, Happy Meter, daily activities with saved completion | ✅ Done |
 | 4 | Secure AI chat (Edge Function), saved conversations | ✅ Done |
 | 5 | Reminders, profile editing, account deletion, privacy & safety | ✅ Done |
-| 6 | Real-device testing, fixes, Android APK | Next |
+| 6 | App icon & splash, chat polish, APK build setup, real-device checklist | ✅ Done (phone testing: see TESTING.md) |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
 > Activity ticks also work offline and sync later. Daily reminders are scheduled on the phone, and
@@ -151,6 +151,55 @@ Expo Go on Android. Android 13+ asks for permission once; if the user says no, N
 and instead shows a button to open phone settings. On Android they may arrive a few minutes late, as
 Android batches notifications to save battery. Reminders don't work in the web version.
 
+## Build an installable APK (free)
+
+Expo builds the APK on its servers, so you don't need Android Studio. You need a free Expo account
+(sign up at expo.dev). The free plan includes a limited number of builds per month, which is plenty
+for testing.
+
+1. Log in (once):
+
+   ```bash
+   npx eas-cli@latest login
+   ```
+
+2. Link the project (once). Say **yes** when it offers to create the project:
+
+   ```bash
+   npx eas-cli@latest init
+   ```
+
+3. Give the build your Supabase URL and publishable key (once). Your `.env` is never uploaded, so
+   the build gets these two **public** values from Expo instead. Use the same values as in `.env`:
+
+   ```bash
+   npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_URL --value https://your-project-ref.supabase.co --environment preview --visibility plaintext
+   ```
+
+   ```bash
+   npx eas-cli@latest env:set --name EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY --value your-publishable-key --environment preview --visibility plaintext
+   ```
+
+   Never add the AI key, the secret/service-role key or the database password here: those stay in
+   Supabase only.
+
+4. Build:
+
+   ```bash
+   npx eas-cli@latest build --platform android --profile preview
+   ```
+
+   When asked to generate a new Android keystore, say **yes** (Expo stores it safely for you). The build
+   takes roughly 10–30 minutes. When it finishes you get a link and a QR code.
+
+5. Open the link on your phone, download the APK and install it. Android will ask you to allow
+   installing apps from your browser; allow it for this install.
+
+To share the app with testers, send them the same link. For the Google Play Store later, build with
+`--profile production` (an `.aab` file) instead.
+
+Then work through **TESTING.md** on the phone.
+
 ## Useful commands
 
 ```bash
@@ -184,6 +233,9 @@ supabase/
   functions/companion-chat/  Secure AI chat server function
   functions/delete-account/  Permanent account deletion server function
 scripts/db-tests/ Local security tests for the database rules
+scripts/make-icons.py  Regenerates the app icons and splash image in assets/
+eas.json          APK / Play Store build profiles (Expo Build)
+TESTING.md        Checklist for testing on a real Android phone
 ```
 
 ## Configuration
