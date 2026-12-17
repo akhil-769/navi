@@ -3,6 +3,36 @@
 A calm, supportive AI companion app (Android-first), built with Expo, TypeScript and Expo Router.
 NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 
+## Quick start: one command (recommended)
+
+This sets up everything (free) and builds the Android APK. You only sign in and answer a few
+questions; the script does the rest and checks every step.
+
+1. Install [Node.js LTS](https://nodejs.org/) on your PC.
+2. Unzip the project, open the `navi` folder, and open **Command Prompt** there
+   (type `cmd` in the folder's address bar and press Enter).
+3. Run:
+
+   ```bash
+   npm install
+   ```
+
+   ```bash
+   npm run setup
+   ```
+
+It will ask you to sign in to:
+- **Supabase** (your free backend). It can create the project for you, create the tables and privacy
+  rules, deploy the two server functions and fetch the public key, with no copy-pasting.
+- **Groq** (free AI for the chat). You create a key and paste it once; it is stored only as a Supabase
+  secret, never in the app or on your PC. You can skip this and add it later.
+- **Expo** (free), to build the APK on Expo's servers. At the end you get a link to install it.
+
+If anything stops halfway, just run `npm run setup` again; finished steps are detected.
+If PowerShell says "running scripts is disabled", use Command Prompt instead (step 2).
+
+The sections below explain the same steps if you prefer to do them by hand.
+
 ## Status
 
 | Phase | What | Status |
