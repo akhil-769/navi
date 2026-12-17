@@ -1,5 +1,5 @@
 import { requireSupabase } from '@/lib/supabase';
-import type { NotificationPreferences, Profession, Profile } from '@/types';
+import type { CompanionStyle, NotificationPreferences, Profession, Profile } from '@/types';
 
 /** Database row shapes (snake_case, as stored in Postgres). */
 interface ProfileRow {
@@ -12,6 +12,8 @@ interface ProfileRow {
   interests: string[];
   consent_at: string | null;
   onboarding_completed: boolean;
+  companion_name: string;
+  companion_style: CompanionStyle;
 }
 
 interface NotificationPrefsRow {
@@ -20,7 +22,7 @@ interface NotificationPrefsRow {
 }
 
 const PROFILE_COLUMNS =
-  'id, name, age, profession, qualification, designation, interests, consent_at, onboarding_completed';
+  'id, name, age, profession, qualification, designation, interests, consent_at, onboarding_completed, companion_name, companion_style';
 
 function fromRow(row: ProfileRow): Profile {
   return {
@@ -33,6 +35,8 @@ function fromRow(row: ProfileRow): Profile {
     interests: row.interests ?? [],
     consentAt: row.consent_at,
     onboardingCompleted: row.onboarding_completed,
+    companionName: row.companion_name,
+    companionStyle: row.companion_style,
   };
 }
 
@@ -61,6 +65,8 @@ export async function saveProfile(userId: string, p: Omit<Profile, 'id'>): Promi
       interests: p.interests,
       consent_at: p.consentAt,
       onboarding_completed: p.onboardingCompleted,
+      companion_name: p.companionName.trim(),
+      companion_style: p.companionStyle,
     })
     .select(PROFILE_COLUMNS)
     .single<ProfileRow>();

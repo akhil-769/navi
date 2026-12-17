@@ -26,6 +26,8 @@ NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 2. **Create the tables.** In your project open **SQL Editor** → **New query**. Open the file
    `supabase/migrations/20261217000000_initial_schema.sql` from this project, copy everything, paste it
    into the editor and click **Run**. You should see "Success. No rows returned".
+   Then do the same with `supabase/migrations/20261217120000_companion_preferences.sql` (adds the
+   companion's name and style). Always run the files in date order; each one only once.
 3. **Turn off email confirmation while testing** (optional but easier): **Authentication** →
    **Sign In / Providers** → **Email** → switch off **Confirm email** → **Save**.
    Switch it back on before you release the app to real users.
@@ -100,7 +102,10 @@ three secrets; no code changes or app update needed.
 Checks the user is logged in → validates the message (max 2000 characters) → limits each user to
 8 messages a minute and 150 a day → if the message contains crisis language, replies with fixed safety
 guidance and a "Get help now" card (no AI involved) → otherwise sends the person's first name and the
-last 20 messages of that conversation to the AI → saves both messages → returns the reply. If the AI is
+last 20 messages of that conversation to the AI, with instructions built from the companion name and
+style the user chose (Friend, Supporter or Calm guide; the safety rules are the same for all three) →
+streams the reply to the app word by word as it is written → saves both messages once the reply is
+complete → done. If the connection drops halfway, nothing is saved and the app offers a retry. If the AI is
 not set up or fails, the app shows a clear message and lets you retry; nothing fake is ever shown.
 
 ## Set up account deletion (free, one time)

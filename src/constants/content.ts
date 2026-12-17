@@ -1,4 +1,4 @@
-import type { MoodScore } from '@/types';
+import type { CompanionStyle, MoodScore } from '@/types';
 
 /** Gentle daily messages for the home screen. One is picked per day. */
 export const DAILY_MESSAGES = [
@@ -19,6 +19,34 @@ export const MOODS: { score: MoodScore; label: string; icon: string }[] = [
   { score: 4, label: 'Good', icon: 'sunny-outline' },
   { score: 5, label: 'Very Good', icon: 'sparkles-outline' },
 ];
+
+export const DEFAULT_COMPANION_NAME = 'NaVi';
+
+/** The three ways the companion can talk. The server holds the matching AI instructions. */
+export const COMPANION_STYLES: { value: CompanionStyle; label: string; description: string; icon: string }[] = [
+  {
+    value: 'friend',
+    label: 'Friend',
+    description: 'Casual and warm, like chatting with a close friend who really gets you.',
+    icon: 'happy-outline',
+  },
+  {
+    value: 'supporter',
+    label: 'Supporter',
+    description: 'Encouraging and practical. Notices your efforts and helps you find a small next step.',
+    icon: 'trophy-outline',
+  },
+  {
+    value: 'guide',
+    label: 'Calm guide',
+    description:
+      'Thoughtful and reflective, like talking to a counsellor. Listens closely, asks gentle questions and helps you untangle your thoughts.',
+    icon: 'leaf-outline',
+  },
+];
+
+export const COMPANION_STYLE_NOTE =
+  'Whatever style you choose, your companion is an AI, not a therapist or doctor. You can change this any time in Profile.';
 
 export const INTEREST_OPTIONS = [
   'Music',

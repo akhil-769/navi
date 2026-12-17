@@ -18,10 +18,18 @@ import { CrisisCard } from '@/components/CrisisCard';
 import { Icon } from '@/components/Icon';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { config } from '@/constants/config';
+import { DEFAULT_COMPANION_NAME } from '@/constants/content';
 import { colors, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
 import { friendlyError } from '@/lib/errors';
-import { ChatError, fetchMessages, listConversations, sendMessage } from '@/services/chat';
-import type { ChatMessage } from '@/types';
+import { useSession } from '@/providers/SessionProvider';
+import { ChatError, fetchMessages, listConversations, streamMessage } from '@/services/chat';
+import type { ChatMessage, CompanionStyle } from '@/types';
+
+const STYLE_CAPTION: Record<CompanionStyle, string> = {
+  friend: 'Your friend',
+  supporter: 'Your supporter',
+  guide: 'Your calm guide',
+};
 
 /**
  * AI Companion chat.
@@ -31,6 +39,9 @@ import type { ChatMessage } from '@/types';
 export default function Companion() {
   const router = useRouter();
   const params = useLocalSearchParams<{ c?: string }>();
+  const { profile } = useSession();
+  const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
+  const noReply = `${companion} couldn't reply just now. Please try again.`;
 
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -40,6 +51,8 @@ export default function Companion() {
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
   const [sendError, setSendError] = useState<string | null>(null);
+  /** The reply as it streams in (null when nothing is streaming). */
+  const [streamingText, setStreamingText] = useState<string | null>(null);
   const [crisisReplies, setCrisisReplies] = useState<Set<string>>(new Set());
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
@@ -73,7 +86,7 @@ export default function Companion() {
   useEffect(() => {
     const timers = [50, 300].map((ms) => setTimeout(() => listRef.current?.scrollToEnd({ animated: ms > 50 }), ms));
     return () => timers.forEach(clearTimeout);
-  }, [messages, sending, sendError, crisisReplies]);
+  }, [messages, sending, sendError, crisisReplies, streamingText]);
 
   const send = useCallback(
     async (text: string, replaceId?: string) => {
@@ -91,9 +104,11 @@ export default function Companion() {
       setMessages((m) => [...m.filter((x) => x.id !== replaceId), pending]);
       setSending(true);
       setSendError(null);
+      setStreamingText('');
 
       try {
-        const res = await sendMessage(content, conversationId);
+        // The reply appears word by word as the AI writes it; it is saved once complete.
+        const res = await streamMessage(content, conversationId, (piece) => setStreamingText((t) => (t ?? '') + piece));
         setConversationId(res.conversationId);
         setMessages((m) => [...m.filter((x) => x.id !== tempId), res.userMessage, res.reply]);
         if (res.crisis) setCrisisReplies((s) => new Set(s).add(res.reply.id));
@@ -101,12 +116,13 @@ export default function Companion() {
         // Keep the message on screen as "not sent" so nothing is lost; it can be retried.
         setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, status: 'failed' } : x)));
         if (e instanceof ChatError && e.code === 'not_found') setConversationId(null);
-        setSendError(e instanceof Error ? e.message : "NaVi couldn't reply just now. Please try again.");
+        setSendError(e instanceof Error ? e.message : noReply);
       } finally {
+        setStreamingText(null);
         setSending(false);
       }
     },
-    [conversationId, sending],
+    [conversationId, sending, noReply],
   );
 
   function onSendPress() {
@@ -132,9 +148,11 @@ export default function Companion() {
     <SafeAreaView style={styles.root} edges={['top']}>
       <View style={styles.header}>
         <View>
-          <AppText variant="heading">NaVi</AppText>
+          <AppText variant="heading" numberOfLines={1}>
+            {companion}
+          </AppText>
           <AppText variant="caption" color={colors.textMuted}>
-            Your supportive companion
+            {STYLE_CAPTION[profile?.companionStyle ?? 'friend']}
           </AppText>
         </View>
         <View style={styles.headerActions}>
@@ -168,17 +186,22 @@ export default function Companion() {
             ListEmptyComponent={
               <EmptyState
                 icon="chatbubbles-outline"
-                title="NaVi is listening"
+                title={`${companion} is listening`}
                 message="Say whatever is on your mind. There's no right or wrong way to start."
               />
             }
             ListFooterComponent={
               <>
-                {sending && (
+                {sending && !!streamingText && (
+                  <ChatBubble
+                    message={{ id: 'streaming', role: 'assistant', content: streamingText, createdAt: new Date().toISOString() }}
+                  />
+                )}
+                {sending && !streamingText && (
                   <View style={styles.thinking} accessibilityLiveRegion="polite">
                     <ActivityIndicator size="small" color={colors.sage} />
                     <AppText variant="caption" color={colors.textMuted}>
-                      NaVi is thinking…
+                      {companion} is thinking…
                     </AppText>
                   </View>
                 )}
@@ -213,7 +236,7 @@ export default function Companion() {
           </AppText>
         )}
         <AppText variant="caption" color={colors.textFaint} center style={styles.note}>
-          NaVi is an AI, not a person or a professional.
+          {companion} is an AI, not a person or a professional.
         </AppText>
       </KeyboardAvoidingView>
     </SafeAreaView>

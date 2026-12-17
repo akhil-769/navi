@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Chip } from '@/components/Chip';
+import { CompanionPicker } from '@/components/CompanionPicker';
 import { OptionRow } from '@/components/OptionRow';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
@@ -12,9 +13,9 @@ import { TextField } from '@/components/TextField';
 import { config } from '@/constants/config';
 import { INTEREST_OPTIONS } from '@/constants/content';
 import { colors, spacing } from '@/constants/theme';
-import { validateAge, validateName } from '@/lib/validation';
+import { validateAge, validateCompanionName, validateName } from '@/lib/validation';
 import { useSession } from '@/providers/SessionProvider';
-import { PROFESSION_LABELS, type Profession } from '@/types';
+import { PROFESSION_LABELS, type CompanionStyle, type Profession } from '@/types';
 
 const PROFESSIONS = Object.keys(PROFESSION_LABELS) as Profession[];
 
@@ -29,16 +30,20 @@ export default function EditProfile() {
   const [qualification, setQualification] = useState(profile?.qualification ?? '');
   const [designation, setDesignation] = useState(profile?.designation ?? '');
   const [interests, setInterests] = useState<string[]>(profile?.interests ?? []);
-  const [errors, setErrors] = useState<{ name?: string | null; age?: string | null }>({});
+  const [companionName, setCompanionName] = useState(profile?.companionName ?? 'NaVi');
+  const [companionStyle, setCompanionStyle] = useState<CompanionStyle>(profile?.companionStyle ?? 'friend');
+  const [errors, setErrors] = useState<{ name?: string | null; age?: string | null; companionName?: string | null }>(
+    {},
+  );
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
   if (!profile) return null; // the route guard only allows onboarded users here
 
   async function save() {
-    const next = { name: validateName(name), age: validateAge(age) };
+    const next = { name: validateName(name), age: validateAge(age), companionName: validateCompanionName(companionName) };
     setErrors(next);
-    if (next.name || next.age || !profile) return;
+    if (next.name || next.age || next.companionName || !profile) return;
     setSaving(true);
     setSaveError(null);
     try {
@@ -51,6 +56,8 @@ export default function EditProfile() {
         interests,
         consentAt: profile.consentAt,
         onboardingCompleted: true,
+        companionName: companionName.trim(),
+        companionStyle,
       });
       router.back(); // only after the server confirmed the save
     } catch (e) {
@@ -86,6 +93,20 @@ export default function EditProfile() {
           helper={`NaVi is for adults aged ${config.minimumAge} and over.`}
         />
       </View>
+
+      <AppText variant="heading" style={styles.heading}>
+        Your companion
+      </AppText>
+      <CompanionPicker
+        name={companionName}
+        onNameChange={(n) => {
+          setCompanionName(n);
+          setErrors((e) => ({ ...e, companionName: null }));
+        }}
+        nameError={errors.companionName}
+        style={companionStyle}
+        onStyleChange={setCompanionStyle}
+      />
 
       <AppText variant="heading" style={styles.heading}>
         What you do

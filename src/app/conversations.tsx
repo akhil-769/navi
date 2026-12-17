@@ -9,12 +9,14 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
 import { colors, MIN_TOUCH, radius, shadows, spacing } from '@/constants/theme';
 import { friendlyError } from '@/lib/errors';
+import { useSession } from '@/providers/SessionProvider';
 import { deleteConversation, listConversations } from '@/services/chat';
 import type { Conversation } from '@/types';
 
 /** List of previous conversations: open one, start a new one, or delete one. */
 export default function Conversations() {
   const router = useRouter();
+  const companionName = useSession().profile?.companionName || 'NaVi';
   const [items, setItems] = useState<Conversation[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -87,7 +89,7 @@ export default function Conversations() {
             <EmptyState
               icon="chatbubbles-outline"
               title="No conversations yet"
-              message="Your conversations with NaVi will appear here."
+              message={`Your conversations with ${companionName} will appear here.`}
             />
           }
           renderItem={({ item }) => (

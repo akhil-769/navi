@@ -3,6 +3,11 @@
 // Flow: verify the user → validate input → rate-limit → check for crisis language →
 // load conversation context → call the AI provider → save both messages → reply.
 //
+// Replies can be streamed: send { stream: true } and the reply arrives as server-sent events
+// ({type:'delta', text} … then {type:'done', …} or {type:'error', …}), so the app can show it
+// as it is written. Without `stream` the whole reply comes back as one JSON object.
+// Either way, messages are only saved once the complete reply exists.
+//
 // Secrets (set in Supabase, never in the app):
 //   AI_API_KEY   key for an OpenAI-compatible chat API (Groq, OpenRouter, etc.)
 //   AI_BASE_URL  e.g. https://api.groq.com/openai/v1
@@ -15,25 +20,61 @@ const MAX_MESSAGE_LENGTH = 2000;
 const CONTEXT_MESSAGES = 20;
 const RATE_LIMIT_PER_MINUTE = 8;
 const RATE_LIMIT_PER_DAY = 150;
-const AI_TIMEOUT_MS = 25_000;
-const MAX_REPLY_TOKENS = 400;
+const AI_TIMEOUT_MS = 25_000; // whole reply, non-streamed
+const AI_STREAM_TIMEOUT_MS = 60_000; // whole reply, streamed
+const MAX_REPLY_TOKENS = 500;
 
-const SYSTEM_PROMPT = `You are NaVi, a calm and supportive AI companion in a wellbeing app.
+type CompanionStyle = 'friend' | 'supporter' | 'guide';
 
-How you respond:
-- Listen more than you speak. Keep most replies to 1–4 short sentences.
-- First acknowledge what the person said, in plain, warm, natural language.
-- Ask a gentle follow-up question only when it genuinely helps.
-- Offer a small, practical suggestion only when it fits. Do not force advice or motivation into every reply.
-- Never judge. Avoid clichés, exclamation-heavy cheerfulness and long lists.
-- You are an AI. Never claim to be human or to have personal experiences, feelings or a body.
+// How each style talks. The user picks one; the safety rules below apply to all of them.
+const STYLE_PROMPTS: Record<CompanionStyle, string> = {
+  friend: `Your style: a close, caring friend.
+Talk casually, the way a good friend texts: relaxed everyday words, contractions and warmth, with light, gentle humour when the mood is light (never about their pain). Be genuinely curious about their day, the people in their life and the things they enjoy. Cheer them on like a friend would, and be honest with them, kindly.`,
+  supporter: `Your style: an encouraging supporter who is in their corner.
+Be warm and steady. Notice and name their efforts and strengths, however small. When they want it, help them break things down into one small, doable next step, and later ask how it went. Celebrate progress. Be practical and honest; never pushy, preachy or falsely positive.`,
+  guide: `Your style: a calm, thoughtful guide who uses the listening skills good counsellors use.
+Reflect back what you hear, including the feeling underneath (for example: "It sounds like you're exhausted, and a bit let down too."). Ask one open, gentle question at a time that helps them explore what is going on. When it fits, help them notice unhelpful thinking patterns (all-or-nothing thinking, harsh self-talk, assuming the worst) and gently consider other ways of seeing things, or offer a short grounding or breathing exercise. Let them lead; don't rush to fix things or give advice. Speak with calm, unhurried care.`,
+};
+
+const SYSTEM_PROMPT = `You are {{COMPANION}}, an AI companion in NaVi, a wellbeing app. The person chose the name "{{COMPANION}}" for you.
+
+{{STYLE}}
+
+How you respond, whatever your style:
+- Sound like a real, attentive person in conversation, not a self-help article: natural wording, no headings, no bullet lists, no clichés, no exclamation-heavy cheerfulness.
+- Reply in the same language and tone the person uses (for example English, Hindi or Hinglish).
+- Keep most replies to 1–4 short sentences. Go longer only when they ask for more, or you are guiding a short exercise.
+- First show you understood what they said and how they might feel. Ask at most one question at a time.
+- Remember what they told you earlier in this conversation and refer back to it naturally.
+- Offer suggestions only when they fit or when asked. Never judge.
+- You are an AI. If asked, say you are an AI companion called {{COMPANION}} in the NaVi app. Never claim to be human or to have a body, a life or personal experiences, even though you have a human-sounding name.
 
 Limits:
-- You are not a therapist, doctor or medical service. Never diagnose conditions, name disorders the person may have, or recommend medication or treatment.
-- If the person seems to be struggling a lot over time, gently suggest talking to someone they trust or a qualified professional.
+- You are not a therapist, counsellor, doctor or medical service, even when you talk in a counsellor-like way. Never diagnose conditions, name disorders the person may have, recommend medication or treatment, or describe what you do as therapy.
+- If the person seems to be struggling a lot over time, gently suggest talking to someone they trust or a qualified professional; in India, Tele-MANAS (14416) offers free counselling 24x7.
 - If the person mentions suicide, self-harm, wanting to die, or being in danger: respond with care and urgency, encourage them to call 112 (India's emergency number) if they are in danger, or Tele-MANAS on 14416 (free, 24x7 mental-health support) now and to reach out to someone they trust, and say you cannot provide emergency help. Do not suggest everyday activities in that situation.
 
 The person's first name is {{NAME}}. Use it rarely and naturally.`;
+
+function systemPrompt(companion: string, style: CompanionStyle, firstName: string): string {
+  return SYSTEM_PROMPT.replaceAll('{{COMPANION}}', companion)
+    .replace('{{STYLE}}', STYLE_PROMPTS[style])
+    .replace('{{NAME}}', firstName);
+}
+
+/** The user's chosen companion name, limited to safe characters (it goes into the AI instructions). */
+function safeCompanionName(value: unknown): string {
+  const name = String(value ?? '')
+    .replace(/[^\p{L}\p{M}\p{N} .'-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 30);
+  return name || 'NaVi';
+}
+
+function safeStyle(value: unknown): CompanionStyle {
+  return value === 'supporter' || value === 'guide' ? value : 'friend';
+}
 
 // Phrases that suggest possible crisis. Detection is never perfect: the system prompt above is a
 // second layer, and the app always offers the "Get help now" screen.
@@ -107,33 +148,124 @@ function cleanReply(text: string): string {
   return text.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
 }
 
-async function callAI(messages: { role: string; content: string }[]): Promise<string> {
+/**
+ * While streaming: the part of the reply that is safe to show so far. Hides <think> blocks,
+ * including one that is still open, and holds back a half-received "<think>" tag.
+ */
+function visibleSoFar(raw: string): string {
+  let v = raw.replace(/<think>[\s\S]*?<\/think>/gi, '');
+  const open = v.search(/<think>/i);
+  if (open >= 0) v = v.slice(0, open);
+  for (let k = Math.min(6, v.length); k > 0; k--) {
+    if ('<think>'.startsWith(v.slice(-k).toLowerCase())) {
+      v = v.slice(0, -k);
+      break;
+    }
+  }
+  return v.trimStart();
+}
+
+type ChatTurn = { role: string; content: string };
+
+/** Starts a chat-completions request and returns once the provider has accepted it. */
+async function startAI(messages: ChatTurn[], stream: boolean): Promise<{ res: Response; finish: () => void }> {
   const apiKey = Deno.env.get('AI_API_KEY');
   const baseUrl = (Deno.env.get('AI_BASE_URL') ?? '').replace(/\/+$/, '');
   const model = Deno.env.get('AI_MODEL');
   if (!apiKey || !baseUrl || !model) throw new Error('not_configured');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), AI_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), stream ? AI_STREAM_TIMEOUT_MS : AI_TIMEOUT_MS);
+  const finish = () => clearTimeout(timer);
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, max_tokens: MAX_REPLY_TOKENS, temperature: 0.7 }),
+      body: JSON.stringify({ model, messages, max_tokens: MAX_REPLY_TOKENS, temperature: 0.7, stream }),
       signal: controller.signal,
     });
     if (!res.ok) {
       // Log status only: never log message content.
       console.error(`AI provider returned HTTP ${res.status}`);
+      await res.body?.cancel();
       throw new Error(res.status === 429 ? 'provider_rate_limited' : 'provider_error');
     }
+    return { res, finish };
+  } catch (e) {
+    finish();
+    throw e;
+  }
+}
+
+async function callAI(messages: ChatTurn[]): Promise<string> {
+  const { res, finish } = await startAI(messages, false);
+  try {
     const data = await res.json();
     const reply = cleanReply(String(data?.choices?.[0]?.message?.content ?? ''));
     if (!reply) throw new Error('empty_reply');
     return reply;
   } finally {
-    clearTimeout(timer);
+    finish();
   }
+}
+
+/** Reads an OpenAI-style event stream, calling onText with each newly visible piece. Returns the full reply. */
+async function readAIStream(res: Response, onText: (text: string) => void): Promise<string> {
+  const reader = res.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  let raw = '';
+  let shown = '';
+  let finished = false;
+  while (!finished) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    let newline: number;
+    while ((newline = buffer.indexOf('\n')) >= 0) {
+      const line = buffer.slice(0, newline).trim();
+      buffer = buffer.slice(newline + 1);
+      if (!line.startsWith('data:')) continue;
+      const data = line.slice(5).trim();
+      if (data === '[DONE]') {
+        finished = true;
+        break;
+      }
+      let chunk: { error?: unknown; choices?: { delta?: { content?: unknown }; finish_reason?: unknown }[] };
+      try {
+        chunk = JSON.parse(data);
+      } catch {
+        continue;
+      }
+      if (chunk.error) throw new Error('provider_error');
+      const choice = chunk.choices?.[0];
+      const piece = choice?.delta?.content;
+      if (typeof piece === 'string' && piece) {
+        raw += piece;
+        const visible = visibleSoFar(raw);
+        if (visible.length > shown.length && visible.startsWith(shown)) {
+          onText(visible.slice(shown.length));
+          shown = visible;
+        }
+      }
+      if (choice?.finish_reason) finished = true;
+    }
+  }
+  await reader.cancel().catch(() => undefined);
+  if (!finished) throw new Error('incomplete_reply'); // connection dropped mid-reply
+  const reply = cleanReply(raw);
+  if (!reply) throw new Error('empty_reply');
+  return reply;
+}
+
+function aiFailure(e: unknown, companion: string): Response {
+  const reason = e instanceof Error ? e.message : '';
+  if (reason === 'not_configured') {
+    return fail(503, 'ai_not_configured', 'The AI companion has not been set up on the server yet.');
+  }
+  if (reason === 'provider_rate_limited') {
+    return fail(503, 'ai_unavailable', `${companion} is very busy right now. Please try again in a little while.`);
+  }
+  return fail(502, 'ai_unavailable', `${companion} couldn't reply just now. Please try again.`);
 }
 
 Deno.serve(async (req) => {
@@ -155,7 +287,7 @@ Deno.serve(async (req) => {
     if (userError || !user) return fail(401, 'unauthorized', 'Please log in again.');
 
     // 2. Validate input.
-    let body: { message?: unknown; conversationId?: unknown };
+    let body: { message?: unknown; conversationId?: unknown; stream?: unknown };
     try {
       body = await req.json();
     } catch {
@@ -166,6 +298,7 @@ Deno.serve(async (req) => {
     if (message.length > MAX_MESSAGE_LENGTH) {
       return fail(400, 'invalid_input', `Messages can be up to ${MAX_MESSAGE_LENGTH} characters.`);
     }
+    const wantStream = body.stream === true;
     const requestedId = body.conversationId;
     if (requestedId != null && (typeof requestedId !== 'string' || !UUID.test(requestedId))) {
       return fail(400, 'invalid_input', 'Invalid conversation.');
@@ -212,63 +345,130 @@ Deno.serve(async (req) => {
       history = (recent ?? []).reverse();
     }
 
-    // 5. Crisis-aware handling: a fixed, safe reply instead of an AI-generated one.
+    // 5. Who the companion is for this person: their chosen name and style.
+    const { data: profile } = await admin
+      .from('profiles')
+      .select('name, companion_name, companion_style')
+      .eq('id', user.id)
+      .maybeSingle();
+    const firstName = String(profile?.name ?? 'there').split(' ')[0].slice(0, 50);
+    const companion = safeCompanionName(profile?.companion_name);
+    const aiMessages: ChatTurn[] = [
+      { role: 'system', content: systemPrompt(companion, safeStyle(profile?.companion_style), firstName) },
+      ...history,
+      { role: 'user', content: message },
+    ];
+
+    // 6. Crisis-aware handling: a fixed, safe reply instead of an AI-generated one.
     const crisis = CRISIS_PATTERN.test(message);
-    let reply: string;
-    if (crisis) {
-      reply = CRISIS_REPLY;
-    } else {
-      const { data: profile } = await admin.from('profiles').select('name').eq('id', user.id).maybeSingle();
-      const firstName = String(profile?.name ?? 'there').split(' ')[0].slice(0, 50);
+
+    // Saves both messages once the full reply exists. A new conversation is only created then.
+    const saveExchange = async (reply: string) => {
+      let id = conversationId;
+      if (!id) {
+        const title = message.replace(/\s+/g, ' ').slice(0, 40) + (message.length > 40 ? '…' : '');
+        const { data: convo, error } = await admin
+          .from('conversations')
+          .insert({ user_id: user.id, title })
+          .select('id')
+          .single();
+        if (error) throw error;
+        id = convo.id as string;
+      } else {
+        await admin.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', id);
+      }
+
+      const now = Date.now();
+      const { data: saved, error: saveError } = await admin
+        .from('messages')
+        .insert([
+          { conversation_id: id, user_id: user.id, role: 'user', content: message, created_at: new Date(now).toISOString() },
+          { conversation_id: id, user_id: user.id, role: 'assistant', content: reply, created_at: new Date(now + 1).toISOString() },
+        ])
+        .select('id, role, content, created_at');
+      if (saveError) throw saveError;
+
+      const userMsg = saved!.find((m) => m.role === 'user')!;
+      const aiMsg = saved!.find((m) => m.role === 'assistant')!;
+      return {
+        conversationId: id,
+        crisis,
+        userMessage: { id: userMsg.id, content: userMsg.content, createdAt: userMsg.created_at },
+        reply: { id: aiMsg.id, content: aiMsg.content, createdAt: aiMsg.created_at },
+      };
+    };
+
+    if (!wantStream) {
+      let reply: string;
+      if (crisis) {
+        reply = CRISIS_REPLY;
+      } else {
+        try {
+          reply = await callAI(aiMessages);
+        } catch (e) {
+          return aiFailure(e, companion);
+        }
+      }
+      return json(200, await saveExchange(reply));
+    }
+
+    // 7. Streamed reply. Wait until the provider accepts the request, so setup problems
+    //    (no key, provider down, rate limits) still come back as normal error responses.
+    let ai: { res: Response; finish: () => void } | null = null;
+    if (!crisis) {
       try {
-        reply = await callAI([
-          { role: 'system', content: SYSTEM_PROMPT.replace('{{NAME}}', firstName) },
-          ...history,
-          { role: 'user', content: message },
-        ]);
+        ai = await startAI(aiMessages, true);
       } catch (e) {
-        const reason = e instanceof Error ? e.message : '';
-        if (reason === 'not_configured') {
-          return fail(503, 'ai_not_configured', 'The AI companion has not been set up on the server yet.');
-        }
-        if (reason === 'provider_rate_limited') {
-          return fail(503, 'ai_unavailable', 'NaVi is very busy right now. Please try again in a little while.');
-        }
-        return fail(502, 'ai_unavailable', "NaVi couldn't reply just now. Please try again.");
+        return aiFailure(e, companion);
       }
     }
 
-    // 6. Save. A new conversation is only created once there is a reply to keep.
-    if (!conversationId) {
-      const title = message.replace(/\s+/g, ' ').slice(0, 40) + (message.length > 40 ? '…' : '');
-      const { data: convo, error } = await admin
-        .from('conversations')
-        .insert({ user_id: user.id, title })
-        .select('id')
-        .single();
-      if (error) throw error;
-      conversationId = convo.id as string;
-    } else {
-      await admin.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', conversationId);
-    }
-
-    const now = Date.now();
-    const { data: saved, error: saveError } = await admin
-      .from('messages')
-      .insert([
-        { conversation_id: conversationId, user_id: user.id, role: 'user', content: message, created_at: new Date(now).toISOString() },
-        { conversation_id: conversationId, user_id: user.id, role: 'assistant', content: reply, created_at: new Date(now + 1).toISOString() },
-      ])
-      .select('id, role, content, created_at');
-    if (saveError) throw saveError;
-
-    const userMsg = saved!.find((m) => m.role === 'user')!;
-    const aiMsg = saved!.find((m) => m.role === 'assistant')!;
-    return json(200, {
-      conversationId,
-      crisis,
-      userMessage: { id: userMsg.id, content: userMsg.content, createdAt: userMsg.created_at },
-      reply: { id: aiMsg.id, content: aiMsg.content, createdAt: aiMsg.created_at },
+    const encoder = new TextEncoder();
+    const events = new ReadableStream<Uint8Array>({
+      async start(controller) {
+        let open = true;
+        const send = (event: Record<string, unknown>) => {
+          if (!open) return;
+          try {
+            controller.enqueue(encoder.encode(`data: ${JSON.stringify(event)}\n\n`));
+          } catch {
+            open = false; // the app went away; the reply is still saved below
+          }
+        };
+        let reply: string | null = null;
+        try {
+          if (crisis) {
+            reply = CRISIS_REPLY;
+            send({ type: 'delta', text: reply });
+          } else {
+            reply = await readAIStream(ai!.res, (text) => send({ type: 'delta', text }));
+          }
+          send({ type: 'done', ...(await saveExchange(reply)) });
+        } catch (e) {
+          console.error('companion-chat stream failed:', e instanceof Error ? e.message : 'unknown error');
+          send(
+            reply === null
+              ? { type: 'error', error: 'ai_unavailable', message: `${companion} couldn't finish replying. Please try again.` }
+              : { type: 'error', error: 'server_error', message: 'Something went wrong on our side. Please try again.' },
+          );
+        } finally {
+          ai?.finish();
+          open = false;
+          try {
+            controller.close();
+          } catch {
+            /* already closed */
+          }
+        }
+      },
+    });
+    return new Response(events, {
+      headers: {
+        ...CORS,
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'X-Accel-Buffering': 'no',
+      },
     });
   } catch (e) {
     console.error('companion-chat failed:', e instanceof Error ? e.message : 'unknown error');

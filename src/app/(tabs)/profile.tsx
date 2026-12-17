@@ -11,6 +11,7 @@ import { SettingsRow } from '@/components/SettingsRow';
 import { colors, spacing } from '@/constants/theme';
 import { formatTime } from '@/lib/dates';
 import { useSession } from '@/providers/SessionProvider';
+import { COMPANION_STYLES } from '@/constants/content';
 import { PROFESSION_LABELS } from '@/types';
 
 /** Profile & settings. */
@@ -58,6 +59,16 @@ export default function Profile() {
       <SectionHeader title="Settings" />
       <Card>
         <SettingsRow icon="create-outline" label="Edit profile" onPress={() => router.push('/edit-profile')} />
+        <SettingsRow
+          icon="chatbubble-ellipses-outline"
+          label="Your companion"
+          value={
+            profile
+              ? `${profile.companionName} · ${COMPANION_STYLES.find((s) => s.value === profile.companionStyle)?.label ?? ''}`
+              : undefined
+          }
+          onPress={() => router.push('/edit-profile')}
+        />
         <SettingsRow
           icon="notifications-outline"
           label="Daily reminder"

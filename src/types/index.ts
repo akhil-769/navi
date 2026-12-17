@@ -9,6 +9,9 @@ export const PROFESSION_LABELS: Record<Profession, string> = {
   other: 'Other',
 };
 
+/** How the AI companion talks. */
+export type CompanionStyle = 'friend' | 'supporter' | 'guide';
+
 export interface Profile {
   id: string;
   name: string;
@@ -19,6 +22,9 @@ export interface Profile {
   interests: string[];
   consentAt: string | null;
   onboardingCompleted: boolean;
+  /** Name the user chose for their companion (default "NaVi"). */
+  companionName: string;
+  companionStyle: CompanionStyle;
 }
 
 /** 1 = Very Low, 2 = Low, 3 = Okay, 4 = Good, 5 = Very Good */

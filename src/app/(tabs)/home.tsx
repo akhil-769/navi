@@ -24,6 +24,7 @@ export default function Home() {
 
   const message = DAILY_MESSAGES[hashString(mood.dateKey) % DAILY_MESSAGES.length];
   const firstName = profile?.name.split(' ')[0] ?? '';
+  const companion = profile?.companionName || 'NaVi';
 
   return (
     <Screen gradient="calm">
@@ -37,14 +38,14 @@ export default function Home() {
         {message}
       </AppText>
 
-      <Card tone="blue" style={styles.companionCard} onPress={() => router.navigate('/companion')} accessibilityLabel="Talk to NaVi">
+      <Card tone="blue" style={styles.companionCard} onPress={() => router.navigate('/companion')} accessibilityLabel={`Talk to ${companion}`}>
         <View style={styles.companionIcon}>
           <Icon name="chatbubble-ellipses-outline" size={24} color={colors.forest} />
         </View>
         <View style={{ flex: 1 }}>
-          <AppText variant="bodyStrong">Talk to NaVi</AppText>
+          <AppText variant="bodyStrong">Talk to {companion}</AppText>
           <AppText variant="caption" color={colors.textMuted}>
-            Share what is on your mind. NaVi is here to listen.
+            Share what is on your mind. {companion} is here to listen.
           </AppText>
         </View>
         <Icon name="arrow-forward" size={20} color={colors.forest} />

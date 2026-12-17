@@ -21,6 +21,15 @@ export function validateName(name: string): string | null {
   return null;
 }
 
+/** Companion names: 1–30 characters of letters, numbers, spaces and . ' - (any language). */
+export function validateCompanionName(name: string): string | null {
+  const v = name.trim();
+  if (!v) return 'Please give your companion a name.';
+  if (v.length > 30) return 'Please use 30 characters or fewer.';
+  if (!/^[\p{L}\p{M}\p{N} .'-]+$/u.test(v)) return "Please use only letters, numbers, spaces, and . ' -";
+  return null;
+}
+
 export function validateAge(ageText: string): string | null {
   if (!/^\d{1,3}$/.test(ageText.trim())) return 'Please enter your age as a number.';
   const age = Number(ageText);

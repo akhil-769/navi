@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
+import { CompanionPicker } from '@/components/CompanionPicker';
 import { Disclaimer } from '@/components/Disclaimer';
 import { Icon } from '@/components/Icon';
 import { OptionRow } from '@/components/OptionRow';
@@ -13,14 +14,14 @@ import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
 import { config } from '@/constants/config';
-import { DISCLAIMER, INTEREST_OPTIONS } from '@/constants/content';
+import { DEFAULT_COMPANION_NAME, DISCLAIMER, INTEREST_OPTIONS } from '@/constants/content';
 import { colors, spacing } from '@/constants/theme';
-import { validateAge, validateName } from '@/lib/validation';
+import { validateAge, validateCompanionName, validateName } from '@/lib/validation';
 import { useSession } from '@/providers/SessionProvider';
 import { requestPermission } from '@/services/notifications';
-import { PROFESSION_LABELS, type Profession } from '@/types';
+import { PROFESSION_LABELS, type CompanionStyle, type Profession } from '@/types';
 
-const STEPS = ['About you', 'What you do', 'Your preferences', 'Privacy'] as const;
+const STEPS = ['About you', 'Your companion', 'What you do', 'Your preferences', 'Privacy'] as const;
 const REMINDER_OPTIONS = [
   { label: 'No reminder', value: null },
   { label: '8:00 AM', value: '08:00' },
@@ -37,6 +38,8 @@ export default function Onboarding() {
 
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
+  const [companionName, setCompanionName] = useState(DEFAULT_COMPANION_NAME);
+  const [companionStyle, setCompanionStyle] = useState<CompanionStyle>('friend');
   const [profession, setProfession] = useState<Profession | null>(null);
   const [qualification, setQualification] = useState('');
   const [designation, setDesignation] = useState('');
@@ -54,7 +57,12 @@ export default function Onboarding() {
       setErrors(e);
       if (e.name || e.age) return;
     }
-    if (step === 1 && !profession) {
+    if (step === 1) {
+      const e = { companionName: validateCompanionName(companionName) };
+      setErrors(e);
+      if (e.companionName) return;
+    }
+    if (step === 2 && !profession) {
       setErrors({ profession: 'Please choose the option that fits best.' });
       return;
     }
@@ -81,6 +89,8 @@ export default function Onboarding() {
         interests,
         consentAt: new Date().toISOString(),
         onboardingCompleted: true,
+        companionName: companionName.trim(),
+        companionStyle,
       });
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'We could not save your details. Please try again.');
@@ -126,6 +136,19 @@ export default function Onboarding() {
       )}
 
       {step === 1 && (
+        <CompanionPicker
+          name={companionName}
+          onNameChange={(n) => {
+            setCompanionName(n);
+            setErrors({});
+          }}
+          nameError={errors.companionName}
+          style={companionStyle}
+          onStyleChange={setCompanionStyle}
+        />
+      )}
+
+      {step === 2 && (
         <View style={styles.section}>
           {PROFESSIONS.map((p) => (
             <OptionRow
@@ -159,7 +182,7 @@ export default function Onboarding() {
         </View>
       )}
 
-      {step === 2 && (
+      {step === 3 && (
         <View style={styles.section}>
           <AppText variant="label" color={colors.textMuted}>
             Interests (optional). These help tailor your daily activities.
@@ -192,7 +215,7 @@ export default function Onboarding() {
         </View>
       )}
 
-      {step === 3 && (
+      {step === 4 && (
         <View style={styles.section}>
           <Card>
             <AppText style={{ marginBottom: spacing.sm }}>

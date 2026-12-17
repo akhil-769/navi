@@ -1,5 +1,7 @@
 import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js';
+import { fetch as streamingFetch } from 'expo/fetch';
 
+import { config } from '@/constants/config';
 import { friendlyError } from '@/lib/errors';
 import { requireSupabase } from '@/lib/supabase';
 import type { ChatMessage, Conversation } from '@/types';
@@ -98,4 +100,106 @@ export async function sendMessage(message: string, conversationId: string | null
     userMessage: { ...d.userMessage, role: 'user' },
     reply: { ...d.reply, role: 'assistant' },
   };
+}
+
+type ServerResult = {
+  conversationId: string;
+  crisis: boolean;
+  userMessage: { id: string; content: string; createdAt: string };
+  reply: { id: string; content: string; createdAt: string };
+};
+
+function toResult(d: ServerResult): SendResult {
+  return {
+    conversationId: d.conversationId,
+    crisis: d.crisis,
+    userMessage: { ...d.userMessage, role: 'user' },
+    reply: { ...d.reply, role: 'assistant' },
+  };
+}
+
+const NO_REPLY = "Couldn't get a reply just now. Please try again.";
+
+/**
+ * Like sendMessage, but the reply streams in: onText is called with each new piece of text as
+ * the AI writes it. Resolves with the saved messages once the server has stored them.
+ * Uses Expo's fetch, which can read a response while it is still arriving.
+ */
+export async function streamMessage(
+  message: string,
+  conversationId: string | null,
+  onText: (text: string) => void,
+): Promise<SendResult> {
+  const client = requireSupabase();
+  const { data: sessionData } = await client.auth.getSession(); // refreshes an expired token
+  const token = sessionData.session?.access_token;
+  if (!token) throw new ChatError('unauthorized', 'Please log in again.');
+
+  let res: Awaited<ReturnType<typeof streamingFetch>>;
+  try {
+    res = await streamingFetch(`${config.supabaseUrl.replace(/\/+$/, '')}/functions/v1/companion-chat`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        apikey: config.supabasePublishableKey,
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+      },
+      body: JSON.stringify({ message, conversationId, stream: true }),
+    });
+  } catch {
+    throw new ChatError('offline', "You seem to be offline. Your message wasn't sent.");
+  }
+
+  if (!res.ok) {
+    let body: { error?: string; message?: string } = {};
+    try {
+      body = await res.json();
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new ChatError((body.error ?? 'server_error') as ChatError['code'], body.message ?? NO_REPLY);
+  }
+
+  // A server without streaming support answers with the whole reply at once.
+  if (!(res.headers.get('content-type') ?? '').includes('text/event-stream') || !res.body) {
+    return toResult((await res.json()) as ServerResult);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      let end: number;
+      while ((end = buffer.indexOf('\n\n')) >= 0) {
+        const block = buffer.slice(0, end);
+        buffer = buffer.slice(end + 2);
+        const data = block
+          .split('\n')
+          .filter((l) => l.startsWith('data:'))
+          .map((l) => l.slice(5).trim())
+          .join('');
+        if (!data) continue;
+        const event = JSON.parse(data) as
+          | { type: 'delta'; text: string }
+          | ({ type: 'done' } & ServerResult)
+          | { type: 'error'; error?: string; message?: string };
+        if (event.type === 'delta') onText(event.text);
+        else if (event.type === 'done') return toResult(event);
+        else if (event.type === 'error') {
+          throw new ChatError((event.error ?? 'server_error') as ChatError['code'], event.message ?? NO_REPLY);
+        }
+      }
+    }
+  } catch (e) {
+    if (e instanceof ChatError) throw e;
+    throw new ChatError('offline', 'The connection dropped before the reply finished. Please try again.');
+  } finally {
+    reader.cancel().catch(() => undefined);
+  }
+  throw new ChatError('ai_unavailable', 'The reply was cut off. Please try again.');
 }

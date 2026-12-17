@@ -11,6 +11,7 @@ project; they are for a throwaway local database only.
 createdb navitest
 psql -d navitest -f scripts/db-tests/00_supabase_shim.sql
 psql -d navitest -f supabase/migrations/20261217000000_initial_schema.sql
+psql -d navitest -f supabase/migrations/20261217120000_companion_preferences.sql
 psql -d navitest -f scripts/db-tests/10_rls_tests.sql
 ```
 

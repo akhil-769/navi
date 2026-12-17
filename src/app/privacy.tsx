@@ -24,7 +24,7 @@ const SECTIONS = [
   },
   {
     title: 'AI conversations',
-    body: "To generate a reply, your first name and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. Nothing else from your profile or mood history is sent. Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
+    body: "To generate a reply, your first name, the name and style you chose for your companion, and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. Nothing else from your profile or mood history is sent. Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
   },
   {
     title: 'Reminders',
