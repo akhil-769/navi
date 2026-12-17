@@ -4,3 +4,7 @@
 # The function verifies the user's session itself (supabase.auth.getUser), which works with
 # both the new and the legacy Supabase API keys.
 verify_jwt = false
+
+[functions.delete-account]
+# Verifies the user's session itself (see companion-chat).
+verify_jwt = false

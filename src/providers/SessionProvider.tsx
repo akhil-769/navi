@@ -8,8 +8,11 @@ import {
   type ReactNode,
 } from 'react';
 
+import { clearActivityCache } from '@/lib/activityCache';
 import { friendlyError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
+import { deleteAccountOnServer } from '@/services/account';
+import { cancelReminders } from '@/services/notifications';
 import * as profileService from '@/services/profile';
 import type { NotificationPreferences, Profile } from '@/types';
 
@@ -39,6 +42,11 @@ export interface SessionContextValue {
   /** Resolves with needsEmailConfirmation=true when Supabase requires the email to be confirmed first. */
   signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
   signOut: () => Promise<void>;
+  /** Permanently deletes the account and all data, then signs out and clears this phone. */
+  deleteAccount: () => Promise<void>;
+  /** A one-off message for the Welcome screen (e.g. after deleting an account). */
+  notice: string | null;
+  clearNotice: () => void;
   saveProfile: (profile: Omit<Profile, 'id'>) => Promise<void>;
   saveNotificationPrefs: (prefs: NotificationPreferences) => Promise<void>;
   reload: () => void;
@@ -125,12 +133,31 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return { needsEmailConfirmation: !data.session };
   }, []);
 
+  const [notice, setNotice] = useState<string | null>(null);
+
   const signOut = useCallback(async () => {
     if (!supabase) return;
+    // Reminders belong to this person, so they stop when they log out of this phone.
+    await cancelReminders().catch(() => undefined);
     const { error } = await supabase.auth.signOut();
     // If the server can't be reached, still clear the session on this device.
     if (error) await supabase.auth.signOut({ scope: 'local' });
   }, []);
+
+  const deleteAccount = useCallback(async () => {
+    if (!supabase || !userId) throw new Error('Please log in again.');
+    // 1. Delete on the server first. If this fails, nothing else changes.
+    await deleteAccountOnServer();
+    // 2. Then remove everything NaVi kept on this phone.
+    await Promise.all([
+      cancelReminders().catch(() => undefined),
+      clearActivityCache(userId).catch(() => undefined),
+    ]);
+    setNotice('Your account and all your data have been permanently deleted.');
+    await supabase.auth.signOut({ scope: 'local' });
+  }, [userId]);
+
+  const clearNotice = useCallback(() => setNotice(null), []);
 
   const saveProfile = useCallback(
     async (p: Omit<Profile, 'id'>) => {
@@ -181,6 +208,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      deleteAccount,
+      notice,
+      clearNotice,
       saveProfile,
       saveNotificationPrefs,
       reload,
@@ -195,6 +225,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signOut,
+      deleteAccount,
+      notice,
+      clearNotice,
       saveProfile,
       saveNotificationPrefs,
       reload,

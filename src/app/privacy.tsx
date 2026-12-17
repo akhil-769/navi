@@ -15,20 +15,24 @@ const SECTIONS = [
     body: 'Only to run NaVi for you: to personalise greetings and activities, show your progress, and keep your conversation history.',
   },
   {
+    title: 'What stays on your phone',
+    body: 'Your login session (in secure storage) and a short copy of the last few days of activities, so ticks work offline. Mood notes and conversations are not kept on the phone. Logging out removes your session; deleting your account also clears the activity copy.',
+  },
+  {
     title: 'Who can see it',
     body: 'Your data is private to your account. Database rules ensure each person can only access their own records. We do not sell your data and NaVi has no advertising trackers.',
   },
   {
     title: 'AI conversations',
-    body: "To generate replies, your recent messages in a conversation and your first name are sent securely from our server to an AI provider. The provider's terms apply to how that data is processed.",
+    body: "To generate a reply, your first name and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. Nothing else from your profile or mood history is sent. Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
   },
   {
     title: 'Reminders',
-    body: 'Reminders are scheduled on your phone. You can turn them off at any time.',
+    body: 'Reminders are scheduled on your phone itself, so no push service or notification token is involved. We only store whether reminders are on and the time you chose. You can turn them off at any time in Profile, or block notifications in your phone settings.',
   },
   {
     title: 'Deleting your data',
-    body: 'You can delete your account from Profile. This permanently removes your account and all associated data from our database.',
+    body: 'You can delete your account from Profile › Delete account. Our server then permanently removes your login, profile, mood check-ins, activities, conversations and reminder settings from our database. It is not just hidden, and it cannot be undone.',
   },
   {
     title: 'Age',

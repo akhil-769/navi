@@ -11,11 +11,12 @@ NaVi is a supportive companion, **not** a therapist, doctor or medical service.
 | 2 | Supabase auth, database migrations, onboarding & profiles saved, Row Level Security | ✅ Done |
 | 3 | Mood check-ins, Happy Meter, daily activities with saved completion | ✅ Done |
 | 4 | Secure AI chat (Edge Function), saved conversations | ✅ Done |
-| 5 | Reminders, profile editing, account deletion, privacy & safety | Next |
-| 6 | Real-device testing, fixes, Android APK | |
+| 5 | Reminders, profile editing, account deletion, privacy & safety | ✅ Done |
+| 6 | Real-device testing, fixes, Android APK | Next |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
-> Activity ticks also work offline and sync later.
+> Activity ticks also work offline and sync later. Daily reminders are scheduled on the phone, and
+> "Delete account" permanently removes the account and all its data on the server.
 
 ## Set up Supabase (free, one time, about 10 minutes)
 
@@ -102,6 +103,27 @@ guidance and a "Get help now" card (no AI involved) → otherwise sends the pers
 last 20 messages of that conversation to the AI → saves both messages → returns the reply. If the AI is
 not set up or fails, the app shows a clear message and lets you retry; nothing fake is ever shown.
 
+## Set up account deletion (free, one time)
+
+"Delete account" needs a second small server function, `delete-account`, because only the server is
+allowed to delete a login. It needs **no secrets**: Supabase gives every function its URL and server key.
+
+**Dashboard:** **Edge Functions** → **Deploy a new function** → **Via Editor** → name it exactly
+`delete-account`, paste in all of `supabase/functions/delete-account/index.ts` → **Deploy** → in its
+settings turn **off** "Verify JWT" (it checks the login itself).
+
+**Or CLI:**
+
+```bash
+npx supabase functions deploy delete-account --no-verify-jwt
+```
+
+What it does: reads the user from their login token (never from the request, so nobody can delete
+someone else) → deletes that login. The database then removes their profile, mood check-ins,
+activities, conversations, messages and reminder settings automatically (`on delete cascade`). The app
+also cancels reminders and clears its offline activity copy on the phone. If anything fails, the app
+says so and nothing is hidden or faked.
+
 ## Run it on your Android phone (Windows)
 
 1. Install [Node.js LTS](https://nodejs.org/).
@@ -118,6 +140,11 @@ not set up or fails, the app shows a clear message and lets you retry; nothing f
 
 4. Scan the QR code with Expo Go (your phone and PC must be on the same Wi-Fi).
    If it can't connect, try `npx expo start --tunnel`.
+
+**Reminders:** they are local notifications scheduled on the phone (no push server), and they work in
+Expo Go on Android. Android 13+ asks for permission once; if the user says no, NaVi never asks again
+and instead shows a button to open phone settings. On Android they may arrive a few minutes late, as
+Android batches notifications to save battery. Reminders don't work in the web version.
 
 ## Useful commands
 
@@ -138,17 +165,19 @@ src/
     index.tsx     Welcome
     sign-in.tsx, sign-up.tsx, onboarding.tsx
     (tabs)/       Home, Companion, Mood, Activities, Profile
+    edit-profile.tsx, reminders.tsx, delete-account.tsx
     privacy.tsx, about.tsx, crisis-support.tsx
   components/     Reusable UI (buttons, cards, chat bubble, mood picker, Happy Meter…)
   constants/      theme.ts (colours/typography), config.ts, content, activities, crisis resources
   hooks/          React hooks
   lib/            Logic and helpers (Supabase client, secure session storage, errors, dates, mood stats…)
   providers/      Shared state: session (Supabase Auth + profile), mood entries, daily activities
-  services/       Database and server calls (profiles, reminders, mood, activities, chat)
+  services/       Database and server calls (profiles, reminders, mood, activities, chat, account) and notifications
   types/          Shared TypeScript types
 supabase/
   migrations/     Database tables, Row Level Security policies and privileges
   functions/companion-chat/  Secure AI chat server function
+  functions/delete-account/  Permanent account deletion server function
 scripts/db-tests/ Local security tests for the database rules
 ```
 

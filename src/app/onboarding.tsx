@@ -7,15 +7,17 @@ import { Card } from '@/components/Card';
 import { Chip } from '@/components/Chip';
 import { Disclaimer } from '@/components/Disclaimer';
 import { Icon } from '@/components/Icon';
+import { OptionRow } from '@/components/OptionRow';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
 import { config } from '@/constants/config';
 import { DISCLAIMER, INTEREST_OPTIONS } from '@/constants/content';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, spacing } from '@/constants/theme';
 import { validateAge, validateName } from '@/lib/validation';
 import { useSession } from '@/providers/SessionProvider';
+import { requestPermission } from '@/services/notifications';
 import { PROFESSION_LABELS, type Profession } from '@/types';
 
 const STEPS = ['About you', 'What you do', 'Your preferences', 'Privacy'] as const;
@@ -65,8 +67,11 @@ export default function Onboarding() {
     setSaving(true);
     setSaveError(null);
     try {
+      // Ask for notification permission only because the user just chose a reminder time.
+      // If they decline, reminders stay off (they can turn them on later in Profile).
+      const allowed = reminderTime ? (await requestPermission()) === 'granted' : false;
       // Reminder settings first: saving the profile switches straight into the main app.
-      await saveNotificationPrefs({ enabled: !!reminderTime, reminderTime: reminderTime ?? '20:00' });
+      await saveNotificationPrefs({ enabled: allowed, reminderTime: reminderTime ?? '20:00' });
       await saveProfile({
         name: name.trim(),
         age: Number(age),
@@ -249,21 +254,6 @@ export default function Onboarding() {
   );
 }
 
-function OptionRow({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      style={[styles.option, selected && styles.optionSelected]}>
-      <AppText variant="bodyStrong" color={selected ? colors.forest : colors.text}>
-        {label}
-      </AppText>
-      <View style={[styles.radio, selected && styles.radioOn]} />
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md },
   progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
@@ -271,19 +261,6 @@ const styles = StyleSheet.create({
   section: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   footer: { flexDirection: 'row', gap: spacing.md, marginTop: 'auto', paddingTop: spacing.xl },
-  option: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    padding: spacing.lg,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.white,
-  },
-  optionSelected: { borderColor: colors.forest, backgroundColor: colors.sageSoft },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border },
-  radioOn: { borderColor: colors.forest, borderWidth: 6 },
   consentRow: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', paddingVertical: spacing.sm },
   checkbox: {
     width: 24,

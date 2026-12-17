@@ -66,6 +66,9 @@ function RootNavigator() {
       <Stack.Protected guard={signedIn && onboarded} redirectTo={signedIn ? 'onboarding' : 'index'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="conversations" options={{ headerShown: true, title: 'Conversations' }} />
+        <Stack.Screen name="edit-profile" options={{ headerShown: true, title: 'Edit profile' }} />
+        <Stack.Screen name="reminders" options={{ headerShown: true, title: 'Daily reminder' }} />
+        <Stack.Screen name="delete-account" options={{ headerShown: true, title: 'Delete account' }} />
       </Stack.Protected>
 
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />

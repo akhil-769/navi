@@ -1,41 +1,23 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
-import { Disclaimer } from '@/components/Disclaimer';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { SettingsRow } from '@/components/SettingsRow';
 import { colors, spacing } from '@/constants/theme';
+import { formatTime } from '@/lib/dates';
 import { useSession } from '@/providers/SessionProvider';
 import { PROFESSION_LABELS } from '@/types';
 
-/**
- * Profile & settings.
- * Phase 1: layout, logout. Phase 5 adds editing, reminder controls and real account deletion.
- */
+/** Profile & settings. */
 export default function Profile() {
   const router = useRouter();
   const { user, profile, notificationPrefs, signOut } = useSession();
-  const [notice, setNotice] = useState<string | null>(null);
-
-  function confirmDelete() {
-    const message =
-      'This will permanently delete your account, conversations, mood entries and activities. This cannot be undone.';
-    const onConfirm = () => setNotice('Account deletion is connected in a later milestone. Nothing was deleted.');
-    if (Platform.OS === 'web') {
-      // Alert with buttons is not supported on web; use the browser dialog for previews.
-      if (globalThis.confirm?.(message)) onConfirm();
-      return;
-    }
-    Alert.alert('Delete account?', message, [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: onConfirm },
-    ]);
-  }
+  const [signingOut, setSigningOut] = useState(false);
 
   const professionDetail =
     profile?.profession === 'student'
@@ -43,6 +25,15 @@ export default function Profile() {
       : profile?.profession === 'working_professional'
         ? profile.designation
         : null;
+
+  async function onSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <Screen gradient="calm">
@@ -60,22 +51,18 @@ export default function Profile() {
           </AppText>
         )}
         <AppText variant="caption" color={colors.textFaint} style={{ marginTop: spacing.sm }}>
-          {user?.email}
+          Signed in as {user?.email}
         </AppText>
       </Card>
 
       <SectionHeader title="Settings" />
       <Card>
-        <SettingsRow
-          icon="create-outline"
-          label="Edit profile"
-          onPress={() => setNotice('Profile editing is connected in a later milestone.')}
-        />
+        <SettingsRow icon="create-outline" label="Edit profile" onPress={() => router.push('/edit-profile')} />
         <SettingsRow
           icon="notifications-outline"
           label="Daily reminder"
-          value={notificationPrefs?.enabled ? `On · ${notificationPrefs.reminderTime}` : 'Off'}
-          onPress={() => setNotice('Reminder settings are connected in a later milestone.')}
+          value={notificationPrefs?.enabled ? `On · ${formatTime(notificationPrefs.reminderTime)}` : 'Off'}
+          onPress={() => router.push('/reminders')}
         />
       </Card>
 
@@ -86,15 +73,20 @@ export default function Profile() {
         <SettingsRow icon="information-circle-outline" label="About NaVi" onPress={() => router.push('/about')} />
       </Card>
 
-      {notice && (
-        <View style={{ marginTop: spacing.lg }}>
-          <Disclaimer text={notice} />
-        </View>
-      )}
-
       <View style={styles.actions}>
-        <PrimaryButton title="Log out" variant="secondary" icon="log-out-outline" onPress={signOut} />
-        <PrimaryButton title="Delete account" variant="danger" icon="trash-outline" onPress={confirmDelete} />
+        <PrimaryButton
+          title="Log out"
+          variant="secondary"
+          icon="log-out-outline"
+          onPress={onSignOut}
+          loading={signingOut}
+        />
+        <PrimaryButton
+          title="Delete account"
+          variant="danger"
+          icon="trash-outline"
+          onPress={() => router.push('/delete-account')}
+        />
       </View>
     </Screen>
   );

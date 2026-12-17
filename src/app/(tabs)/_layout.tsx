@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
+import { useReminderSync } from '@/hooks/useReminderSync';
 import { ActivitiesProvider } from '@/providers/ActivitiesProvider';
 import { MoodProvider } from '@/providers/MoodProvider';
 import { colors, typography } from '@/constants/theme';
@@ -16,6 +17,7 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  useReminderSync();
   // Mood and activity data are shared by several tabs, and cleared when the user logs out.
   return (
     <MoodProvider>

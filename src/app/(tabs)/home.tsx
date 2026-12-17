@@ -10,7 +10,7 @@ import { SectionHeader } from '@/components/SectionHeader';
 import { DAILY_MESSAGES, MOODS } from '@/constants/content';
 import { colors, spacing } from '@/constants/theme';
 import { LoadingState } from '@/components/StateViews';
-import { formatLongDate, hashString, timeOfDayGreeting } from '@/lib/dates';
+import { formatLongDate, formatTime, hashString, timeOfDayGreeting } from '@/lib/dates';
 import { useActivities } from '@/providers/ActivitiesProvider';
 import { useMood } from '@/providers/MoodProvider';
 import { useSession } from '@/providers/SessionProvider';
@@ -110,7 +110,7 @@ export default function Home() {
         </Card>
       )}
 
-      <Card tone="cream" style={{ marginTop: spacing.xl }} onPress={() => router.navigate('/profile')}>
+      <Card tone="cream" style={{ marginTop: spacing.xl }} onPress={() => router.push('/reminders')}>
         <View style={styles.row}>
           <Icon
             name={notificationPrefs?.enabled ? 'notifications-outline' : 'notifications-off-outline'}
@@ -119,7 +119,7 @@ export default function Home() {
           />
           <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
             {notificationPrefs?.enabled
-              ? `Daily reminder set for ${notificationPrefs.reminderTime}`
+              ? `Daily reminder set for ${formatTime(notificationPrefs.reminderTime)}`
               : 'Daily reminders are off'}
           </AppText>
         </View>
