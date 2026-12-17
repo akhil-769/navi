@@ -12,7 +12,7 @@ export function CrisisCard({ onPress }: { onPress: () => void }) {
       <View style={styles.row}>
         <Icon name="heart" size={18} color={colors.danger} />
         <AppText variant="bodyStrong" style={{ flex: 1 }}>
-          If you are in danger, please contact local emergency services now.
+          If you are in danger, please call 112 now. For free support any time, call Tele-MANAS on 14416.
         </AppText>
       </View>
       <PrimaryButton title="Get help now" icon="medkit-outline" onPress={onPress} />

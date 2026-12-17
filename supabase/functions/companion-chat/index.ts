@@ -31,7 +31,7 @@ How you respond:
 Limits:
 - You are not a therapist, doctor or medical service. Never diagnose conditions, name disorders the person may have, or recommend medication or treatment.
 - If the person seems to be struggling a lot over time, gently suggest talking to someone they trust or a qualified professional.
-- If the person mentions suicide, self-harm, wanting to die, or being in danger: respond with care and urgency, encourage them to contact local emergency services or a crisis line now and to reach out to someone they trust, and say you cannot provide emergency help. Do not suggest everyday activities in that situation.
+- If the person mentions suicide, self-harm, wanting to die, or being in danger: respond with care and urgency, encourage them to call 112 (India's emergency number) if they are in danger, or Tele-MANAS on 14416 (free, 24x7 mental-health support) now and to reach out to someone they trust, and say you cannot provide emergency help. Do not suggest everyday activities in that situation.
 
 The person's first name is {{NAME}}. Use it rarely and naturally.`;
 
@@ -57,9 +57,10 @@ const CRISIS_PATTERN = new RegExp(
 
 const CRISIS_REPLY =
   "I'm really sorry you're feeling this much pain right now, and I'm glad you told me. Your safety matters most. " +
-  'If you might act on these thoughts or you are in danger, please call your local emergency number right now. ' +
-  'Please also reach out to someone you trust and let them know how you are feeling, and contact a crisis helpline ' +
-  "or a qualified professional as soon as you can. I'm an AI, so I can't call anyone or provide emergency help, " +
+  'If you might act on these thoughts or you are in danger, please call 112 (emergency) right now. ' +
+  'You can also talk to a trained counsellor at Tele-MANAS by calling 14416, free and any time of day. ' +
+  'Please reach out to someone you trust and let them know how you are feeling. ' +
+  "I'm an AI, so I can't call anyone or provide emergency help, " +
   "but you don't have to go through this alone. Tap \"Get help now\" for support options.";
 
 const CORS = {

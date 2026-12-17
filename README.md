@@ -184,7 +184,9 @@ scripts/db-tests/ Local security tests for the database rules
 ## Configuration
 
 - **Theme:** change colours, fonts and spacing in `src/constants/theme.ts`.
-- **Crisis resources:** add *verified* helplines for your region in `src/constants/crisis.ts`.
-  Do not guess phone numbers.
+- **Crisis resources:** `src/constants/crisis.ts` lists India's 112 (emergency) and Tele-MANAS 14416
+  (Government of India, free 24×7 mental-health support), checked against official sources in Dec 2026.
+  The same numbers appear in the chat's crisis reply (`supabase/functions/companion-chat/index.ts`), so
+  redeploy that function if you change them. Re-check them before each release, and never guess numbers.
 - **Environment:** copy `.env.example` to `.env`. Only public values go there.
   AI keys and the Supabase service-role key are **never** put in the app; they live in Supabase secrets.
