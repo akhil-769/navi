@@ -44,7 +44,7 @@ The sections below explain the same steps if you prefer to do them by hand.
 | 5 | Reminders, profile editing, account deletion, privacy & safety | ✅ Done |
 | 6 | App icon & splash, chat polish, APK build setup, real-device checklist | ✅ Done (phone testing: see TESTING.md) |
 | 7 | Calm, human feel: Happy Meter words, 5 support styles, simpler Home with Today's Growth and a weekly reflection in words, 🌱 morning and 🌙 evening reminders, a companion that talks less and listens more | ✅ Done |
-| 8 | Detailed onboarding for every occupation, personal goals, daily wellness check | Planned |
+| 8 | Fuller (optional) onboarding for 8 occupations, personal goals, daily wellness check (energy, sleep, stress, yesterday's step, a daily question), steps tailored to goals, a companion that knows your background | ✅ Done |
 | 9 | Remembering small things (that you can see and delete), monthly Memory Lane | Planned |
 | 10 | Voice conversations | Planned |
 
@@ -135,8 +135,9 @@ three secrets; no code changes or app update needed.
 ### What the function does
 Checks the user is logged in → validates the message (max 2000 characters) → limits each user to
 8 messages a minute and 150 a day → if the message contains crisis language, replies with fixed safety
-guidance and a "Get help now" card (no AI involved) → otherwise sends the person's first name and the
-last 20 messages of that conversation to the AI, with instructions built from the companion name and
+guidance and a "Get help now" card (no AI involved) → otherwise sends the person's first name, the
+last 20 messages of that conversation and a short, non-identifying background (occupation, what feels hardest, goals,
+country, preferred language and today's check-in; never full name, city, school or company, grades, notes or answers) to the AI, with instructions built from the companion name and
 style the user chose (Calm Listener, Gentle Motivator, Thoughtful Companion, Growth Coach or Mindfulness Guide; the safety rules are the same for all five) →
 streams the reply to the app word by word as it is written → saves both messages once the reply is
 complete → done. If the connection drops halfway, nothing is saved and the app offers a retry. If the AI is

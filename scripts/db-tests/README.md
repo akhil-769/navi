@@ -14,6 +14,7 @@ psql -d navitest -f supabase/migrations/20261217000000_initial_schema.sql
 psql -d navitest -f supabase/migrations/20261217120000_companion_preferences.sql
 psql -d navitest -f supabase/migrations/20261220000000_message_reports.sql
 psql -d navitest -f supabase/migrations/20261221000000_phase7_styles_and_morning.sql
+psql -d navitest -f supabase/migrations/20261222000000_phase8_profile_goals_wellness.sql
 psql -d navitest -f scripts/db-tests/10_rls_tests.sql
 ```
 

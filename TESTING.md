@@ -12,8 +12,12 @@ AI secrets added), and `.env` is filled in. See README.md.
 
 ## B. Accounts and onboarding
 - [ ] Create an account. If email confirmation is on, confirm and log in.
-- [ ] Onboarding: name, age (try 16 first: it must be refused), companion name and style,
-      profession, interests, choose the 🌱 morning and/or 🌙 evening reminder, accept privacy. Allow notifications when asked.
+- [ ] Onboarding (6 steps): name and age (try 16 first: it must be refused), optional full name,
+      gender, city, country and language; companion name and style; occupation (8 choices); the
+      optional questions for it ("Skip for now" works); goals and interests; reminders and privacy.
+      Allow notifications when asked.
+- [ ] Profile › Edit profile shows everything you entered. Switching occupation shows that
+      occupation's questions instead.
 - [ ] Close the app completely and reopen it: you are still logged in and land on Home.
 
 ## C. Chat (the most important part)
@@ -36,6 +40,10 @@ AI secrets added), and `.env` is filled in. See README.md.
 - [ ] Home feels calm: greeting for the time of day (the background changes morning, afternoon,
       evening, night), Talk to your companion, 🌱 Today's Growth, 😊 Happy Meter, 📊 Weekly Reflection.
 - [ ] Save a mood check-in (Difficult / Low / Okay / Good / Great) with a note; change it; Home shows it.
+- [ ] The wellness check: energy, sleep, stress, and (from the second day) "Did you get to
+      yesterday's step?", plus one gentle question. All optional; answers show in the history.
+- [ ] After a low or stressful check-in, chat with your companion: it should notice gently,
+      without listing your answers back. If you chose Hindi or Hinglish, it replies in that.
 - [ ] After a few check-ins on different days, the Weekly Reflection describes your week in words
       and never shows scores.
 - [ ] Tick an activity; close and reopen the app: still ticked.

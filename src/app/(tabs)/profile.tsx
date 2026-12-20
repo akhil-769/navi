@@ -12,7 +12,8 @@ import { colors, spacing } from '@/constants/theme';
 import { formatTime } from '@/lib/dates';
 import { useSession } from '@/providers/SessionProvider';
 import { COMPANION_STYLES } from '@/constants/content';
-import { PROFESSION_LABELS, type NotificationPreferences } from '@/types';
+import { GOALS, PROFESSION_LABELS } from '@/constants/profileOptions';
+import type { NotificationPreferences } from '@/types';
 
 /** Profile & settings. */
 export default function Profile() {
@@ -20,12 +21,9 @@ export default function Profile() {
   const { user, profile, notificationPrefs, signOut } = useSession();
   const [signingOut, setSigningOut] = useState(false);
 
-  const professionDetail =
-    profile?.profession === 'student'
-      ? profile.qualification
-      : profile?.profession === 'working_professional'
-        ? profile.designation
-        : null;
+  const details = profile?.occupationDetails ?? {};
+  const professionDetail = details.title ?? details.degree ?? details.business ?? details.field ?? null;
+  const goalLabels = (profile?.goals ?? []).map((g) => GOALS.find((x) => x.id === g)).filter(Boolean);
 
   async function onSignOut() {
     setSigningOut(true);
@@ -46,6 +44,11 @@ export default function Profile() {
           {profile?.age} · {profile ? PROFESSION_LABELS[profile.profession] : ''}
           {professionDetail ? ` · ${professionDetail}` : ''}
         </AppText>
+        {goalLabels.length > 0 && (
+          <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.sm }}>
+            Goals: {goalLabels.map((g) => `${g!.emoji} ${g!.label}`).join(', ')}
+          </AppText>
+        )}
         {profile && profile.interests.length > 0 && (
           <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.sm }}>
             Interests: {profile.interests.join(', ')}

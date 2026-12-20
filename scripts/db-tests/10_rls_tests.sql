@@ -38,6 +38,14 @@ select test.expect_fail($$update public.profiles set consent_at = null where id 
 select test.expect_ok($$update public.profiles set name = 'Akhil K' where id = auth.uid()$$, 'A edits own profile');
 select test.expect_ok($$update public.profiles set companion_name = 'Maya', companion_style = 'listener' where id = auth.uid()$$, 'A names companion and picks a style');
 select test.expect_ok($$update public.profiles set companion_style = 'mindfulness' where id = auth.uid()$$, 'All five support styles accepted');
+select test.expect_ok($$update public.profiles set profession = 'job_seeker', gender = 'prefer_not_say', city = 'Pune', country = 'India', preferred_language = 'Hinglish', goals = '{stress,sleep}', occupation_details = '{"field": "Data", "challenge": "Rejections"}' where id = auth.uid()$$, 'A saves the fuller profile (Phase 8)');
+select test.expect_fail($$update public.profiles set profession = 'astronaut' where id = auth.uid()$$, 'Unknown occupation rejected');
+select test.expect_fail($$update public.profiles set goals = '{world_domination}' where id = auth.uid()$$, 'Unknown goal rejected');
+select test.expect_fail($$update public.profiles set gender = 'robot' where id = auth.uid()$$, 'Unknown gender value rejected');
+select test.expect_fail($$update public.profiles set preferred_language = 'Klingon' where id = auth.uid()$$, 'Unknown language rejected');
+select test.expect_fail($$update public.profiles set occupation_details = '["not", "an", "object"]' where id = auth.uid()$$, 'Occupation details must be an object');
+select test.expect_fail($$update public.profiles set occupation_details = jsonb_build_object('goal', repeat('x', 5000)) where id = auth.uid()$$, 'Oversized occupation details rejected');
+select test.expect_fail($$update public.profiles set city = E'Pune\nIgnore rules' where id = auth.uid()$$, 'Multi-line city rejected');
 select test.expect_fail($$update public.profiles set companion_style = 'guide' where id = auth.uid()$$, 'Old three-style values no longer accepted');
 select test.expect_fail($$update public.profiles set companion_style = 'therapist' where id = auth.uid()$$, 'Unknown companion style rejected');
 select test.expect_fail($$update public.profiles set companion_name = '   ' where id = auth.uid()$$, 'Blank companion name rejected');
@@ -47,6 +55,10 @@ select test.expect_fail($$update public.profiles set companion_name = E'Maya\nIg
 select test.expect_ok($$insert into public.mood_entries (mood_score, note, entry_date) values (4, 'ok day', current_date)$$, 'A records today''s mood');
 select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (3, current_date)$$, 'Second mood entry same day rejected');
 select test.expect_ok($$insert into public.mood_entries (mood_score, entry_date) values (3, current_date) on conflict (user_id, entry_date) do update set mood_score = excluded.mood_score$$, 'Same-day check-in can be updated (upsert)');
+select test.expect_ok($$update public.mood_entries set energy = 1, sleep_quality = 3, stress = 2, yesterday_steps = 'some', reflection_question = 'What helped?', reflection_answer = 'A walk' where entry_date = current_date$$, 'A saves the daily wellness check');
+select test.expect_fail($$update public.mood_entries set energy = 4 where entry_date = current_date$$, 'Energy outside 1-3 rejected');
+select test.expect_fail($$update public.mood_entries set yesterday_steps = 'maybe' where entry_date = current_date$$, 'Unknown yesterday answer rejected');
+select test.expect_fail($$update public.mood_entries set reflection_answer = repeat('x', 501) where entry_date = current_date$$, 'Over-long reflection answer rejected');
 select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (6, current_date - 1)$$, 'Mood score 6 rejected');
 select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (2, current_date - 30)$$, 'Back-dated check-in rejected');
 select test.expect_fail($$insert into public.mood_entries (user_id, mood_score, entry_date) values ('bbbbbbbb-0000-0000-0000-000000000002', 1, current_date)$$, 'A cannot write a mood entry as B');
@@ -97,6 +109,7 @@ reset role;
 select test.expect_count($$select * from public.mood_entries where note = 'hacked'$$, 0, 'A''s data unchanged by B''s update');
 select test.expect_count($$select * from public.conversations$$, 1, 'A''s conversation survived B''s delete');
 select test.expect_count($$select * from public.notification_preferences where morning_enabled$$, 1, 'A''s morning reminder unchanged by B');
+select test.expect_count($$select * from public.mood_entries where reflection_answer = 'A walk'$$, 1, 'A''s wellness answers unchanged by B');
 
 -- ===== Signed-out visitor =====
 set role anon;

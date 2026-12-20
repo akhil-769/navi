@@ -1,24 +1,44 @@
 /** Shared app types. These mirror the Supabase tables created in Phase 2. */
 
-export type Profession = 'student' | 'working_professional' | 'homemaker' | 'other';
+export type Profession =
+  | 'student'
+  | 'working_professional'
+  | 'homemaker'
+  | 'entrepreneur'
+  | 'freelancer'
+  | 'job_seeker'
+  | 'retired'
+  | 'other';
 
-export const PROFESSION_LABELS: Record<Profession, string> = {
-  student: 'Student',
-  working_professional: 'Working Professional',
-  homemaker: 'Homemaker',
-  other: 'Other',
-};
+export type Gender = 'woman' | 'man' | 'non_binary' | 'prefer_not_say';
+
+export type GoalId =
+  | 'confidence'
+  | 'stress'
+  | 'routine'
+  | 'focus'
+  | 'communication'
+  | 'positivity'
+  | 'sleep'
+  | 'overthinking';
 
 /** How the AI companion talks. */
 export type CompanionStyle = 'listener' | 'motivator' | 'companion' | 'coach' | 'mindfulness';
 
 export interface Profile {
   id: string;
-  name: string;
   age: number;
+  /** What the companion calls the user. */
+  name: string;
+  fullName: string | null;
+  gender: Gender | null;
+  city: string | null;
+  country: string | null;
+  preferredLanguage: string;
   profession: Profession;
-  qualification: string | null;
-  designation: string | null;
+  /** Optional answers to the occupation questions (see constants/profileOptions). */
+  occupationDetails: Record<string, string>;
+  goals: GoalId[];
   interests: string[];
   consentAt: string | null;
   onboardingCompleted: boolean;
@@ -30,7 +50,21 @@ export interface Profile {
 /** 1 = Difficult, 2 = Low, 3 = Okay, 4 = Good, 5 = Great */
 export type MoodScore = 1 | 2 | 3 | 4 | 5;
 
-export interface MoodEntry {
+/** 1 = low / poorly / calm … 3 = good / well / a lot. */
+export type Level = 1 | 2 | 3;
+export type YesterdaySteps = 'yes' | 'some' | 'not_yet';
+
+/** Optional extras of the daily wellness check, saved with the day's mood. */
+export interface WellnessCheck {
+  energy: Level | null;
+  sleepQuality: Level | null;
+  stress: Level | null;
+  yesterdaySteps: YesterdaySteps | null;
+  reflectionQuestion: string | null;
+  reflectionAnswer: string | null;
+}
+
+export interface MoodEntry extends WellnessCheck {
   id: string;
   moodScore: MoodScore;
   note: string | null;

@@ -4,6 +4,7 @@ import { AppText } from '@/components/AppText';
 import { MOODS } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
 import { formatEntryDate } from '@/lib/dates';
+import { ENERGY_OPTIONS, SLEEP_OPTIONS, STRESS_OPTIONS } from '@/lib/wellness';
 import type { MoodEntry } from '@/types';
 
 export function MoodHistoryItem({ entry, isToday }: { entry: MoodEntry; isToday: boolean }) {
@@ -22,6 +23,19 @@ export function MoodHistoryItem({ entry, isToday }: { entry: MoodEntry; isToday:
             {isToday ? 'Today' : formatEntryDate(entry.entryDate)}
           </AppText>
         </View>
+        {wellnessLine(entry) ? (
+          <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.xxs }}>
+            {wellnessLine(entry)}
+          </AppText>
+        ) : null}
+        {entry.reflectionAnswer ? (
+          <AppText color={colors.textMuted} style={{ marginTop: spacing.xxs }}>
+            <AppText variant="label" color={colors.textMuted}>
+              {entry.reflectionQuestion ? `${entry.reflectionQuestion} ` : ''}
+            </AppText>
+            {entry.reflectionAnswer}
+          </AppText>
+        ) : null}
         {entry.note ? (
           <AppText color={colors.textMuted} style={{ marginTop: spacing.xxs }}>
             {entry.note}
@@ -30,6 +44,21 @@ export function MoodHistoryItem({ entry, isToday }: { entry: MoodEntry; isToday:
       </View>
     </View>
   );
+}
+
+const label = (options: { value: number; label: string }[], v: number | null, suffix: string) => {
+  const o = options.find((x) => x.value === v);
+  return o ? `${o.label} ${suffix}`.trim() : null;
+};
+
+function wellnessLine(e: MoodEntry): string {
+  return [
+    label(ENERGY_OPTIONS, e.energy, 'energy'),
+    label(SLEEP_OPTIONS, e.sleepQuality, 'sleep'),
+    label(STRESS_OPTIONS, e.stress, 'stress'),
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 const styles = StyleSheet.create({

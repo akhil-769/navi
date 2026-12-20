@@ -8,11 +8,11 @@ import { colors, spacing } from '@/constants/theme';
 const SECTIONS = [
   {
     title: 'What we store',
-    body: 'Your email and login details, the profile details you give us (name, age, profession, optional qualification or designation, interests), your mood check-ins and notes, your daily activities, your conversations with NaVi and your reminder preferences.',
+    body: 'Your email and login details, the profile details you give us (the name NaVi calls you, age, occupation, your goals and interests, and any optional details you chose to add, such as your full name, gender, city, language and answers about your work or studies), your daily check-ins (mood, and any energy, sleep, stress, notes and answers you add), your daily activities, your conversations with NaVi and your reminder preferences.',
   },
   {
     title: 'Why we store it',
-    body: 'Only to run NaVi for you: to personalise greetings and activities, show your progress, and keep your conversation history.',
+    body: 'Only to run NaVi for you: to personalise greetings, daily steps and questions, help your companion understand you, show your progress, and keep your conversation history. Every detail beyond your name and age is optional, and you can change or remove it any time in Profile › Edit profile.',
   },
   {
     title: 'What stays on your phone',
@@ -24,7 +24,7 @@ const SECTIONS = [
   },
   {
     title: 'AI conversations',
-    body: "To generate a reply, your first name, the name and style you chose for your companion, and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. Nothing else from your profile or mood history is sent. Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
+    body: "To generate a reply, your first name, the name and style you chose for your companion, and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. To help it understand you, a short background is also sent: your occupation and the non-identifying answers about it (for example your year of study or field, what feels hardest and your goal), your goals in NaVi, your country and preferred language, and today's mood, energy, sleep and stress if you checked in. Your full name, gender, city, school or company name, grades, marital status, who you live with, your notes and your answers to daily questions are never sent. Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
   },
   {
     title: 'Reminders',

@@ -55,3 +55,11 @@ export function validateAge(ageText: string): string | null {
   if (age > 120) return 'Please enter a valid age.';
   return null;
 }
+
+/** Optional short text such as a full name or city: empty is fine; otherwise a single short line. */
+export function validateOptionalText(value: string, max: number): string | null {
+  const v = value.trim();
+  if (!v) return null;
+  if (v.length > max) return `Please use ${max} characters or fewer.`;
+  return null;
+}
