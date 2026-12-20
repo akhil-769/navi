@@ -60,6 +60,18 @@ AI secrets added), and `.env` is filled in. See README.md.
       first week of a month, Home shows a Memory Lane card; with a reminder on, a 🌿 notification
       arrives on the 1st.
 
+## D3. Talking out loud (APK only: Expo Go cannot listen)
+- [ ] Home › 🎤 (or the mic in the chat header): tap the circle. Allow the microphone once when asked.
+- [ ] Say something. The words appear, then the reply is spoken, sentence by sentence, and it listens
+      again by itself. Stay quiet: it stops gently.
+- [ ] Say you are stressed: the voice is slower. Say you got good news: a little brighter. After a low
+      check-in: softer.
+- [ ] Choose Hindi (or another language) in Edit profile: it listens and speaks in that language
+      (your phone needs that voice installed: Settings › Text-to-speech).
+- [ ] "End and see the chat" shows everything you said. Leaving the screen or locking the phone stops
+      listening and speaking.
+- [ ] Deny the microphone: it explains, and never asks again by itself once Android blocks it.
+
 ## E. Reminders
 - [ ] Profile › Reminders: turn on 🌙 Evening check-in, set it 2–3 minutes from now and Save.
 - [ ] Lock the phone and wait: "🌙 Before you rest · How did today feel?" arrives (it may be a few minutes late).

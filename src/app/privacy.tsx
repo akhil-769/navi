@@ -31,6 +31,10 @@ const SECTIONS = [
     body: 'Your companion can remember small, everyday things you mention, such as a hobby, your studies, a goal or what stresses you at work, and tells you under the reply when it does. Everything it remembers is listed in Profile › What your companion remembers, where you can edit or delete any item, forget everything, or switch memory off. Sensitive topics are filtered out and never stored.',
   },
   {
+    title: 'Talking out loud',
+    body: "When you use voice, your phone's own speech service turns what you say into text, and your phone's voice reads replies aloud. On many Android phones the speech service is Google's, which may process the audio on its servers under Google's terms; NaVi uses on-device recognition whenever your phone offers it. NaVi itself never records or stores audio. Only the recognised text is sent and saved, exactly like a typed message. The microphone is only used while the circle shows it is listening, and only after you allow it.",
+  },
+  {
     title: 'Reminders',
     body: 'Reminders are scheduled on your phone itself, so no push service or notification token is involved. We only store which reminders (morning, evening) are on and the times you chose. You can turn them off at any time in Profile, or block notifications in your phone settings.',
   },

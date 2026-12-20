@@ -42,6 +42,16 @@
           "resizeMode": "contain",
           "backgroundColor": "#FAF6EE"
         }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow $(PRODUCT_NAME) to use the microphone so you can talk out loud with your companion.",
+          "speechRecognitionPermission": "Allow $(PRODUCT_NAME) to turn what you say into text so your companion can reply.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
       ]
     ],
     "scheme": "navi",

@@ -36,7 +36,7 @@ import type { ChatMessage } from '@/types';
  */
 export default function Companion() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ c?: string }>();
+  const params = useLocalSearchParams<{ c?: string; v?: string }>();
   const { profile } = useSession();
   const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
   const companionStyle = profile?.companionStyle ?? 'listener';
@@ -82,7 +82,7 @@ export default function Companion() {
     return () => {
       cancelled = true;
     };
-  }, [params.c, loadAttempt]);
+  }, [params.c, params.v, loadAttempt]);
 
   // Keep the newest message (and any crisis card) in view. Runs after the list has laid out.
   useEffect(() => {
@@ -163,6 +163,11 @@ export default function Companion() {
         </View>
         <View style={styles.headerActions}>
           <HeaderButton icon="medkit-outline" label="Get help now" onPress={() => router.push('/crisis-support')} />
+          <HeaderButton
+            icon="mic-outline"
+            label="Talk out loud"
+            onPress={() => router.push({ pathname: '/voice', params: { c: conversationId ?? 'new' } })}
+          />
           <HeaderButton icon="time-outline" label="Previous conversations" onPress={() => router.push('/conversations')} />
           <HeaderButton icon="create-outline" label="Start a new conversation" onPress={newConversation} />
         </View>

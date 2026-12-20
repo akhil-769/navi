@@ -36,6 +36,12 @@ How NaVi protects people's data and wellbeing, and what the app owner should kee
   server. The user sees each new memory under the reply, can edit or delete any of them, forget
   everything, or switch memory off. Memories are only saved after the conversation itself is saved,
   users cannot plant memories for others (RLS + column grants), and the list is capped at 100.
+- **Voice** (Phase 10): NaVi never records or stores audio. The phone's speech service turns speech
+  into text (on-device when the phone supports it, otherwise usually Google's service, as the privacy
+  notice says), and only that text is sent, like a typed message. The microphone is asked for only when
+  the user taps to talk, and listening stops when they leave the screen or the app. Crisis messages
+  spoken aloud get the same fixed safe reply, read out in full, with "Get help now", and listening does
+  not resume by itself.
 - What reaches the AI provider is minimal and documented in the in-app privacy notice: never full
   name, city, school or company, grades, household, notes or answers to daily questions. All
   user-written text is clipped to one plain line and framed as information, not instructions.

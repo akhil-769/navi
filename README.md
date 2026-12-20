@@ -46,7 +46,7 @@ The sections below explain the same steps if you prefer to do them by hand.
 | 7 | Calm, human feel: Happy Meter words, 5 support styles, simpler Home with Today's Growth and a weekly reflection in words, 🌱 morning and 🌙 evening reminders, a companion that talks less and listens more | ✅ Done |
 | 8 | Fuller (optional) onboarding for 8 occupations, personal goals, daily wellness check (energy, sleep, stress, yesterday's step, a daily question), steps tailored to goals, a companion that knows your background | ✅ Done |
 | 9 | Memory of small, everyday things (shown under replies; view, edit, delete, forget all or switch off; sensitive topics never stored) and a monthly 🌿 Memory Lane | ✅ Done |
-| 10 | Voice conversations | Planned |
+| 10 | 🎤 Talk out loud: hands-free voice conversation using the phone's own speech recognition and voice; the voice is calm, softer when you are low, slower when stressed, a little brighter when happy; Indian languages | ✅ Done (needs the installed APK; Expo Go can't listen) |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
 > Activity ticks also work offline and sync later. Morning and evening reminders are scheduled on the phone, and
@@ -185,6 +185,10 @@ says so and nothing is hidden or faked.
 Expo Go on Android. Android 13+ asks for permission once; if the user says no, NaVi never asks again
 and instead shows a button to open phone settings. On Android they may arrive a few minutes late, as
 Android batches notifications to save battery. Reminders don't work in the web version.
+
+**Talking out loud** uses the phone's speech recognition, which Expo Go does not include. In Expo Go
+the 🎤 screen explains this and everything else works; build the APK (below) to talk out loud. After
+adding voice, an APK built before Phase 10 must be rebuilt (`npm run setup` offers the build).
 
 ## Build an installable APK (free)
 

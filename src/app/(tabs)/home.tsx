@@ -63,7 +63,14 @@ export default function Home() {
             Whatever is on your mind, I&apos;m listening.
           </AppText>
         </View>
-        <Icon name="arrow-forward" size={20} color={colors.forest} />
+        <Pressable
+          onPress={() => router.push('/voice')}
+          accessibilityRole="button"
+          accessibilityLabel={`Talk out loud with ${companion}`}
+          hitSlop={8}
+          style={styles.micButton}>
+          <Icon name="mic-outline" size={22} color={colors.forest} />
+        </Pressable>
       </Card>
 
       {/* 🌿 Memory Lane, in the first week of a new month */}
@@ -201,6 +208,14 @@ function Section({ emoji, title, onPress }: { emoji: string; title: string; onPr
 }
 
 const styles = StyleSheet.create({
+  micButton: {
+    width: 44,
+    height: 44,
+    borderRadius: radius.pill,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   talkCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
   section: {
     flexDirection: 'row',
