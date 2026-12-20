@@ -17,6 +17,7 @@ const WHAT_IS_DELETED = [
   'All mood check-ins and notes',
   'All daily activities and progress',
   'All conversations with NaVi',
+  'Everything your companion remembers',
   'Your reminder settings, and reminders on this phone',
 ];
 

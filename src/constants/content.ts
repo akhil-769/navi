@@ -116,3 +116,13 @@ export const DISCLAIMER =
 
 export const MOOD_SCORE_DISCLAIMER =
   'This is a personal reflection indicator based on your own check-ins. It is not a medical measurement.';
+
+/** Groups for the things the companion remembers (Phase 9). */
+export const MEMORY_KINDS: { value: import('@/types').MemoryKind; label: string; emoji: string }[] = [
+  { value: 'hobby', label: 'Hobbies & likes', emoji: '🎨' },
+  { value: 'work', label: 'Work & studies', emoji: '💼' },
+  { value: 'goal', label: 'Goals & plans', emoji: '🎯' },
+  { value: 'stress', label: 'Things that stress you', emoji: '🌧️' },
+  { value: 'preference', label: 'How you like to talk', emoji: '💛' },
+  { value: 'other', label: 'Other', emoji: '🌱' },
+];

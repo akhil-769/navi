@@ -45,7 +45,7 @@ The sections below explain the same steps if you prefer to do them by hand.
 | 6 | App icon & splash, chat polish, APK build setup, real-device checklist | ✅ Done (phone testing: see TESTING.md) |
 | 7 | Calm, human feel: Happy Meter words, 5 support styles, simpler Home with Today's Growth and a weekly reflection in words, 🌱 morning and 🌙 evening reminders, a companion that talks less and listens more | ✅ Done |
 | 8 | Fuller (optional) onboarding for 8 occupations, personal goals, daily wellness check (energy, sleep, stress, yesterday's step, a daily question), steps tailored to goals, a companion that knows your background | ✅ Done |
-| 9 | Remembering small things (that you can see and delete), monthly Memory Lane | Planned |
+| 9 | Memory of small, everyday things (shown under replies; view, edit, delete, forget all or switch off; sensitive topics never stored) and a monthly 🌿 Memory Lane | ✅ Done |
 | 10 | Voice conversations | Planned |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.

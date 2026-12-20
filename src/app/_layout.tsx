@@ -87,6 +87,8 @@ function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boole
         <Stack.Screen name="reminders" options={{ headerShown: true, title: 'Reminders' }} />
         <Stack.Screen name="delete-account" options={{ headerShown: true, title: 'Delete account' }} />
         <Stack.Screen name="app-lock" options={{ headerShown: true, title: 'Privacy lock' }} />
+        <Stack.Screen name="memories" options={{ headerShown: true, title: 'Memories' }} />
+        <Stack.Screen name="memory-lane" options={{ headerShown: true, title: 'Memory Lane' }} />
       </Stack.Protected>
 
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />

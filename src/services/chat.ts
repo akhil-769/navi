@@ -29,6 +29,8 @@ export interface SendResult {
   crisis: boolean;
   userMessage: ChatMessage;
   reply: ChatMessage;
+  /** Small things the companion will now remember (shown under the reply). */
+  remembered: string[];
 }
 
 export async function listConversations(limit = 30): Promise<Conversation[]> {
@@ -93,13 +95,9 @@ export async function sendMessage(message: string, conversationId: string | null
     crisis: boolean;
     userMessage: { id: string; content: string; createdAt: string };
     reply: { id: string; content: string; createdAt: string };
+    remembered?: unknown;
   };
-  return {
-    conversationId: d.conversationId,
-    crisis: d.crisis,
-    userMessage: { ...d.userMessage, role: 'user' },
-    reply: { ...d.reply, role: 'assistant' },
-  };
+  return toResult(d);
 }
 
 type ServerResult = {
@@ -107,6 +105,7 @@ type ServerResult = {
   crisis: boolean;
   userMessage: { id: string; content: string; createdAt: string };
   reply: { id: string; content: string; createdAt: string };
+  remembered?: unknown;
 };
 
 function toResult(d: ServerResult): SendResult {
@@ -115,6 +114,7 @@ function toResult(d: ServerResult): SendResult {
     crisis: d.crisis,
     userMessage: { ...d.userMessage, role: 'user' },
     reply: { ...d.reply, role: 'assistant' },
+    remembered: Array.isArray(d.remembered) ? d.remembered.filter((x): x is string => typeof x === 'string') : [],
   };
 }
 

@@ -50,6 +50,8 @@ export interface SessionContextValue {
   clearNotice: () => void;
   saveProfile: (profile: Omit<Profile, 'id'>) => Promise<void>;
   saveNotificationPrefs: (prefs: NotificationPreferences) => Promise<void>;
+  /** Lets the companion remember small things from chats, or stops it. */
+  setMemoryEnabled: (enabled: boolean) => Promise<void>;
   reload: () => void;
 }
 
@@ -187,6 +189,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [userId],
   );
 
+  const setMemoryEnabled = useCallback(
+    async (enabled: boolean) => {
+      if (!userId) throw new Error('Please log in again.');
+      try {
+        await profileService.setMemoryEnabled(userId, enabled);
+        setData((d) =>
+          d?.userId === userId && d.profile ? { ...d, profile: { ...d.profile, memoryEnabled: enabled } } : d,
+        );
+      } catch (e) {
+        throw new Error(friendlyError(e, 'That setting was not saved. Please try again.'));
+      }
+    },
+    [userId],
+  );
+
   const reload = useCallback(() => setAttempt((a) => a + 1), []);
 
   const status: SessionContextValue['status'] = !authChecked
@@ -215,6 +232,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       clearNotice,
       saveProfile,
       saveNotificationPrefs,
+      setMemoryEnabled,
       reload,
     }),
     [
@@ -232,6 +250,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       clearNotice,
       saveProfile,
       saveNotificationPrefs,
+      setMemoryEnabled,
       reload,
     ],
   );

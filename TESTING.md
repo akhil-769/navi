@@ -49,6 +49,17 @@ AI secrets added), and `.env` is filled in. See README.md.
 - [ ] Tick an activity; close and reopen the app: still ticked.
 - [ ] Airplane mode: tick an activity (it says it will sync), turn the network back on: it syncs.
 
+## D2. Memory and Memory Lane
+- [ ] Tell your companion something everyday ("I play badminton on weekends"). Under the reply:
+      "🌱 … will remember: …". Tap Manage: it is listed; edit it, add your own, delete one.
+- [ ] Mention something sensitive (health, a loss): nothing about it is remembered.
+- [ ] A later chat refers back to a memory naturally, without listing them.
+- [ ] Switch memory off: nothing new is remembered and old ones are not used. "Forget everything" asks
+      first, then empties the list.
+- [ ] Profile › Memory Lane shows this month so far in words, with arrows to earlier months. In the
+      first week of a month, Home shows a Memory Lane card; with a reminder on, a 🌿 notification
+      arrives on the 1st.
+
 ## E. Reminders
 - [ ] Profile › Reminders: turn on 🌙 Evening check-in, set it 2–3 minutes from now and Save.
 - [ ] Lock the phone and wait: "🌙 Before you rest · How did today feel?" arrives (it may be a few minutes late).

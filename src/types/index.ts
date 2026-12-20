@@ -45,6 +45,20 @@ export interface Profile {
   /** Name the user chose for their companion (default "NaVi"). */
   companionName: string;
   companionStyle: CompanionStyle;
+  /** Whether the companion may remember small things from chats (Phase 9). */
+  memoryEnabled: boolean;
+}
+
+export type MemoryKind = 'hobby' | 'work' | 'goal' | 'stress' | 'preference' | 'other';
+
+/** A small, everyday thing the companion remembers. The user can see, edit and delete it. */
+export interface Memory {
+  id: string;
+  kind: MemoryKind;
+  content: string;
+  /** 'chat' = noticed in a conversation; 'user' = added by the user. */
+  source: 'chat' | 'user';
+  createdAt: string;
 }
 
 /** 1 = Difficult, 2 = Low, 3 = Okay, 4 = Good, 5 = Great */

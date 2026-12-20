@@ -21,6 +21,7 @@ interface ProfileRow {
   preferred_language?: string | null;
   occupation_details?: Record<string, unknown> | null;
   goals?: string[] | null;
+  memory_enabled?: boolean | null;
 }
 
 interface NotificationPrefsRow {
@@ -46,7 +47,10 @@ function toPrefs(row: NotificationPrefsRow): NotificationPreferences {
 
 const LEGACY_PROFILE_COLUMNS =
   'id, name, age, profession, interests, consent_at, onboarding_completed, companion_name, companion_style';
-const PROFILE_COLUMNS = `${LEGACY_PROFILE_COLUMNS}, full_name, gender, city, country, preferred_language, occupation_details, goals`;
+const PHASE8_COLUMNS = `${LEGACY_PROFILE_COLUMNS}, full_name, gender, city, country, preferred_language, occupation_details, goals`;
+const PROFILE_COLUMNS = `${PHASE8_COLUMNS}, memory_enabled`;
+/** Columns the server understood last time, so older servers keep working until they are updated. */
+let workingColumns = PROFILE_COLUMNS;
 
 const GENDER_VALUES = new Set<string>(GENDERS.map((g) => g.value));
 const GOAL_VALUES = new Set<string>(GOALS.map((g) => g.id));
@@ -72,6 +76,7 @@ function fromRow(row: ProfileRow): Profile {
     onboardingCompleted: row.onboarding_completed,
     companionName: row.companion_name,
     companionStyle: normalizeStyle(row.companion_style),
+    memoryEnabled: row.memory_enabled ?? false,
   };
 }
 
@@ -81,9 +86,15 @@ const blankToNull = (v: string | null) => (v && v.trim() ? v.trim() : null);
 export async function fetchProfile(userId: string): Promise<Profile | null> {
   const query = (columns: string) =>
     requireSupabase().from('profiles').select(columns).eq('id', userId).maybeSingle<ProfileRow>();
-  let { data, error } = await query(PROFILE_COLUMNS);
-  // A server that has not been updated yet still works, with the basic profile only.
-  if (isMissingColumn(error)) ({ data, error } = await query(LEGACY_PROFILE_COLUMNS));
+  // A server that has not been updated yet still works, with the parts it has.
+  workingColumns = PROFILE_COLUMNS;
+  let result = await query(PROFILE_COLUMNS);
+  for (const columns of [PHASE8_COLUMNS, LEGACY_PROFILE_COLUMNS]) {
+    if (!isMissingColumn(result.error)) break;
+    workingColumns = columns;
+    result = await query(columns);
+  }
+  const { data, error } = result;
   if (error) throw error;
   return data ? fromRow(data) : null;
 }
@@ -110,13 +121,20 @@ export async function saveProfile(userId: string, p: Omit<Profile, 'id'>): Promi
       companion_name: p.companionName.trim(),
       companion_style: p.companionStyle,
     })
-    .select(PROFILE_COLUMNS)
+    .select(workingColumns)
     .single<ProfileRow>();
   if (isMissingColumn(error)) {
     throw new Error("NaVi's server needs a quick update before it can save this. Please try again later.");
   }
   if (error) throw error;
   return fromRow(data);
+}
+
+/** Switches memory on or off. Turning it off does not delete what is already remembered. */
+export async function setMemoryEnabled(userId: string, enabled: boolean): Promise<void> {
+  const { error } = await requireSupabase().from('profiles').update({ memory_enabled: enabled }).eq('id', userId);
+  if (isMissingColumn(error)) throw new Error("NaVi's server needs a quick update before memory can be changed.");
+  if (error) throw error;
 }
 
 export async function fetchNotificationPrefs(userId: string): Promise<NotificationPreferences | null> {

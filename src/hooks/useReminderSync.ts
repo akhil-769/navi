@@ -30,9 +30,11 @@ export function useReminderSync() {
     if (!notificationsSupported) return;
     const open = (response: Notifications.NotificationResponse | null) => {
       const screen = response?.notification.request.content.data?.screen;
-      if (screen !== 'mood' && screen !== 'growth') return;
+      const target = screen === 'growth' ? '/activities' : screen === 'mood' ? '/mood' : screen === 'memory-lane' ? '/memory-lane' : null;
+      if (!target) return;
       Notifications.clearLastNotificationResponse(); // handled once, so it doesn't reopen later
-      router.navigate(screen === 'growth' ? '/activities' : '/mood');
+      if (target === '/memory-lane') router.push(target);
+      else router.navigate(target);
     };
     // App opened by tapping a reminder while it was closed…
     open(Notifications.getLastNotificationResponse());

@@ -30,6 +30,15 @@ How NaVi protects people's data and wellbeing, and what the app owner should kee
 - Users can long-press any reply to **report** it. Reports are saved privately for review.
 - Rate limits: 8 messages a minute and 150 a day per person (protects the free AI quota too).
 - Adults only (18+), confirmed at sign-up.
+- **Memory** (Phase 9) keeps only small, everyday things. Three layers keep sensitive topics out:
+  messages about health, trauma, loss, religion, money and similar are never checked for memories;
+  the AI is told exactly what it may not pick out; and every suggestion is filtered again on the
+  server. The user sees each new memory under the reply, can edit or delete any of them, forget
+  everything, or switch memory off. Memories are only saved after the conversation itself is saved,
+  users cannot plant memories for others (RLS + column grants), and the list is capped at 100.
+- What reaches the AI provider is minimal and documented in the in-app privacy notice: never full
+  name, city, school or company, grades, household, notes or answers to daily questions. All
+  user-written text is clipped to one plain line and framed as information, not instructions.
 
 ## Review reports regularly
 Supabase dashboard → **Table Editor** → `message_reports`. Each row links to the AI reply

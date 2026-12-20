@@ -11,6 +11,7 @@ import { LoadingState } from '@/components/StateViews';
 import { DAILY_MESSAGES, DEFAULT_COMPANION_NAME, MOOD_SCORE_DISCLAIMER, MOODS } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
 import { dayPart, formatLongDate, greetingQuestion, hashString, timeOfDayGreeting } from '@/lib/dates';
+import { monthRange } from '@/lib/memoryLane';
 import { weeklyReflection } from '@/lib/reflection';
 import { useActivities } from '@/providers/ActivitiesProvider';
 import { useMood } from '@/providers/MoodProvider';
@@ -64,6 +65,24 @@ export default function Home() {
         </View>
         <Icon name="arrow-forward" size={20} color={colors.forest} />
       </Card>
+
+      {/* 🌿 Memory Lane, in the first week of a new month */}
+      {new Date().getDate() <= 7 && (
+        <Card tone="cream" style={{ marginTop: spacing.lg }} onPress={() => router.push('/memory-lane')} accessibilityLabel="Open Memory Lane">
+          <View style={styles.row}>
+            <AppText style={styles.bigEmoji} accessible={false}>
+              🌿
+            </AppText>
+            <View style={{ flex: 1 }}>
+              <AppText variant="bodyStrong">Memory Lane</AppText>
+              <AppText variant="caption" color={colors.textMuted}>
+                A gentle look back on {monthRange(-1).shortLabel}.
+              </AppText>
+            </View>
+            <Icon name="chevron-forward" size={18} color={colors.textFaint} />
+          </View>
+        </Card>
+      )}
 
       {/* 🌱 Today's Growth */}
       <Section emoji="🌱" title="Today's Growth" onPress={() => router.navigate('/activities')} />

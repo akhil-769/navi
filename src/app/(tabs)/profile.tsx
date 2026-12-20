@@ -78,6 +78,13 @@ export default function Profile() {
           value={reminderSummary(notificationPrefs)}
           onPress={() => router.push('/reminders')}
         />
+        <SettingsRow
+          icon="leaf-outline"
+          label={`What ${profile?.companionName || 'NaVi'} remembers`}
+          value={profile?.memoryEnabled ? 'On' : 'Off'}
+          onPress={() => router.push('/memories')}
+        />
+        <SettingsRow icon="images-outline" label="Memory Lane" onPress={() => router.push('/memory-lane')} />
         <SettingsRow icon="lock-closed-outline" label="Privacy lock" onPress={() => router.push('/app-lock')} />
       </Card>
 

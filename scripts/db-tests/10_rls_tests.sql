@@ -56,6 +56,15 @@ select test.expect_ok($$insert into public.mood_entries (mood_score, note, entry
 select test.expect_fail($$insert into public.mood_entries (mood_score, entry_date) values (3, current_date)$$, 'Second mood entry same day rejected');
 select test.expect_ok($$insert into public.mood_entries (mood_score, entry_date) values (3, current_date) on conflict (user_id, entry_date) do update set mood_score = excluded.mood_score$$, 'Same-day check-in can be updated (upsert)');
 select test.expect_ok($$update public.mood_entries set energy = 1, sleep_quality = 3, stress = 2, yesterday_steps = 'some', reflection_question = 'What helped?', reflection_answer = 'A walk' where entry_date = current_date$$, 'A saves the daily wellness check');
+select test.expect_ok($$insert into public.memories (kind, content) values ('hobby', 'Plays badminton')$$, 'A adds a memory');
+select test.expect_count($$select * from public.memories where source = 'user' and user_id = auth.uid()$$, 1, 'Added memory is A''s own, marked as added by the user');
+select test.expect_fail($$insert into public.memories (kind, content, source) values ('hobby', 'Pretend AI', 'chat')$$, 'Users cannot pretend a memory came from chat');
+select test.expect_fail($$insert into public.memories (user_id, kind, content) values ('bbbbbbbb-0000-0000-0000-000000000002', 'hobby', 'Planted')$$, 'Users cannot add memories for someone else');
+select test.expect_fail($$insert into public.memories (kind, content) values ('health', 'Something')$$, 'Unknown memory kind rejected');
+select test.expect_fail($$insert into public.memories (kind, content) values ('hobby', E'two\nlines')$$, 'Multi-line memory rejected');
+select test.expect_fail($$insert into public.memories (kind, content) values ('hobby', 'plays BADMINTON')$$, 'Duplicate memory (any case) rejected');
+select test.expect_ok($$update public.memories set content = 'Plays badminton on Sundays' where content = 'Plays badminton'$$, 'A edits a memory');
+select test.expect_ok($$update public.profiles set memory_enabled = false where id = auth.uid()$$, 'A can switch memory off');
 select test.expect_fail($$update public.mood_entries set energy = 4 where entry_date = current_date$$, 'Energy outside 1-3 rejected');
 select test.expect_fail($$update public.mood_entries set yesterday_steps = 'maybe' where entry_date = current_date$$, 'Unknown yesterday answer rejected');
 select test.expect_fail($$update public.mood_entries set reflection_answer = repeat('x', 501) where entry_date = current_date$$, 'Over-long reflection answer rejected');
@@ -101,6 +110,8 @@ select test.expect_count('select * from public.conversations', 0, 'B sees none o
 select test.expect_count('select * from public.messages', 0, 'B sees none of A''s messages');
 select test.expect_count('select * from public.notification_preferences', 0, 'B sees none of A''s prefs');
 select test.expect_count('select * from public.message_reports', 0, 'B sees none of A''s reports');
+select test.expect_count('select * from public.memories', 0, 'B sees none of A''s memories');
+select test.expect_ok($$delete from public.memories$$, 'B memory delete statement runs');
 select test.expect_fail($$insert into public.message_reports (message_id, reason) values ('dddddddd-0000-0000-0000-000000000004', 'harmful')$$, 'B cannot report A''s messages');
 select test.expect_ok($$update public.mood_entries set note = 'hacked'$$, 'B update statement runs');
 select test.expect_ok($$update public.notification_preferences set morning_enabled = false$$, 'B prefs update statement runs');
@@ -110,6 +121,7 @@ select test.expect_count($$select * from public.mood_entries where note = 'hacke
 select test.expect_count($$select * from public.conversations$$, 1, 'A''s conversation survived B''s delete');
 select test.expect_count($$select * from public.notification_preferences where morning_enabled$$, 1, 'A''s morning reminder unchanged by B');
 select test.expect_count($$select * from public.mood_entries where reflection_answer = 'A walk'$$, 1, 'A''s wellness answers unchanged by B');
+select test.expect_count($$select * from public.memories$$, 1, 'A''s memories survived B''s delete');
 
 -- ===== Signed-out visitor =====
 set role anon;
@@ -117,6 +129,7 @@ select set_config('request.jwt.claims', '', false);
 select test.expect_fail('select * from public.profiles', 'Signed-out visitor cannot read profiles');
 select test.expect_fail('select * from public.mood_entries', 'Signed-out visitor cannot read moods');
 select test.expect_fail('select * from public.message_reports', 'Signed-out visitor cannot read reports');
+select test.expect_fail('select * from public.memories', 'Signed-out visitor cannot read memories');
 reset role;
 
 -- ===== Account deletion cascades =====
@@ -125,5 +138,5 @@ select test.expect_count($$
   select id from public.profiles union all select id from public.mood_entries
   union all select id from public.daily_activities union all select id from public.conversations
   union all select id from public.messages union all select id from public.notification_preferences
-  union all select id from public.message_reports$$,
+  union all select id from public.message_reports union all select id from public.memories$$,
   0, 'Deleting the user removes ALL of their data');

@@ -8,6 +8,7 @@ import type { NotificationPreferences } from '@/types';
  * Two optional, gentle nudges:
  *   🌱 morning: "Here's today's small step"  → opens Today's Growth
  *   🌙 evening: "How did today feel?"         → opens the Happy Meter check-in
+ *   🌿 monthly (1st, only if a reminder is on) → opens Memory Lane
  */
 
 export const notificationsSupported = Platform.OS === 'android' || Platform.OS === 'ios';
@@ -72,7 +73,7 @@ export async function cancelReminders(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
 
-export type ReminderScreen = 'growth' | 'mood';
+export type ReminderScreen = 'growth' | 'mood' | 'memory-lane';
 
 async function scheduleDaily(time: string, title: string, body: string, screen: ReminderScreen): Promise<void> {
   const [hour, minute] = time.split(':').map(Number);
@@ -103,4 +104,10 @@ export async function syncReminderSchedule(prefs: NotificationPreferences | null
   if (prefs.enabled) {
     await scheduleDaily(prefs.reminderTime, '🌙 Before you rest', 'How did today feel?', 'mood');
   }
+  // Once a month, with whichever reminder the user already chose: Memory Lane is ready.
+  const [hour, minute] = (prefs.morningEnabled ? prefs.morningTime : prefs.reminderTime).split(':').map(Number);
+  await Notifications.scheduleNotificationAsync({
+    content: { title: '🌿 Memory Lane', body: 'A gentle look back on last month is ready.', data: { screen: 'memory-lane' } },
+    trigger: { type: Notifications.SchedulableTriggerInputTypes.MONTHLY, day: 1, hour, minute, channelId: CHANNEL_ID },
+  });
 }

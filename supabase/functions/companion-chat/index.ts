@@ -15,6 +15,7 @@
 // Supabase provides SUPABASE_URL and the secret/service-role key automatically.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { extractionMessages, memoryContext, parseMemories, worthChecking, type Memory } from './memory.ts';
 
 const MAX_MESSAGE_LENGTH = 2000;
 const CONTEXT_MESSAGES = 20;
@@ -306,20 +307,31 @@ function visibleSoFar(raw: string): string {
 type ChatTurn = { role: string; content: string };
 
 /** Starts a chat-completions request and returns once the provider has accepted it. */
-async function startAI(messages: ChatTurn[], stream: boolean): Promise<{ res: Response; finish: () => void }> {
+async function startAI(
+  messages: ChatTurn[],
+  stream: boolean,
+  options: { maxTokens?: number; temperature?: number; timeoutMs?: number } = {},
+): Promise<{ res: Response; finish: () => void }> {
   const apiKey = Deno.env.get('AI_API_KEY');
   const baseUrl = (Deno.env.get('AI_BASE_URL') ?? '').replace(/\/+$/, '');
   const model = Deno.env.get('AI_MODEL');
   if (!apiKey || !baseUrl || !model) throw new Error('not_configured');
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), stream ? AI_STREAM_TIMEOUT_MS : AI_TIMEOUT_MS);
+  const timeout = options.timeoutMs ?? (stream ? AI_STREAM_TIMEOUT_MS : AI_TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeout);
   const finish = () => clearTimeout(timer);
   try {
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, max_tokens: MAX_REPLY_TOKENS, temperature: 0.7, stream }),
+      body: JSON.stringify({
+        model,
+        messages,
+        max_tokens: options.maxTokens ?? MAX_REPLY_TOKENS,
+        temperature: options.temperature ?? 0.7,
+        stream,
+      }),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -335,8 +347,8 @@ async function startAI(messages: ChatTurn[], stream: boolean): Promise<{ res: Re
   }
 }
 
-async function callAI(messages: ChatTurn[]): Promise<string> {
-  const { res, finish } = await startAI(messages, false);
+async function callAI(messages: ChatTurn[], options?: Parameters<typeof startAI>[2]): Promise<string> {
+  const { res, finish } = await startAI(messages, false, options);
   try {
     const data = await res.json();
     const reply = cleanReply(String(data?.choices?.[0]?.message?.content ?? ''));
@@ -488,7 +500,7 @@ Deno.serve(async (req) => {
     const BASIC = 'name, companion_name, companion_style';
     let { data: profile, error: profileError } = await admin
       .from('profiles')
-      .select(`${BASIC}, profession, occupation_details, goals, country, preferred_language`)
+      .select(`${BASIC}, profession, occupation_details, goals, country, preferred_language, memory_enabled`)
       .eq('id', user.id)
       .maybeSingle();
     if (profileError) ({ data: profile } = await admin.from('profiles').select(BASIC).eq('id', user.id).maybeSingle());
@@ -503,7 +515,21 @@ Deno.serve(async (req) => {
       .maybeSingle();
     const firstName = clip(String(profile?.name ?? 'there').split(' ')[0], 50) || 'there';
     const companion = safeCompanionName(profile?.companion_name);
-    const context = personContext(firstName, profile as ProfileContext | null, checkIn as TodayCheckIn | null);
+    // Small things remembered from earlier chats (Phase 9), unless the person switched memory off.
+    const memoryOn = (profile as { memory_enabled?: boolean } | null)?.memory_enabled === true;
+    let known: Memory[] = [];
+    if (memoryOn) {
+      const { data: rows } = await admin
+        .from('memories')
+        .select('kind, content')
+        .eq('user_id', user.id)
+        .order('updated_at', { ascending: false })
+        .limit(100);
+      known = (rows ?? []) as Memory[];
+    }
+    const context =
+      personContext(firstName, profile as ProfileContext | null, checkIn as TodayCheckIn | null) +
+      memoryContext(firstName, known);
     const aiMessages: ChatTurn[] = [
       { role: 'system', content: systemPrompt(companion, safeStyle(profile?.companion_style), firstName, context) },
       ...history,
@@ -514,6 +540,28 @@ Deno.serve(async (req) => {
     const crisisHindi = CRISIS_PATTERN_HI.test(message);
     const crisis = crisisHindi || CRISIS_PATTERN.test(message);
     const crisisReply = crisisHindi ? `${CRISIS_REPLY_HI}\n\n${CRISIS_REPLY}` : CRISIS_REPLY;
+
+    // Look for small things worth remembering, alongside the reply. Never for crisis or
+    // sensitive messages. Nothing is saved unless the conversation itself is saved.
+    const noticed: Promise<Memory[]> =
+      memoryOn && !crisis && worthChecking(message)
+        ? callAI(extractionMessages(message, known), { maxTokens: 600, temperature: 0, timeoutMs: 15_000 })
+            .then((raw) => parseMemories(raw, known))
+            .catch(() => [])
+        : Promise.resolve([]);
+    const rememberAfterSave = async (): Promise<string[]> => {
+      const task = noticed.then(async (items) => {
+        const saved: string[] = [];
+        for (const m of items) {
+          const { error } = await admin.from('memories').insert({ user_id: user.id, kind: m.kind, content: m.content, source: 'chat' });
+          if (!error) saved.push(m.content); // duplicates and the 100-item limit are simply skipped
+        }
+        return saved;
+      });
+      // Finish in the background if it takes longer than the reply (Supabase keeps the worker alive).
+      (globalThis as { EdgeRuntime?: { waitUntil: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil(task);
+      return (await Promise.race([task, new Promise<null>((r) => setTimeout(() => r(null), 2500))])) ?? [];
+    };
 
     // Saves both messages once the full reply exists. A new conversation is only created then.
     const saveExchange = async (reply: string) => {
@@ -562,7 +610,8 @@ Deno.serve(async (req) => {
           return aiFailure(e, companion);
         }
       }
-      return json(200, await saveExchange(reply));
+      const saved = await saveExchange(reply);
+      return json(200, { ...saved, remembered: await rememberAfterSave() });
     }
 
     // 7. Streamed reply. Wait until the provider accepts the request, so setup problems
@@ -596,7 +645,8 @@ Deno.serve(async (req) => {
           } else {
             reply = await readAIStream(ai!.res, (text) => send({ type: 'delta', text }));
           }
-          send({ type: 'done', ...(await saveExchange(reply)) });
+          const saved = await saveExchange(reply);
+          send({ type: 'done', ...saved, remembered: await rememberAfterSave() });
         } catch (e) {
           console.error('companion-chat stream failed:', e instanceof Error ? e.message : 'unknown error');
           send(

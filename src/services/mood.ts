@@ -63,6 +63,22 @@ export async function fetchMoodEntries(limit: number): Promise<MoodEntry[]> {
   return (data ?? []).map(fromRow);
 }
 
+/** Check-ins with fromKey <= entry_date < toKey (YYYY-MM-DD), oldest first. */
+export async function fetchMoodBetween(fromKey: string, toKey: string): Promise<MoodEntry[]> {
+  const query = (columns: string) =>
+    requireSupabase()
+      .from('mood_entries')
+      .select(columns)
+      .gte('entry_date', fromKey)
+      .lt('entry_date', toKey)
+      .order('entry_date', { ascending: true })
+      .returns<MoodRow[]>();
+  let { data, error } = await query(COLUMNS);
+  if (isMissingColumn(error)) ({ data, error } = await query(LEGACY_COLUMNS));
+  if (error) throw error;
+  return (data ?? []).map(fromRow);
+}
+
 const clean = (v: string | null, max: number) => (v?.trim() ? v.trim().slice(0, max) : null);
 
 /**

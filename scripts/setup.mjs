@@ -31,6 +31,7 @@ const MIGRATIONS = [
   '20261220000000_message_reports.sql',
   '20261221000000_phase7_styles_and_morning.sql',
   '20261222000000_phase8_profile_goals_wellness.sql',
+  '20261223000000_phase9_memories.sql',
 ];
 const FUNCTIONS = ['companion-chat', 'delete-account'];
 const REGIONS = [
@@ -173,6 +174,7 @@ async function missingMigrations(url, key) {
   if (!exists) missing.push(MIGRATIONS[2]);
   if (!(await columnExists(url, key, 'notification_preferences', 'morning_enabled'))) missing.push(MIGRATIONS[3]);
   if (!(await columnExists(url, key, 'profiles', 'occupation_details'))) missing.push(MIGRATIONS[4]);
+  if (!(await columnExists(url, key, 'memories', 'id'))) missing.push(MIGRATIONS[5]);
   return missing;
 }
 

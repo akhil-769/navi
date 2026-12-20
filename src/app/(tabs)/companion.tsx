@@ -16,6 +16,7 @@ import { ChatBubble } from '@/components/ChatBubble';
 import { ChatWelcome } from '@/components/ChatWelcome';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { CrisisCard } from '@/components/CrisisCard';
+import { RememberedNote } from '@/components/RememberedNote';
 import { ReportSheet } from '@/components/ReportSheet';
 import { Icon } from '@/components/Icon';
 import { ErrorState, LoadingState } from '@/components/StateViews';
@@ -54,6 +55,7 @@ export default function Companion() {
   const [streamingText, setStreamingText] = useState<string | null>(null);
   const [reportingId, setReportingId] = useState<string | null>(null);
   const [crisisReplies, setCrisisReplies] = useState<Set<string>>(new Set());
+  const [remembered, setRemembered] = useState<Record<string, string[]>>({});
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
   // Load the chosen (or most recent) conversation.
@@ -112,6 +114,7 @@ export default function Companion() {
         setConversationId(res.conversationId);
         setMessages((m) => [...m.filter((x) => x.id !== tempId), res.userMessage, res.reply]);
         if (res.crisis) setCrisisReplies((s) => new Set(s).add(res.reply.id));
+        if (res.remembered.length) setRemembered((r) => ({ ...r, [res.reply.id]: res.remembered }));
       } catch (e) {
         // Keep the message on screen as "not sent" so nothing is lost; it can be retried.
         setMessages((m) => m.map((x) => (x.id === tempId ? { ...x, status: 'failed' } : x)));
@@ -185,6 +188,13 @@ export default function Companion() {
                   onReport={item.role === 'assistant' && !item.status ? () => setReportingId(item.id) : undefined}
                 />
                 {crisisReplies.has(item.id) && <CrisisCard onPress={() => router.push('/crisis-support')} />}
+                {remembered[item.id] && (
+                  <RememberedNote
+                    companion={companion}
+                    items={remembered[item.id]}
+                    onManage={() => router.push('/memories')}
+                  />
+                )}
               </>
             )}
             contentContainerStyle={styles.list}

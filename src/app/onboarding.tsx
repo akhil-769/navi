@@ -79,7 +79,7 @@ export default function Onboarding() {
         morningEnabled: allowed && morningOn,
         morningTime: '08:00',
       });
-      await saveProfile(draftToProfile(draft, { consentAt: new Date().toISOString(), onboardingCompleted: true }));
+      await saveProfile(draftToProfile(draft, { consentAt: new Date().toISOString(), onboardingCompleted: true, memoryEnabled: true }));
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : 'We could not save your details. Please try again.');
       setSaving(false);
