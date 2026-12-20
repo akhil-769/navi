@@ -31,7 +31,7 @@ export default function EditProfile() {
   const [designation, setDesignation] = useState(profile?.designation ?? '');
   const [interests, setInterests] = useState<string[]>(profile?.interests ?? []);
   const [companionName, setCompanionName] = useState(profile?.companionName ?? 'NaVi');
-  const [companionStyle, setCompanionStyle] = useState<CompanionStyle>(profile?.companionStyle ?? 'friend');
+  const [companionStyle, setCompanionStyle] = useState<CompanionStyle>(profile?.companionStyle ?? 'companion');
   const [errors, setErrors] = useState<{ name?: string | null; age?: string | null; companionName?: string | null }>(
     {},
   );

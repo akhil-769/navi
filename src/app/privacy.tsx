@@ -28,7 +28,7 @@ const SECTIONS = [
   },
   {
     title: 'Reminders',
-    body: 'Reminders are scheduled on your phone itself, so no push service or notification token is involved. We only store whether reminders are on and the time you chose. You can turn them off at any time in Profile, or block notifications in your phone settings.',
+    body: 'Reminders are scheduled on your phone itself, so no push service or notification token is involved. We only store which reminders (morning, evening) are on and the times you chose. You can turn them off at any time in Profile, or block notifications in your phone settings.',
   },
   {
     title: 'Reporting replies',

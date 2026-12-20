@@ -29,6 +29,7 @@ const MIGRATIONS = [
   '20261217000000_initial_schema.sql',
   '20261217120000_companion_preferences.sql',
   '20261220000000_message_reports.sql',
+  '20261221000000_phase7_styles_and_morning.sql',
 ];
 const FUNCTIONS = ['companion-chat', 'delete-account'];
 const REGIONS = [
@@ -169,7 +170,14 @@ async function missingMigrations(url, key) {
   const r = await http(`${url}/rest/v1/message_reports?select=id&limit=1`, { headers: { apikey: key } });
   const exists = r.status === 200 || r.body?.code === '42501' || /permission denied/i.test(r.text);
   if (!exists) missing.push(MIGRATIONS[2]);
+  if (!(await columnExists(url, key, 'notification_preferences', 'morning_enabled'))) missing.push(MIGRATIONS[3]);
   return missing;
+}
+
+/** True when the column exists. Signed-out visitors may not read the table, which still proves it. */
+async function columnExists(url, key, table, column) {
+  const r = await http(`${url}/rest/v1/${table}?select=${column}&limit=1`, { headers: { apikey: key } });
+  return r.status === 200 || r.body?.code === '42501' || /permission denied/i.test(r.text);
 }
 
 /** 'full' (tables + companion columns), 'partial' (first migration only), 'none', or 'unknown'. */

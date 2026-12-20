@@ -43,9 +43,13 @@ The sections below explain the same steps if you prefer to do them by hand.
 | 4 | Secure AI chat (Edge Function), saved conversations | ✅ Done |
 | 5 | Reminders, profile editing, account deletion, privacy & safety | ✅ Done |
 | 6 | App icon & splash, chat polish, APK build setup, real-device checklist | ✅ Done (phone testing: see TESTING.md) |
+| 7 | Calm, human feel: Happy Meter words, 5 support styles, simpler Home with Today's Growth and a weekly reflection in words, 🌱 morning and 🌙 evening reminders, a companion that talks less and listens more | ✅ Done |
+| 8 | Detailed onboarding for every occupation, personal goals, daily wellness check | Planned |
+| 9 | Remembering small things (that you can see and delete), monthly Memory Lane | Planned |
+| 10 | Voice conversations | Planned |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
-> Activity ticks also work offline and sync later. Daily reminders are scheduled on the phone, and
+> Activity ticks also work offline and sync later. Morning and evening reminders are scheduled on the phone, and
 > "Delete account" permanently removes the account and all its data on the server.
 
 ## Set up Supabase (free, one time, about 10 minutes)
@@ -133,7 +137,7 @@ Checks the user is logged in → validates the message (max 2000 characters) →
 8 messages a minute and 150 a day → if the message contains crisis language, replies with fixed safety
 guidance and a "Get help now" card (no AI involved) → otherwise sends the person's first name and the
 last 20 messages of that conversation to the AI, with instructions built from the companion name and
-style the user chose (Friend, Supporter or Calm guide; the safety rules are the same for all three) →
+style the user chose (Calm Listener, Gentle Motivator, Thoughtful Companion, Growth Coach or Mindfulness Guide; the safety rules are the same for all five) →
 streams the reply to the app word by word as it is written → saves both messages once the reply is
 complete → done. If the connection drops halfway, nothing is saved and the app offers a retry. If the AI is
 not set up or fails, the app shows a clear message and lets you retry; nothing fake is ever shown.
@@ -176,7 +180,7 @@ says so and nothing is hidden or faked.
 4. Scan the QR code with Expo Go (your phone and PC must be on the same Wi-Fi).
    If it can't connect, try `npx expo start --tunnel`.
 
-**Reminders:** they are local notifications scheduled on the phone (no push server), and they work in
+**Reminders:** two optional ones, a 🌱 morning "today's small step" and a 🌙 evening check-in. They are local notifications scheduled on the phone (no push server), and they work in
 Expo Go on Android. Android 13+ asks for permission once; if the user says no, NaVi never asks again
 and instead shows a button to open phone settings. On Android they may arrive a few minutes late, as
 Android batches notifications to save battery. Reminders don't work in the web version.

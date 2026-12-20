@@ -36,7 +36,9 @@ select test.expect_fail($$update public.profiles set age = 16 where id = auth.ui
 select test.expect_fail($$update public.profiles set profession = 'astronaut' where id = auth.uid()$$, 'Unknown profession rejected');
 select test.expect_fail($$update public.profiles set consent_at = null where id = auth.uid()$$, 'Consent timestamp required');
 select test.expect_ok($$update public.profiles set name = 'Akhil K' where id = auth.uid()$$, 'A edits own profile');
-select test.expect_ok($$update public.profiles set companion_name = 'Maya', companion_style = 'guide' where id = auth.uid()$$, 'A names companion and picks a style');
+select test.expect_ok($$update public.profiles set companion_name = 'Maya', companion_style = 'listener' where id = auth.uid()$$, 'A names companion and picks a style');
+select test.expect_ok($$update public.profiles set companion_style = 'mindfulness' where id = auth.uid()$$, 'All five support styles accepted');
+select test.expect_fail($$update public.profiles set companion_style = 'guide' where id = auth.uid()$$, 'Old three-style values no longer accepted');
 select test.expect_fail($$update public.profiles set companion_style = 'therapist' where id = auth.uid()$$, 'Unknown companion style rejected');
 select test.expect_fail($$update public.profiles set companion_name = '   ' where id = auth.uid()$$, 'Blank companion name rejected');
 select test.expect_fail($$update public.profiles set companion_name = repeat('x', 31) where id = auth.uid()$$, 'Companion name over 30 characters rejected');
@@ -52,6 +54,8 @@ select test.expect_fail($$insert into public.mood_entries (user_id, mood_score, 
 select test.expect_ok($$insert into public.daily_activities (activity_date, template_id, activity_text) values (current_date, 'water', 'Drink a glass of water.')$$, 'A saves an activity');
 select test.expect_ok($$update public.daily_activities set completed = true, completed_at = now() where template_id = 'water'$$, 'A completes an activity');
 select test.expect_ok($$insert into public.notification_preferences (enabled, reminder_time) values (true, '21:00')$$, 'A saves reminder prefs');
+select test.expect_ok($$update public.notification_preferences set morning_enabled = true, morning_time = '07:30'$$, 'A turns on the morning reminder');
+select test.expect_count($$select * from public.notification_preferences where morning_enabled and morning_time = '07:30'$$, 1, 'Morning reminder saved for A');
 
 select test.expect_ok($$insert into public.conversations (id, title) values ('cccccccc-0000-0000-0000-000000000003', 'First chat')$$, 'A starts a conversation');
 select test.expect_fail($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', auth.uid(), 'assistant', 'fake AI reply')$$, 'App cannot insert messages directly (no forged AI replies)');
@@ -87,10 +91,12 @@ select test.expect_count('select * from public.notification_preferences', 0, 'B 
 select test.expect_count('select * from public.message_reports', 0, 'B sees none of A''s reports');
 select test.expect_fail($$insert into public.message_reports (message_id, reason) values ('dddddddd-0000-0000-0000-000000000004', 'harmful')$$, 'B cannot report A''s messages');
 select test.expect_ok($$update public.mood_entries set note = 'hacked'$$, 'B update statement runs');
+select test.expect_ok($$update public.notification_preferences set morning_enabled = false$$, 'B prefs update statement runs');
 select test.expect_ok($$delete from public.conversations$$, 'B delete statement runs');
 reset role;
 select test.expect_count($$select * from public.mood_entries where note = 'hacked'$$, 0, 'A''s data unchanged by B''s update');
 select test.expect_count($$select * from public.conversations$$, 1, 'A''s conversation survived B''s delete');
+select test.expect_count($$select * from public.notification_preferences where morning_enabled$$, 1, 'A''s morning reminder unchanged by B');
 
 -- ===== Signed-out visitor =====
 set role anon;

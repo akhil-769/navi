@@ -9,25 +9,25 @@ import { LoadingState } from '@/components/StateViews';
 import { colors, radius, spacing } from '@/constants/theme';
 import { useActivities } from '@/providers/ActivitiesProvider';
 
-/** Daily activities: three small suggestions a day, with progress that is saved and synced. */
+/** Today's Growth: three small suggestions a day, with progress that is saved and synced. */
 export default function Activities() {
   const { status, items, completedCount, weekCompleted, pendingSync, offline, toggle } = useActivities();
   const progress = items.length ? completedCount / items.length : 0;
 
   return (
     <Screen gradient="calm">
-      <AppText variant="title">Today&apos;s activities</AppText>
+      <AppText variant="title">🌱 Today&apos;s Growth</AppText>
       <AppText color={colors.textMuted} style={{ marginTop: spacing.xs }}>
-        Small things, no pressure. New suggestions arrive each day.
+        A few small steps for today. No pressure, and fresh ones arrive tomorrow.
       </AppText>
 
       {status === 'loading' ? (
-        <LoadingState message="Getting today's activities…" />
+        <LoadingState message="Getting today's steps…" />
       ) : (
         <>
           <Card style={{ marginTop: spacing.xl }}>
             <View style={styles.progressHeader}>
-              <AppText variant="bodyStrong">Daily progress</AppText>
+              <AppText variant="bodyStrong">Today&apos;s Focus</AppText>
               <AppText variant="label" color={colors.textMuted}>
                 {completedCount} of {items.length}
               </AppText>
@@ -40,12 +40,16 @@ export default function Activities() {
             </View>
             {items.length > 0 && completedCount === items.length && (
               <AppText variant="caption" color={colors.success} style={{ marginTop: spacing.sm }}>
-                All done for today. Nicely done.
+                That&apos;s everything for today. Well done for looking after yourself.
               </AppText>
             )}
-            {weekCompleted !== null && (
+            {weekCompleted !== null && weekCompleted > 0 && (
               <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.sm }}>
-                {weekCompleted} {weekCompleted === 1 ? 'activity' : 'activities'} completed in the last 7 days
+                {weekCompleted >= 10
+                  ? "You've been steady with your small steps this week."
+                  : weekCompleted >= 4
+                    ? "You've made room for several small steps this week."
+                    : "You've taken a few small steps this week. They count."}
               </AppText>
             )}
           </Card>
@@ -56,7 +60,7 @@ export default function Activities() {
               <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
                 {pendingSync
                   ? "You're offline. Your progress is saved on this phone and will sync automatically."
-                  : "You're offline. Showing your saved activities."}
+                  : "You're offline. Showing your saved steps."}
               </AppText>
             </View>
           )}

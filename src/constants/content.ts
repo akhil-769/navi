@@ -12,44 +12,76 @@ export const DAILY_MESSAGES = [
   'Checking in with yourself is already a caring thing to do.',
 ];
 
-export const MOODS: { score: MoodScore; label: string; icon: string }[] = [
-  { score: 1, label: 'Very Low', icon: 'rainy-outline' },
-  { score: 2, label: 'Low', icon: 'cloudy-outline' },
-  { score: 3, label: 'Okay', icon: 'partly-sunny-outline' },
-  { score: 4, label: 'Good', icon: 'sunny-outline' },
-  { score: 5, label: 'Very Good', icon: 'sparkles-outline' },
+/** Happy Meter words, from hardest to brightest. Shown with a small emoji, never a number. */
+export const MOODS: { score: MoodScore; label: string; emoji: string }[] = [
+  { score: 1, label: 'Difficult', emoji: '😢' },
+  { score: 2, label: 'Low', emoji: '😔' },
+  { score: 3, label: 'Okay', emoji: '😐' },
+  { score: 4, label: 'Good', emoji: '🙂' },
+  { score: 5, label: 'Great', emoji: '😊' },
 ];
 
 export const DEFAULT_COMPANION_NAME = 'NaVi';
 
-/** The three ways the companion can talk. The server holds the matching AI instructions. */
+/** The five ways the companion can support you. The server holds the matching AI instructions. */
 export const COMPANION_STYLES: { value: CompanionStyle; label: string; description: string; icon: string }[] = [
   {
-    value: 'friend',
-    label: 'Friend',
-    description: 'Casual and warm, like chatting with a close friend who really gets you.',
+    value: 'listener',
+    label: 'Calm Listener',
+    description: 'Mostly listens. Lets you talk, reflects back what it hears and rarely gives advice unless you ask.',
+    icon: 'ear-outline',
+  },
+  {
+    value: 'motivator',
+    label: 'Gentle Motivator',
+    description: 'Warm and encouraging. Notices your efforts and helps you find one small next step.',
+    icon: 'sunny-outline',
+  },
+  {
+    value: 'companion',
+    label: 'Thoughtful Companion',
+    description: 'Easy and friendly, like talking with someone who knows you and is glad to hear from you.',
     icon: 'happy-outline',
   },
   {
-    value: 'supporter',
-    label: 'Supporter',
-    description: 'Encouraging and practical. Notices your efforts and helps you find a small next step.',
-    icon: 'trophy-outline',
+    value: 'coach',
+    label: 'Growth Coach',
+    description: 'Focused on your goals. Helps you think things through and plan practical, doable steps.',
+    icon: 'trending-up-outline',
   },
   {
-    value: 'guide',
-    label: 'Calm guide',
-    description:
-      'Thoughtful and reflective, like talking to a counsellor. Listens closely, asks gentle questions and helps you untangle your thoughts.',
+    value: 'mindfulness',
+    label: 'Mindfulness Guide',
+    description: 'Slow and grounding. Helps you notice the present moment, your breath and how you feel.',
     icon: 'leaf-outline',
   },
 ];
 
+const STYLE_VALUES = new Set<string>(COMPANION_STYLES.map((s) => s.value));
+/** Older accounts used three styles; map them onto the closest of the current five. */
+const LEGACY_STYLES: Record<string, CompanionStyle> = { friend: 'companion', supporter: 'motivator', guide: 'listener' };
+
+export function normalizeStyle(value: string | null | undefined): CompanionStyle {
+  if (value && STYLE_VALUES.has(value)) return value as CompanionStyle;
+  return (value && LEGACY_STYLES[value]) || 'listener';
+}
+
 /** Greeting under "Hi, I'm …" on an empty chat, matched to the chosen style. */
 export const COMPANION_WELCOME: Record<CompanionStyle, string> = {
-  friend: "I'm here to chat about anything: big, small or somewhere in between. How's it going?",
-  supporter: "I'm in your corner. Tell me what's on your plate, and we'll take it one step at a time.",
-  guide: "Take your time. Tell me what's on your mind, and we can explore it together, gently.",
+  listener: "I'm here, and I'm listening. Say as much or as little as you like.",
+  motivator: "Good to see you. Tell me what's on your plate, and we'll find one small step together.",
+  companion: "Hey, how's your day going? I'd love to hear about it, big things or small.",
+  coach: "What's on your mind today? If there's something you're working towards, we can think it through together.",
+  mindfulness: "Let's slow down for a moment. Take a breath, and tell me how you're feeling right now.",
+};
+
+/** Short line under the companion's name in the chat header. */
+export const STYLE_CAPTION: Record<CompanionStyle, string> = {
+  listener: 'Here to listen',
+  motivator: 'In your corner',
+  companion: 'Always glad to hear from you',
+  coach: 'Thinking it through with you',
+  mindfulness: 'One breath at a time',
 };
 
 /** One-tap ways to start a conversation when you don't know what to say. */

@@ -22,13 +22,6 @@ import { requestPermission } from '@/services/notifications';
 import { PROFESSION_LABELS, type CompanionStyle, type Profession } from '@/types';
 
 const STEPS = ['About you', 'Your companion', 'What you do', 'Your preferences', 'Privacy'] as const;
-const REMINDER_OPTIONS = [
-  { label: 'No reminder', value: null },
-  { label: '8:00 AM', value: '08:00' },
-  { label: '12:30 PM', value: '12:30' },
-  { label: '6:00 PM', value: '18:00' },
-  { label: '9:00 PM', value: '21:00' },
-];
 const PROFESSIONS = Object.keys(PROFESSION_LABELS) as Profession[];
 
 export default function Onboarding() {
@@ -39,12 +32,13 @@ export default function Onboarding() {
   const [name, setName] = useState('');
   const [age, setAge] = useState('');
   const [companionName, setCompanionName] = useState(DEFAULT_COMPANION_NAME);
-  const [companionStyle, setCompanionStyle] = useState<CompanionStyle>('friend');
+  const [companionStyle, setCompanionStyle] = useState<CompanionStyle>('listener');
   const [profession, setProfession] = useState<Profession | null>(null);
   const [qualification, setQualification] = useState('');
   const [designation, setDesignation] = useState('');
   const [interests, setInterests] = useState<string[]>([]);
-  const [reminderTime, setReminderTime] = useState<string | null>(null);
+  const [morningOn, setMorningOn] = useState(false);
+  const [eveningOn, setEveningOn] = useState(false);
   const [consent, setConsent] = useState(false);
 
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -75,11 +69,16 @@ export default function Onboarding() {
     setSaving(true);
     setSaveError(null);
     try {
-      // Ask for notification permission only because the user just chose a reminder time.
+      // Ask for notification permission only because the user just chose a reminder.
       // If they decline, reminders stay off (they can turn them on later in Profile).
-      const allowed = reminderTime ? (await requestPermission()) === 'granted' : false;
+      const allowed = morningOn || eveningOn ? (await requestPermission()) === 'granted' : false;
       // Reminder settings first: saving the profile switches straight into the main app.
-      await saveNotificationPrefs({ enabled: allowed, reminderTime: reminderTime ?? '20:00' });
+      await saveNotificationPrefs({
+        enabled: allowed && eveningOn,
+        reminderTime: '21:00',
+        morningEnabled: allowed && morningOn,
+        morningTime: '08:00',
+      });
       await saveProfile({
         name: name.trim(),
         age: Number(age),
@@ -200,18 +199,15 @@ export default function Onboarding() {
             ))}
           </View>
           <AppText variant="label" color={colors.textMuted} style={{ marginTop: spacing.lg }}>
-            Daily reminder (optional)
+            Gentle reminders (optional)
           </AppText>
           <View style={styles.chips}>
-            {REMINDER_OPTIONS.map((r) => (
-              <Chip
-                key={r.label}
-                label={r.label}
-                selected={reminderTime === r.value}
-                onPress={() => setReminderTime(r.value)}
-              />
-            ))}
+            <Chip label="🌱 Morning step · 8:00 AM" selected={morningOn} onPress={() => setMorningOn((v) => !v)} />
+            <Chip label="🌙 Evening check-in · 9:00 PM" selected={eveningOn} onPress={() => setEveningOn((v) => !v)} />
           </View>
+          <AppText variant="caption" color={colors.textFaint} style={{ marginTop: spacing.xs }}>
+            You can change the times later in Profile › Reminders.
+          </AppText>
         </View>
       )}
 

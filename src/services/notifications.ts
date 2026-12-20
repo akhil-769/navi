@@ -5,7 +5,9 @@ import type { NotificationPreferences } from '@/types';
 
 /**
  * Local daily reminders (scheduled on the phone; nothing is sent from a server).
- * One gentle reminder a day covers both the mood check-in and the day's activities.
+ * Two optional, gentle nudges:
+ *   🌱 morning: "Here's today's small step"  → opens Today's Growth
+ *   🌙 evening: "How did today feel?"         → opens the Happy Meter check-in
  */
 
 export const notificationsSupported = Platform.OS === 'android' || Platform.OS === 'ios';
@@ -35,7 +37,7 @@ async function ensureChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
   await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
     name: 'Daily reminders',
-    description: 'A gentle daily reminder to check in with NaVi',
+    description: 'Gentle morning and evening reminders from NaVi',
     // Exported through a re-export the lint plugin can't follow; used this way in Expo's docs.
     // eslint-disable-next-line import/namespace
     importance: Notifications.AndroidImportance.DEFAULT,
@@ -70,16 +72,12 @@ export async function cancelReminders(): Promise<void> {
   await Notifications.cancelAllScheduledNotificationsAsync();
 }
 
-async function scheduleDailyReminder(reminderTime: string): Promise<void> {
-  const [hour, minute] = reminderTime.split(':').map(Number);
-  await cancelReminders(); // never leave duplicates behind
-  await ensureChannel();
+export type ReminderScreen = 'growth' | 'mood';
+
+async function scheduleDaily(time: string, title: string, body: string, screen: ReminderScreen): Promise<void> {
+  const [hour, minute] = time.split(':').map(Number);
   await Notifications.scheduleNotificationAsync({
-    content: {
-      title: 'A moment for you',
-      body: 'How are you feeling today? Check in, and see your three small activities.',
-      data: { screen: 'mood' },
-    },
+    content: { title, body, data: { screen } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.DAILY,
       hour,
@@ -95,9 +93,14 @@ async function scheduleDailyReminder(reminderTime: string): Promise<void> {
  */
 export async function syncReminderSchedule(prefs: NotificationPreferences | null): Promise<void> {
   if (!notificationsSupported) return;
-  if (prefs?.enabled && (await getPermissionState()) === 'granted') {
-    await scheduleDailyReminder(prefs.reminderTime);
-  } else {
-    await cancelReminders();
+  await cancelReminders(); // never leave duplicates or old times behind
+  if (!prefs || (!prefs.enabled && !prefs.morningEnabled)) return;
+  if ((await getPermissionState()) !== 'granted') return;
+  await ensureChannel();
+  if (prefs.morningEnabled) {
+    await scheduleDaily(prefs.morningTime, '🌱 Good morning', "Here's today's small step.", 'growth');
+  }
+  if (prefs.enabled) {
+    await scheduleDaily(prefs.reminderTime, '🌙 Before you rest', 'How did today feel?', 'mood');
   }
 }

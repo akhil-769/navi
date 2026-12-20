@@ -12,7 +12,7 @@ import { colors, spacing } from '@/constants/theme';
 import { formatTime } from '@/lib/dates';
 import { useSession } from '@/providers/SessionProvider';
 import { COMPANION_STYLES } from '@/constants/content';
-import { PROFESSION_LABELS } from '@/types';
+import { PROFESSION_LABELS, type NotificationPreferences } from '@/types';
 
 /** Profile & settings. */
 export default function Profile() {
@@ -71,8 +71,8 @@ export default function Profile() {
         />
         <SettingsRow
           icon="notifications-outline"
-          label="Daily reminder"
-          value={notificationPrefs?.enabled ? `On · ${formatTime(notificationPrefs.reminderTime)}` : 'Off'}
+          label="Reminders"
+          value={reminderSummary(notificationPrefs)}
           onPress={() => router.push('/reminders')}
         />
         <SettingsRow icon="lock-closed-outline" label="Privacy lock" onPress={() => router.push('/app-lock')} />
@@ -107,3 +107,12 @@ export default function Profile() {
 const styles = StyleSheet.create({
   actions: { gap: spacing.md, marginTop: spacing.xxl },
 });
+
+function reminderSummary(prefs: NotificationPreferences | null): string {
+  if (!prefs) return 'Off';
+  const parts = [
+    prefs.morningEnabled && `🌱 ${formatTime(prefs.morningTime)}`,
+    prefs.enabled && `🌙 ${formatTime(prefs.reminderTime)}`,
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Off';
+}

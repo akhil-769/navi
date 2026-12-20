@@ -21,18 +21,12 @@ import { Icon } from '@/components/Icon';
 import { ErrorState, LoadingState } from '@/components/StateViews';
 import { TypingBubble } from '@/components/TypingBubble';
 import { config } from '@/constants/config';
-import { DEFAULT_COMPANION_NAME } from '@/constants/content';
+import { DEFAULT_COMPANION_NAME, STYLE_CAPTION } from '@/constants/content';
 import { colors, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
 import { friendlyError } from '@/lib/errors';
 import { useSession } from '@/providers/SessionProvider';
 import { ChatError, fetchMessages, listConversations, streamMessage } from '@/services/chat';
-import type { ChatMessage, CompanionStyle } from '@/types';
-
-const STYLE_CAPTION: Record<CompanionStyle, string> = {
-  friend: 'Your friend',
-  supporter: 'Your supporter',
-  guide: 'Your calm guide',
-};
+import type { ChatMessage } from '@/types';
 
 /**
  * AI Companion chat.
@@ -44,7 +38,7 @@ export default function Companion() {
   const params = useLocalSearchParams<{ c?: string }>();
   const { profile } = useSession();
   const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
-  const companionStyle = profile?.companionStyle ?? 'friend';
+  const companionStyle = profile?.companionStyle ?? 'listener';
   const firstName = profile?.name.split(' ')[0] ?? '';
   const noReply = `${companion} couldn't reply just now. Please try again.`;
 

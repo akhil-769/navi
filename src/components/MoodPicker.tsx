@@ -1,7 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { Icon } from '@/components/Icon';
 import { MOODS } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { MoodScore } from '@/types';
@@ -33,7 +32,9 @@ export function MoodPicker({ value, onChange, disabled }: Props) {
                 { backgroundColor: selected ? colors.mood[m.score] : colors.white },
                 selected && styles.bubbleSelected,
               ]}>
-              <Icon name={m.icon} size={26} color={selected ? colors.forest : colors.textMuted} />
+              <AppText style={styles.emoji} accessible={false}>
+                {m.emoji}
+              </AppText>
             </View>
             <AppText
               variant="caption"
@@ -62,5 +63,6 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   bubbleSelected: { borderColor: colors.forest, borderWidth: 2 },
+  emoji: { fontSize: 26, lineHeight: 32 },
   label: { fontSize: 12, lineHeight: 15 },
 });

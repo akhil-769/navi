@@ -1,88 +1,83 @@
 import { useRouter } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
-import { HappyMeter } from '@/components/HappyMeter';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
-import { SectionHeader } from '@/components/SectionHeader';
-import { DAILY_MESSAGES, MOODS } from '@/constants/content';
-import { colors, spacing } from '@/constants/theme';
 import { LoadingState } from '@/components/StateViews';
-import { formatLongDate, formatTime, hashString, timeOfDayGreeting } from '@/lib/dates';
+import { DAILY_MESSAGES, DEFAULT_COMPANION_NAME, MOOD_SCORE_DISCLAIMER, MOODS } from '@/constants/content';
+import { colors, radius, spacing } from '@/constants/theme';
+import { dayPart, formatLongDate, greetingQuestion, hashString, timeOfDayGreeting } from '@/lib/dates';
+import { weeklyReflection } from '@/lib/reflection';
 import { useActivities } from '@/providers/ActivitiesProvider';
 import { useMood } from '@/providers/MoodProvider';
 import { useSession } from '@/providers/SessionProvider';
 
+/**
+ * Home, kept simple on purpose: a greeting, a way to talk, today's small steps,
+ * the Happy Meter and a reflection on the week written in words.
+ */
 export default function Home() {
   const router = useRouter();
-  const { profile, notificationPrefs } = useSession();
+  const { profile } = useSession();
   const mood = useMood();
   const activities = useActivities();
-  const todayMood = mood.todayEntry ? MOODS.find((m) => m.score === mood.todayEntry!.moodScore) : null;
 
-  const message = DAILY_MESSAGES[hashString(mood.dateKey) % DAILY_MESSAGES.length];
   const firstName = profile?.name.split(' ')[0] ?? '';
-  const companion = profile?.companionName || 'NaVi';
+  const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
+  const todayMood = mood.todayEntry ? MOODS.find((m) => m.score === mood.todayEntry!.moodScore) : null;
+  const message = DAILY_MESSAGES[hashString(mood.dateKey) % DAILY_MESSAGES.length];
+
+  const reflection = useMemo(
+    () => weeklyReflection(mood.entries, activities.weekCompleted, companion),
+    [mood.entries, activities.weekCompleted, companion],
+  );
 
   return (
-    <Screen gradient="calm">
+    <Screen gradient={dayPart()}>
+      {/* 👋 Greeting */}
       <AppText variant="caption" color={colors.textMuted}>
         {formatLongDate()}
       </AppText>
       <AppText variant="title" style={{ marginTop: spacing.xs }}>
         {timeOfDayGreeting()}, {firstName}.
       </AppText>
-      <AppText color={colors.textMuted} style={{ marginTop: spacing.sm }}>
-        {message}
+      <AppText color={colors.textMuted} style={{ marginTop: spacing.xs }}>
+        {greetingQuestion()}
       </AppText>
 
-      <Card tone="blue" style={styles.companionCard} onPress={() => router.navigate('/companion')} accessibilityLabel={`Talk to ${companion}`}>
-        <CompanionAvatar name={companion} size={48} />
+      {/* Talk to the companion */}
+      <Card
+        tone="blue"
+        style={styles.talkCard}
+        onPress={() => router.navigate('/companion')}
+        accessibilityLabel={`Talk to ${companion}`}>
+        <CompanionAvatar name={companion} size={52} />
         <View style={{ flex: 1 }}>
           <AppText variant="bodyStrong">Talk to {companion}</AppText>
           <AppText variant="caption" color={colors.textMuted}>
-            Share what is on your mind. {companion} is here to listen.
+            Whatever is on your mind, I&apos;m listening.
           </AppText>
         </View>
         <Icon name="arrow-forward" size={20} color={colors.forest} />
       </Card>
 
-      <SectionHeader title="Today's mood" />
-      <Card onPress={() => router.navigate('/mood')} accessibilityLabel="Check in with your mood">
-        <View style={styles.row}>
-          <Icon name={todayMood?.icon ?? 'happy-outline'} size={24} color={colors.sage} />
-          <View style={{ flex: 1 }}>
-            <AppText variant="bodyStrong">
-              {todayMood ? `Today you're feeling: ${todayMood.label}` : 'How are you feeling today?'}
-            </AppText>
-            <AppText variant="caption" color={colors.textMuted}>
-              {todayMood ? 'Tap to view or update your check-in.' : 'A quick check-in takes a few seconds.'}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" size={18} color={colors.textFaint} />
-        </View>
-      </Card>
-
-      <SectionHeader
-        title={
-          activities.status === 'ready'
-            ? `Today's activities · ${activities.completedCount}/${activities.items.length}`
-            : "Today's activities"
-        }
-        actionLabel="Open"
-        onAction={() => router.navigate('/activities')}
-      />
-      <Card onPress={() => router.navigate('/activities')} accessibilityLabel="Open today's activities">
+      {/* 🌱 Today's Growth */}
+      <Section emoji="🌱" title="Today's Growth" onPress={() => router.navigate('/activities')} />
+      <Card onPress={() => router.navigate('/activities')} accessibilityLabel="Open today's growth">
+        <AppText variant="label" color={colors.textMuted}>
+          Today&apos;s Focus
+        </AppText>
         {activities.status === 'loading' ? (
           <LoadingState />
         ) : (
-          activities.items.map((a, i) => (
-            <View key={a.templateId} style={[styles.row, i > 0 && styles.activityDivider]}>
+          activities.items.map((a) => (
+            <View key={a.templateId} style={styles.focusRow}>
               <Icon
-                name={a.completed ? 'checkmark-circle' : a.icon}
+                name={a.completed ? 'checkmark-circle' : 'ellipse-outline'}
                 size={20}
                 color={a.completed ? colors.success : colors.sage}
               />
@@ -92,49 +87,123 @@ export default function Home() {
             </View>
           ))
         )}
+        <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.md }}>
+          {message}
+        </AppText>
       </Card>
 
-      <SectionHeader title="Happy Meter" />
-      {mood.status === 'ready' ? (
-        <HappyMeter summary={mood.summary} onCheckIn={() => router.navigate('/mood')} showChart={false} />
-      ) : mood.status === 'loading' ? (
-        <Card>
+      {/* 😊 Happy Meter */}
+      <Section emoji="😊" title="Happy Meter" onPress={() => router.navigate('/mood')} />
+      <Card onPress={() => router.navigate('/mood')} accessibilityLabel="Check in with your mood">
+        {mood.status === 'loading' ? (
           <LoadingState />
-        </Card>
-      ) : (
-        <Card>
-          <AppText color={colors.textMuted}>{mood.error}</AppText>
-          <AppText variant="label" color={colors.sage} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
-            Try again
-          </AppText>
-        </Card>
-      )}
+        ) : mood.status === 'error' ? (
+          <>
+            <AppText color={colors.textMuted}>{mood.error}</AppText>
+            <AppText variant="label" color={colors.sage} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
+              Try again
+            </AppText>
+          </>
+        ) : (
+          <>
+            <View style={styles.row}>
+              <AppText style={styles.bigEmoji} accessible={false}>
+                {todayMood?.emoji ?? '🌤️'}
+              </AppText>
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodyStrong">
+                  {todayMood ? `Today feels ${todayMood.label.toLowerCase()}` : 'How are you feeling today?'}
+                </AppText>
+                <AppText variant="caption" color={colors.textMuted}>
+                  {todayMood ? 'Tap to look back or change it.' : 'A quick check-in takes a few seconds.'}
+                </AppText>
+              </View>
+            </View>
+            <View style={styles.week}>
+              {mood.summary.days.map((d) => {
+                const m = d.score ? MOODS.find((x) => x.score === d.score) : null;
+                return (
+                  <View
+                    key={d.dateKey}
+                    style={styles.day}
+                    accessible
+                    accessibilityLabel={`${d.label}: ${m ? m.label : 'no check-in'}`}>
+                    {m ? <AppText style={styles.dayEmoji}>{m.emoji}</AppText> : <View style={styles.emptyDot} />}
+                    <AppText variant="caption" color={colors.textFaint} style={styles.dayLabel}>
+                      {d.label}
+                    </AppText>
+                  </View>
+                );
+              })}
+            </View>
+          </>
+        )}
+      </Card>
 
-      <Card tone="cream" style={{ marginTop: spacing.xl }} onPress={() => router.push('/reminders')}>
-        <View style={styles.row}>
-          <Icon
-            name={notificationPrefs?.enabled ? 'notifications-outline' : 'notifications-off-outline'}
-            size={20}
-            color={colors.textMuted}
-          />
-          <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
-            {notificationPrefs?.enabled
-              ? `Daily reminder set for ${formatTime(notificationPrefs.reminderTime)}`
-              : 'Daily reminders are off'}
+      {/* 📊 Weekly Reflection */}
+      <Section emoji="📊" title="Weekly Reflection" />
+      <Card tone="cream">
+        {mood.status === 'loading' ? (
+          <LoadingState />
+        ) : reflection.lines.length ? (
+          reflection.lines.map((line, i) => (
+            <AppText key={i} style={i > 0 ? { marginTop: spacing.sm } : undefined}>
+              {line}
+            </AppText>
+          ))
+        ) : (
+          <AppText color={colors.textMuted}>
+            Your reflection will appear here after a few check-ins. There&apos;s no rush.
           </AppText>
-        </View>
+        )}
+        <AppText variant="caption" color={colors.textFaint} style={{ marginTop: spacing.md }}>
+          {MOOD_SCORE_DISCLAIMER}
+        </AppText>
       </Card>
     </Screen>
   );
 }
 
+function Section({ emoji, title, onPress }: { emoji: string; title: string; onPress?: () => void }) {
+  const content = (
+    <>
+      <AppText variant="heading" accessibilityRole="header">
+        {emoji} {title}
+      </AppText>
+      {onPress && <Icon name="chevron-forward" size={18} color={colors.textFaint} />}
+    </>
+  );
+  if (!onPress) return <View style={styles.section}>{content}</View>;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`Open ${title}`} style={styles.section}>
+      {content}
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
-  companionCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+  talkCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
+  section: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: spacing.xl,
+    marginBottom: spacing.sm,
+    minHeight: 32,
+  },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  activityDivider: {
-    marginTop: spacing.md,
+  focusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
+  bigEmoji: { fontSize: 32, lineHeight: 40 },
+  week: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: spacing.lg,
     paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
   },
+  day: { alignItems: 'center', gap: spacing.xxs, flex: 1 },
+  dayEmoji: { fontSize: 18, lineHeight: 24 },
+  emptyDot: { width: 10, height: 10, marginVertical: 7, borderRadius: radius.pill, backgroundColor: colors.border },
+  dayLabel: { fontSize: 11, lineHeight: 14 },
 });

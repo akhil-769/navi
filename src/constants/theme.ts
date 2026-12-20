@@ -45,6 +45,11 @@ export const gradients = {
   calm: [colors.sageSoft, colors.cream] as const,
   hero: [colors.sageLight, colors.blueLight] as const,
   companion: [colors.blueLight, colors.cream] as const,
+  // Home background follows the time of day: soft dawn, clear day, warm dusk, quiet night.
+  morning: ['#FBEFDF', colors.cream] as const,
+  afternoon: [colors.sageSoft, colors.cream] as const,
+  evening: ['#F3E6E3', '#EEEAF3', colors.cream] as const,
+  night: ['#E2E7F0', '#EEF0F4', colors.cream] as const,
 };
 
 export const spacing = {

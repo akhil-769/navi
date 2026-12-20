@@ -11,7 +11,7 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
   { name: 'home', title: 'Home', icon: 'home-outline', iconActive: 'home' },
   { name: 'companion', title: 'Companion', icon: 'chatbubble-ellipses-outline', iconActive: 'chatbubble-ellipses' },
   { name: 'mood', title: 'Mood', icon: 'happy-outline', iconActive: 'happy' },
-  { name: 'activities', title: 'Activities', icon: 'checkmark-circle-outline', iconActive: 'checkmark-circle' },
+  { name: 'activities', title: 'Growth', icon: 'leaf-outline', iconActive: 'leaf' },
   { name: 'profile', title: 'Profile', icon: 'person-circle-outline', iconActive: 'person-circle' },
 ];
 

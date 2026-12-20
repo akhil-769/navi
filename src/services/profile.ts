@@ -1,5 +1,6 @@
 import { requireSupabase } from '@/lib/supabase';
-import type { CompanionStyle, NotificationPreferences, Profession, Profile } from '@/types';
+import { normalizeStyle } from '@/constants/content';
+import type { NotificationPreferences, Profession, Profile } from '@/types';
 
 /** Database row shapes (snake_case, as stored in Postgres). */
 interface ProfileRow {
@@ -13,12 +14,28 @@ interface ProfileRow {
   consent_at: string | null;
   onboarding_completed: boolean;
   companion_name: string;
-  companion_style: CompanionStyle;
+  companion_style: string;
 }
 
 interface NotificationPrefsRow {
   enabled: boolean;
   reminder_time: string; // "HH:MM:SS"
+  morning_enabled?: boolean;
+  morning_time?: string;
+}
+
+const PREFS_COLUMNS = 'enabled, reminder_time, morning_enabled, morning_time';
+/** Before the Phase 7 migration the table had no morning columns. */
+const LEGACY_PREFS_COLUMNS = 'enabled, reminder_time';
+const isMissingColumn = (e: { code?: string } | null) => e?.code === '42703' || e?.code === 'PGRST204';
+
+function toPrefs(row: NotificationPrefsRow): NotificationPreferences {
+  return {
+    enabled: row.enabled,
+    reminderTime: row.reminder_time.slice(0, 5),
+    morningEnabled: row.morning_enabled ?? false,
+    morningTime: (row.morning_time ?? '08:00').slice(0, 5),
+  };
 }
 
 const PROFILE_COLUMNS =
@@ -36,7 +53,7 @@ function fromRow(row: ProfileRow): Profile {
     consentAt: row.consent_at,
     onboardingCompleted: row.onboarding_completed,
     companionName: row.companion_name,
-    companionStyle: row.companion_style,
+    companionStyle: normalizeStyle(row.companion_style),
   };
 }
 
@@ -75,27 +92,40 @@ export async function saveProfile(userId: string, p: Omit<Profile, 'id'>): Promi
 }
 
 export async function fetchNotificationPrefs(userId: string): Promise<NotificationPreferences | null> {
-  const { data, error } = await requireSupabase()
-    .from('notification_preferences')
-    .select('enabled, reminder_time')
-    .eq('user_id', userId)
-    .maybeSingle<NotificationPrefsRow>();
+  const query = (columns: string) =>
+    requireSupabase()
+      .from('notification_preferences')
+      .select(columns)
+      .eq('user_id', userId)
+      .maybeSingle<NotificationPrefsRow>();
+  let { data, error } = await query(PREFS_COLUMNS);
+  // A server that has not been updated yet still works, just without the morning nudge.
+  if (isMissingColumn(error)) ({ data, error } = await query(LEGACY_PREFS_COLUMNS));
   if (error) throw error;
-  return data ? { enabled: data.enabled, reminderTime: data.reminder_time.slice(0, 5) } : null;
+  return data ? toPrefs(data) : null;
 }
 
 export async function saveNotificationPrefs(
   userId: string,
   prefs: NotificationPreferences,
 ): Promise<NotificationPreferences> {
-  const { data, error } = await requireSupabase()
-    .from('notification_preferences')
-    .upsert(
-      { user_id: userId, enabled: prefs.enabled, reminder_time: prefs.reminderTime },
-      { onConflict: 'user_id' },
-    )
-    .select('enabled, reminder_time')
-    .single<NotificationPrefsRow>();
+  const save = (row: Record<string, unknown>, columns: string) =>
+    requireSupabase()
+      .from('notification_preferences')
+      .upsert({ user_id: userId, ...row }, { onConflict: 'user_id' })
+      .select(columns)
+      .single<NotificationPrefsRow>();
+  const base = { enabled: prefs.enabled, reminder_time: prefs.reminderTime };
+  let { data, error } = await save(
+    { ...base, morning_enabled: prefs.morningEnabled, morning_time: prefs.morningTime },
+    PREFS_COLUMNS,
+  );
+  if (isMissingColumn(error)) {
+    if (prefs.morningEnabled) {
+      throw new Error('Morning reminders need a quick server update. Please try again later.');
+    }
+    ({ data, error } = await save(base, LEGACY_PREFS_COLUMNS));
+  }
   if (error) throw error;
-  return { enabled: data.enabled, reminderTime: data.reminder_time.slice(0, 5) };
+  return toPrefs(data!);
 }

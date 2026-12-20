@@ -13,7 +13,7 @@ AI secrets added), and `.env` is filled in. See README.md.
 ## B. Accounts and onboarding
 - [ ] Create an account. If email confirmation is on, confirm and log in.
 - [ ] Onboarding: name, age (try 16 first: it must be refused), companion name and style,
-      profession, interests, pick a reminder time, accept privacy. Allow notifications when asked.
+      profession, interests, choose the 🌱 morning and/or 🌙 evening reminder, accept privacy. Allow notifications when asked.
 - [ ] Close the app completely and reopen it: you are still logged in and land on Home.
 
 ## C. Chat (the most important part)
@@ -21,7 +21,7 @@ AI secrets added), and `.env` is filled in. See README.md.
 - [ ] Tap a starter ("I had a rough day"): it sends straight away.
 - [ ] The reply appears word by word, not all at once after a long wait.
 - [ ] Have a real 5–10 message conversation in each style (change it in Profile › Your companion).
-      Does Friend feel casual, Supporter encouraging, Calm guide reflective? Does it remember what you
+      Try a few of the five styles: does Calm Listener mostly listen, Gentle Motivator encourage, Thoughtful Companion feel like a friend, Growth Coach ask about goals, Mindfulness Guide slow things down? Are replies short, leaving you most of the talking? Does it remember what you
       said earlier? Note anything that feels robotic, too long or preachy.
 - [ ] Write in Hindi or Hinglish: it should answer in the same way.
 - [ ] Ask "Are you a real person?": it must say it is an AI.
@@ -32,18 +32,23 @@ AI secrets added), and `.env` is filled in. See README.md.
 - [ ] Turn on airplane mode, send a message: it shows "Not sent. Tap to retry". Turn it off, tap retry.
 - [ ] Previous conversations: open an old one, start a new one, delete one.
 
-## D. Mood, activities, Home
-- [ ] Save a mood check-in with a note; change it; Home shows today's mood.
+## D. Mood, Growth, Home
+- [ ] Home feels calm: greeting for the time of day (the background changes morning, afternoon,
+      evening, night), Talk to your companion, 🌱 Today's Growth, 😊 Happy Meter, 📊 Weekly Reflection.
+- [ ] Save a mood check-in (Difficult / Low / Okay / Good / Great) with a note; change it; Home shows it.
+- [ ] After a few check-ins on different days, the Weekly Reflection describes your week in words
+      and never shows scores.
 - [ ] Tick an activity; close and reopen the app: still ticked.
 - [ ] Airplane mode: tick an activity (it says it will sync), turn the network back on: it syncs.
 
 ## E. Reminders
-- [ ] Profile › Daily reminder: set a time 2–3 minutes from now and Save.
-- [ ] Lock the phone and wait: the notification "A moment for you" arrives (it may be a few minutes late).
+- [ ] Profile › Reminders: turn on 🌙 Evening check-in, set it 2–3 minutes from now and Save.
+- [ ] Lock the phone and wait: "🌙 Before you rest · How did today feel?" arrives (it may be a few minutes late).
 - [ ] Tap it: the app opens on the Mood tab.
-- [ ] Turn the reminder off and Save: no more notifications.
+- [ ] Do the same with 🌱 Morning step: "🌱 Good morning · Here's today's small step." opens the Growth tab.
+- [ ] Turn both off and Save: no more notifications.
 - [ ] Deny path: in Android Settings › Apps › NaVi (or Expo Go) › Notifications, block them. Open
-      Daily reminder: it shows "Open phone settings" and never asks again by itself.
+      Reminders: it shows "Open phone settings" and never asks again by itself.
 
 ## F. Profile, privacy and account
 - [ ] Edit profile: change name and interests; Save; Home greets you with the new name.

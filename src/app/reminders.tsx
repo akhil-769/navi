@@ -19,11 +19,13 @@ import {
   type PermissionState,
 } from '@/services/notifications';
 
-/** Turn the daily reminder on/off and choose its time. */
+/** Turn the 🌱 morning and 🌙 evening reminders on/off and choose their times. */
 export default function Reminders() {
   const { notificationPrefs, saveNotificationPrefs } = useSession();
   const [enabled, setEnabled] = useState(notificationPrefs?.enabled ?? false);
   const [time, setTime] = useState(notificationPrefs?.reminderTime ?? '20:00');
+  const [morningEnabled, setMorningEnabled] = useState(notificationPrefs?.morningEnabled ?? false);
+  const [morningTime, setMorningTime] = useState(notificationPrefs?.morningTime ?? '08:00');
   const [permission, setPermission] = useState<PermissionState | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -35,7 +37,12 @@ export default function Reminders() {
       .catch(() => setPermission('undetermined'));
   }, []);
 
-  const unchanged = enabled === (notificationPrefs?.enabled ?? false) && time === (notificationPrefs?.reminderTime ?? '20:00');
+  const unchanged =
+    enabled === (notificationPrefs?.enabled ?? false) &&
+    time === (notificationPrefs?.reminderTime ?? '20:00') &&
+    morningEnabled === (notificationPrefs?.morningEnabled ?? false) &&
+    morningTime === (notificationPrefs?.morningTime ?? '08:00');
+  const anyOn = enabled || morningEnabled;
 
   async function save() {
     setSaving(true);
@@ -43,12 +50,12 @@ export default function Reminders() {
     setSaved(null);
     try {
       let state: PermissionState = 'granted';
-      if (enabled) {
+      if (anyOn) {
         // Only ask when the user is turning reminders on; never once the phone says "don't ask again".
         state = await requestPermission();
         setPermission(state);
       }
-      if (enabled && state !== 'granted') {
+      if (anyOn && state !== 'granted') {
         setError(
           state === 'unsupported'
             ? 'Reminders only work in the phone app.'
@@ -56,10 +63,14 @@ export default function Reminders() {
         );
         return;
       }
-      const prefs = { enabled, reminderTime: time };
+      const prefs = { enabled, reminderTime: time, morningEnabled, morningTime };
       await saveNotificationPrefs(prefs); // saved on the server first…
       await syncReminderSchedule(prefs); // …then scheduled (or cancelled) on this phone
-      setSaved(enabled ? `Saved. You'll get a gentle reminder at ${formatTime(time)} each day.` : 'Saved. Daily reminders are off.');
+      const parts = [
+        morningEnabled && `a morning nudge at ${formatTime(morningTime)}`,
+        enabled && `an evening check-in at ${formatTime(time)}`,
+      ].filter(Boolean);
+      setSaved(parts.length ? `Saved. You'll get ${parts.join(' and ')} each day.` : 'Saved. Reminders are off.');
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Your reminder settings were not saved. Please try again.');
     } finally {
@@ -70,38 +81,39 @@ export default function Reminders() {
   return (
     <Screen edges={['bottom']}>
       <AppText color={colors.textMuted}>
-        One gentle notification a day to check in with your mood and see your small activities.
+        Up to two gentle notifications a day. Both are optional, and you can change them any time.
       </AppText>
 
-      <Card style={{ marginTop: spacing.xl }}>
-        <View style={styles.switchRow}>
-          <AppText variant="bodyStrong" style={{ flex: 1 }}>
-            Daily reminder
-          </AppText>
-          <Switch
-            value={enabled}
-            onValueChange={(v) => {
-              setEnabled(v);
-              setSaved(null);
-            }}
-            trackColor={{ true: colors.sage, false: colors.border }}
-            thumbColor={colors.white}
-            accessibilityLabel="Daily reminder"
-          />
-        </View>
-        {enabled && (
-          <View style={{ marginTop: spacing.xl }}>
-            <TimePicker
-              value={time}
-              onChange={(t) => {
-                setTime(t);
-                setSaved(null);
-              }}
-              disabled={saving}
-            />
-          </View>
-        )}
-      </Card>
+      <ReminderCard
+        title="🌱 Morning step"
+        description="“Good morning, here's today's small step.” Opens Today's Growth."
+        enabled={morningEnabled}
+        time={morningTime}
+        disabled={saving}
+        onToggle={(v) => {
+          setMorningEnabled(v);
+          setSaved(null);
+        }}
+        onTime={(t) => {
+          setMorningTime(t);
+          setSaved(null);
+        }}
+      />
+      <ReminderCard
+        title="🌙 Evening check-in"
+        description="“Before you rest, how did today feel?” Opens your Happy Meter."
+        enabled={enabled}
+        time={time}
+        disabled={saving}
+        onToggle={(v) => {
+          setEnabled(v);
+          setSaved(null);
+        }}
+        onTime={(t) => {
+          setTime(t);
+          setSaved(null);
+        }}
+      />
 
       {permission === 'blocked' && (
         <Card tone="cream" style={{ marginTop: spacing.lg, gap: spacing.md }}>
@@ -132,6 +144,42 @@ export default function Reminders() {
         </AppText>
       </View>
     </Screen>
+  );
+}
+
+function ReminderCard(props: {
+  title: string;
+  description: string;
+  enabled: boolean;
+  time: string;
+  disabled: boolean;
+  onToggle: (v: boolean) => void;
+  onTime: (t: string) => void;
+}) {
+  return (
+    <Card style={{ marginTop: spacing.lg }}>
+      <View style={styles.switchRow}>
+        <View style={{ flex: 1 }}>
+          <AppText variant="bodyStrong">{props.title}</AppText>
+          <AppText variant="caption" color={colors.textMuted}>
+            {props.description}
+          </AppText>
+        </View>
+        <Switch
+          value={props.enabled}
+          onValueChange={props.onToggle}
+          disabled={props.disabled}
+          trackColor={{ true: colors.sage, false: colors.border }}
+          thumbColor={colors.white}
+          accessibilityLabel={props.title.replace(/^\S+\s/, '')}
+        />
+      </View>
+      {props.enabled && (
+        <View style={{ marginTop: spacing.xl }}>
+          <TimePicker value={props.time} onChange={props.onTime} disabled={props.disabled} />
+        </View>
+      )}
+    </Card>
   );
 }
 

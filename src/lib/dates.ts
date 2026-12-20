@@ -16,6 +16,24 @@ export function timeOfDayGreeting(date: Date = new Date()): string {
   return 'Good evening';
 }
 
+export type DayPart = 'morning' | 'afternoon' | 'evening' | 'night';
+
+export function dayPart(date: Date = new Date()): DayPart {
+  const h = date.getHours();
+  if (h < 5 || h >= 22) return 'night';
+  if (h < 12) return 'morning';
+  if (h < 17) return 'afternoon';
+  return 'evening';
+}
+
+/** A gentle opening question under the greeting. */
+export function greetingQuestion(date: Date = new Date()): string {
+  const part = dayPart(date);
+  if (part === 'morning') return 'How are you feeling this morning?';
+  if (part === 'night') return 'How was today for you?';
+  return 'How has your day been?';
+}
+
 export function formatLongDate(date: Date = new Date()): string {
   return date.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 }

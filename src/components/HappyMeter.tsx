@@ -14,7 +14,7 @@ type Props = {
   showChart?: boolean;
 };
 
-/** Happy Meter: today's mood, weekly average, check-in count and trend, all from real entries. */
+/** Happy Meter: today's mood, the week in a word, check-ins and trend, all from real entries (no scores shown). */
 export function HappyMeter({ summary, onCheckIn, showChart = true }: Props) {
   if (summary.checkInCount === 0) {
     return (
@@ -30,16 +30,16 @@ export function HappyMeter({ summary, onCheckIn, showChart = true }: Props) {
     );
   }
 
-  const todayLabel = summary.todayScore
-    ? MOODS.find((m) => m.score === summary.todayScore)?.label
-    : 'Not yet';
+  const today = summary.todayScore ? MOODS.find((m) => m.score === summary.todayScore) : null;
+  // The week in a word: the mood closest to the average of the real check-ins.
+  const weekMood = summary.weeklyAverage ? MOODS.find((m) => m.score === Math.round(summary.weeklyAverage!)) : null;
 
   return (
     <Card>
       <View style={styles.stats}>
-        <Stat label="Today" value={todayLabel ?? '-'} />
-        <Stat label="Weekly average" value={summary.weeklyAverage ? `${summary.weeklyAverage} / 5` : '-'} />
-        <Stat label="Check-ins" value={`${summary.checkInCount} / 7`} />
+        <Stat label="Today" value={today ? `${today.emoji} ${today.label}` : 'Not yet'} />
+        <Stat label="This week" value={weekMood ? `Mostly ${weekMood.label.toLowerCase()}` : '-'} />
+        <Stat label="Checked in" value={`${summary.checkInCount} of 7 days`} />
       </View>
       {showChart && (
         <View style={{ marginTop: spacing.lg }}>
