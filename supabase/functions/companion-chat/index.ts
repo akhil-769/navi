@@ -92,9 +92,46 @@ const CRISIS_PATTERN = new RegExp(
     '(hurt|hurting|harm|harming|cut|cutting) myself',
     'no reason to live',
     'overdose',
+    'no (point|reason) (in )?(living|going on)',
+    "can'?t go on (living|anymore)",
   ].join('|'),
   'i',
 );
+
+// The same in Hindi and Hinglish (Roman script), since NaVi replies in the user's language.
+const CRISIS_PATTERN_HI = new RegExp(
+  [
+    // Hinglish
+    'khud ?kush[iy]',
+    'a+tma ?hatya',
+    'suicide (kar|karna|karunga|karungi|kar lunga|kar lungi)',
+    '(marna|mar jana|mar jaana|mar jaun|mar jaunga|mar jaungi) (chahta|chahti|chahata|hai|hoon|hu)',
+    '(jeena|jina|jeene|jine) (nahi|nahin|nhi) (chahta|chahti|hai)',
+    '(jeene|jine) ka (mann|man|koi matlab|matlab) (nahi|nahin|nhi)',
+    '(khud|apne aap) ko (khatam|maar|mar|hurt|nuksan|nuksaan|chot)',
+    '(zindagi|jindagi) (khatam|khtm) (karna|kar)',
+    // Devanagari
+    'आत्महत्या',
+    'खुदकुशी',
+    'ख़ुदकुशी',
+    'मरना चाहत',
+    'मर जाना चाहत',
+    'मर जाऊं',
+    'मर जाऊँ',
+    'जीना नहीं चाहत',
+    'जीने का (मन|मतलब) नहीं',
+    '(खुद|ख़ुद|अपने आप) को (खत्म|ख़त्म|मार|नुकसान|चोट)',
+    '(ज़िंदगी|जिंदगी|ज़िन्दगी|जिन्दगी) (खत्म|ख़त्म)',
+  ].join('|'),
+  'i',
+);
+
+// Shown (with the English reply below it) when the crisis language was in Hindi or Hinglish.
+const CRISIS_REPLY_HI =
+  'मुझे बहुत दुख है कि आप इतना दर्द महसूस कर रहे हैं, और अच्छा हुआ कि आपने बताया। आपकी सुरक्षा सबसे ज़रूरी है। ' +
+  'अगर आप खतरे में हैं, तो अभी 112 पर कॉल करें। Tele-MANAS पर 14416 पर कॉल करके आप किसी प्रशिक्षित काउंसलर से ' +
+  'बात कर सकते हैं: मुफ़्त, 24 घंटे। किसी भरोसेमंद व्यक्ति को भी बताइए कि आप कैसा महसूस कर रहे हैं। ' +
+  'NaVi एक AI है, यह किसी को कॉल नहीं कर सकता और आपातकालीन मदद नहीं दे सकता। आप अकेले नहीं हैं।';
 
 const CRISIS_REPLY =
   "I'm really sorry you're feeling this much pain right now, and I'm glad you told me. Your safety matters most. " +
@@ -360,7 +397,9 @@ Deno.serve(async (req) => {
     ];
 
     // 6. Crisis-aware handling: a fixed, safe reply instead of an AI-generated one.
-    const crisis = CRISIS_PATTERN.test(message);
+    const crisisHindi = CRISIS_PATTERN_HI.test(message);
+    const crisis = crisisHindi || CRISIS_PATTERN.test(message);
+    const crisisReply = crisisHindi ? `${CRISIS_REPLY_HI}\n\n${CRISIS_REPLY}` : CRISIS_REPLY;
 
     // Saves both messages once the full reply exists. A new conversation is only created then.
     const saveExchange = async (reply: string) => {
@@ -401,7 +440,7 @@ Deno.serve(async (req) => {
     if (!wantStream) {
       let reply: string;
       if (crisis) {
-        reply = CRISIS_REPLY;
+        reply = crisisReply;
       } else {
         try {
           reply = await callAI(aiMessages);
@@ -438,7 +477,7 @@ Deno.serve(async (req) => {
         let reply: string | null = null;
         try {
           if (crisis) {
-            reply = CRISIS_REPLY;
+            reply = crisisReply;
             send({ type: 'delta', text: reply });
           } else {
             reply = await readAIStream(ai!.res, (text) => send({ type: 'delta', text }));

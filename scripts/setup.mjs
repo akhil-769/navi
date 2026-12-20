@@ -25,7 +25,11 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SUPABASE = 'supabase@3'; // tested with Supabase CLI 3.7
 const EAS = 'eas-cli@28'; // tested with EAS CLI 28.5
 const GROQ_BASE = process.env.NAVI_SETUP_GROQ_BASE || 'https://api.groq.com/openai/v1';
-const MIGRATIONS = ['20261217000000_initial_schema.sql', '20261217120000_companion_preferences.sql'];
+const MIGRATIONS = [
+  '20261217000000_initial_schema.sql',
+  '20261217120000_companion_preferences.sql',
+  '20261220000000_message_reports.sql',
+];
 const FUNCTIONS = ['companion-chat', 'delete-account'];
 const REGIONS = [
   ['ap-south-1', 'Mumbai (best for India)'],
@@ -154,6 +158,18 @@ async function http(url, init = {}, timeoutMs = 20000) {
   } catch (e) {
     return { status: 0, body: null, text: String(e?.message ?? e) };
   }
+}
+
+/** Which migration files have not been applied yet, judged from what the live API can see. */
+async function missingMigrations(url, key) {
+  const base = await databaseState(url, key);
+  if (base === 'none') return MIGRATIONS;
+  if (base === 'unknown') return null;
+  const missing = base === 'partial' ? [MIGRATIONS[1]] : [];
+  const r = await http(`${url}/rest/v1/message_reports?select=id&limit=1`, { headers: { apikey: key } });
+  const exists = r.status === 200 || r.body?.code === '42501' || /permission denied/i.test(r.text);
+  if (!exists) missing.push(MIGRATIONS[2]);
+  return missing;
 }
 
 /** 'full' (tables + companion columns), 'partial' (first migration only), 'none', or 'unknown'. */
@@ -307,32 +323,42 @@ async function createProject() {
 
 async function setupDatabase() {
   step(3, TOTAL, 'Create the database tables and privacy rules');
-  let db = await databaseState(state.url, state.key);
-  if (db === 'full') return ok('Tables already set up');
-  if (db === 'unknown') {
+  let missing = await missingMigrations(state.url, state.key);
+  if (missing === null) {
     await sleep(15000); // a brand-new project can take a moment to answer
-    db = await databaseState(state.url, state.key);
+    missing = await missingMigrations(state.url, state.key);
   }
-  if (!state.dbPassword) {
-    say('  This needs your project\'s database password (the one chosen when the project was created).');
-    say(dim(`  Forgot it? Reset it at https://supabase.com/dashboard/project/${state.ref}/database/settings`));
-    state.dbPassword = await askSecret('Database password');
-  }
-  let r;
-  if (db === 'partial') {
-    r = supabase(['db', 'query', '--remote', '--yes', '--file', path.join('supabase', 'migrations', MIGRATIONS[1])], { interactive: true });
+  if (missing && missing.length === 0) return ok('Tables already set up and up to date');
+  const fresh = !missing || missing.length === MIGRATIONS.length;
+  let failed = false;
+  if (fresh) {
+    if (!state.dbPassword) {
+      say("  This needs your project's database password (the one chosen when the project was created).");
+      say(dim(`  Forgot it? Reset it at https://supabase.com/dashboard/project/${state.ref}/database/settings`));
+      state.dbPassword = await askSecret('Database password');
+    }
+    failed = supabase(['db', 'push', '--remote', '--yes', '--password', state.dbPassword], { interactive: true }).status !== 0;
   } else {
-    r = supabase(['db', 'push', '--remote', '--yes', '--password', state.dbPassword], { interactive: true });
+    // Only newer files are missing: apply just those, in order.
+    for (const file of missing) {
+      say(`  Adding ${file}…`);
+      if (supabase(['db', 'query', '--remote', '--yes', '--file', path.join('supabase', 'migrations', file)], { interactive: true }).status !== 0) {
+        failed = true;
+        break;
+      }
+    }
   }
-  if (r.status !== 0) {
+  if (failed) {
     stop(
       'The database setup did not finish. If the password was wrong, run `npm run setup` again.\n' +
         `  Or do it by hand: open https://supabase.com/dashboard/project/${state.ref}/sql/new and run each file\n` +
         `  in supabase/migrations (in date order), then run setup again.`,
     );
   }
-  for (let i = 0; i < 6 && (await databaseState(state.url, state.key)) !== 'full'; i++) await sleep(5000);
-  if ((await databaseState(state.url, state.key)) !== 'full') stop('The tables were created but are not visible yet. Wait a minute and run setup again.');
+  for (let i = 0; i < 6 && (await missingMigrations(state.url, state.key))?.length !== 0; i++) await sleep(5000);
+  if ((await missingMigrations(state.url, state.key))?.length !== 0) {
+    stop('The tables were created but are not visible yet. Wait a minute and run setup again.');
+  }
   ok('Tables, privacy rules (Row Level Security) and checks created');
 }
 

@@ -266,6 +266,7 @@ scripts/db-tests/ Local security tests for the database rules
 scripts/make-icons.py  Regenerates the app icons and splash image in assets/
 eas.json          APK / Play Store build profiles (Expo Build)
 TESTING.md        Checklist for testing on a real Android phone
+SECURITY.md       What protects users' data and wellbeing, and settings to keep on
 ```
 
 ## Configuration

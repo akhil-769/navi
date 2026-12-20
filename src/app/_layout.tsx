@@ -4,9 +4,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
+import { LockScreen } from '@/components/LockScreen';
 import { SetupRequired } from '@/components/SetupRequired';
 import { ErrorState, LoadingState } from '@/components/StateViews';
 import { colors, spacing } from '@/constants/theme';
+import { AppLockProvider, useAppLock } from '@/providers/AppLockProvider';
 import { SessionProvider, useSession } from '@/providers/SessionProvider';
 
 export default function RootLayout() {
@@ -45,6 +47,21 @@ function RootNavigator() {
   const onboarded = !!profile?.onboardingCompleted;
 
   return (
+    <AppLockProvider active={signedIn && onboarded}>
+      <AppStack signedIn={signedIn} onboarded={onboarded} />
+      <LockGate />
+    </AppLockProvider>
+  );
+}
+
+/** Covers the app with the lock screen while the privacy lock is engaged. */
+function LockGate() {
+  const { locked } = useAppLock();
+  return locked ? <LockScreen /> : null;
+}
+
+function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boolean }) {
+  return (
     <Stack
       screenOptions={{
         headerShown: false,
@@ -69,6 +86,7 @@ function RootNavigator() {
         <Stack.Screen name="edit-profile" options={{ headerShown: true, title: 'Edit profile' }} />
         <Stack.Screen name="reminders" options={{ headerShown: true, title: 'Daily reminder' }} />
         <Stack.Screen name="delete-account" options={{ headerShown: true, title: 'Delete account' }} />
+        <Stack.Screen name="app-lock" options={{ headerShown: true, title: 'Privacy lock' }} />
       </Stack.Protected>
 
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />

@@ -31,6 +31,14 @@ const SECTIONS = [
     body: 'Reminders are scheduled on your phone itself, so no push service or notification token is involved. We only store whether reminders are on and the time you chose. You can turn them off at any time in Profile, or block notifications in your phone settings.',
   },
   {
+    title: 'Reporting replies',
+    body: 'If you report a reply, the reason you chose and any note are saved with that reply so the NaVi team can review it and make NaVi safer. Reports are deleted together with the conversation or your account.',
+  },
+  {
+    title: 'Privacy lock',
+    body: 'You can lock NaVi with your fingerprint or phone PIN, and hide it from screenshots and the recent-apps screen (Profile › Privacy lock). NaVi never sees your fingerprint or PIN; your phone checks them.',
+  },
+  {
     title: 'Deleting your data',
     body: 'You can delete your account from Profile › Delete account. Our server then permanently removes your login, profile, mood check-ins, activities, conversations and reminder settings from our database. It is not just hidden, and it cannot be undone.',
   },

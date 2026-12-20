@@ -62,6 +62,17 @@ set role service_role;
 select test.expect_ok($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'user', 'hello')$$, 'Service role stores a message');
 select test.expect_fail($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', 'bbbbbbbb-0000-0000-0000-000000000002', 'user', 'wrong owner')$$, 'Message cannot point at someone else''s conversation');
 select test.expect_fail($$insert into public.messages (conversation_id, user_id, role, content) values ('cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'system', 'x')$$, 'Invalid message role rejected');
+select test.expect_ok($$insert into public.messages (id, conversation_id, user_id, role, content) values ('dddddddd-0000-0000-0000-000000000004', 'cccccccc-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000001', 'assistant', 'an AI reply')$$, 'Service role stores an AI reply');
+reset role;
+
+-- Reporting AI replies
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001"}', false);
+select test.expect_ok($$insert into public.message_reports (message_id, reason, note) values ('dddddddd-0000-0000-0000-000000000004', 'harmful', 'felt dismissive')$$, 'A reports an AI reply');
+select test.expect_fail($$insert into public.message_reports (message_id, reason) values ('dddddddd-0000-0000-0000-000000000004', 'unhelpful')$$, 'Same reply cannot be reported twice');
+select test.expect_fail($$insert into public.message_reports (message_id, reason) select id, 'harmful' from public.messages where role = 'user' limit 1$$, 'Own messages cannot be reported (only AI replies)');
+select test.expect_fail($$insert into public.message_reports (message_id, reason) values ('dddddddd-0000-0000-0000-000000000004', 'spam')$$, 'Unknown report reason rejected');
+select test.expect_count('select * from public.message_reports', 1, 'A sees own report');
 reset role;
 
 -- ===== User B =====
@@ -73,6 +84,8 @@ select test.expect_count('select * from public.daily_activities', 0, 'B sees non
 select test.expect_count('select * from public.conversations', 0, 'B sees none of A''s conversations');
 select test.expect_count('select * from public.messages', 0, 'B sees none of A''s messages');
 select test.expect_count('select * from public.notification_preferences', 0, 'B sees none of A''s prefs');
+select test.expect_count('select * from public.message_reports', 0, 'B sees none of A''s reports');
+select test.expect_fail($$insert into public.message_reports (message_id, reason) values ('dddddddd-0000-0000-0000-000000000004', 'harmful')$$, 'B cannot report A''s messages');
 select test.expect_ok($$update public.mood_entries set note = 'hacked'$$, 'B update statement runs');
 select test.expect_ok($$delete from public.conversations$$, 'B delete statement runs');
 reset role;
@@ -84,6 +97,7 @@ set role anon;
 select set_config('request.jwt.claims', '', false);
 select test.expect_fail('select * from public.profiles', 'Signed-out visitor cannot read profiles');
 select test.expect_fail('select * from public.mood_entries', 'Signed-out visitor cannot read moods');
+select test.expect_fail('select * from public.message_reports', 'Signed-out visitor cannot read reports');
 reset role;
 
 -- ===== Account deletion cascades =====
@@ -91,5 +105,6 @@ delete from auth.users where id = 'aaaaaaaa-0000-0000-0000-000000000001';
 select test.expect_count($$
   select id from public.profiles union all select id from public.mood_entries
   union all select id from public.daily_activities union all select id from public.conversations
-  union all select id from public.messages union all select id from public.notification_preferences$$,
+  union all select id from public.messages union all select id from public.notification_preferences
+  union all select id from public.message_reports$$,
   0, 'Deleting the user removes ALL of their data');

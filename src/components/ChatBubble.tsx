@@ -8,20 +8,30 @@ import type { ChatMessage } from '@/types';
 type Props = {
   message: ChatMessage;
   onRetry?: () => void;
+  /** Long-press (or the accessibility action) to report an AI reply. */
+  onReport?: () => void;
 };
 
-export function ChatBubble({ message, onRetry }: Props) {
+export function ChatBubble({ message, onRetry, onReport }: Props) {
   const isUser = message.role === 'user';
   return (
     <View style={[styles.row, isUser ? styles.rowUser : styles.rowAi]}>
-      <View
+      <Pressable
+        onLongPress={onReport}
+        delayLongPress={400}
+        disabled={!onReport}
+        accessibilityHint={onReport ? 'Long press to report this reply' : undefined}
+        accessibilityActions={onReport ? [{ name: 'report', label: 'Report this reply' }] : undefined}
+        onAccessibilityAction={(e) => e.nativeEvent.actionName === 'report' && onReport?.()}
         style={[
           styles.bubble,
           isUser ? styles.user : styles.ai,
           message.status === 'sending' && { opacity: 0.6 },
         ]}>
-        <AppText color={isUser ? colors.white : colors.text}>{message.content}</AppText>
-      </View>
+        <AppText color={isUser ? colors.white : colors.text} selectable={!onReport}>
+          {message.content}
+        </AppText>
+      </Pressable>
       {message.status === 'failed' && (
         <Pressable onPress={onRetry} style={styles.failed} accessibilityRole="button" hitSlop={8}>
           <Icon name="refresh" size={14} color={colors.danger} />

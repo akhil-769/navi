@@ -203,3 +203,16 @@ export async function streamMessage(
   }
   throw new ChatError('ai_unavailable', 'The reply was cut off. Please try again.');
 }
+
+export type ReportReason = 'harmful' | 'unhelpful' | 'inaccurate' | 'other';
+
+/** Reports an AI reply for review. RLS only allows reporting replies in the user's own conversations. */
+export async function reportMessage(messageId: string, reason: ReportReason, note: string): Promise<void> {
+  const { error } = await requireSupabase()
+    .from('message_reports')
+    .insert({ message_id: messageId, reason, note: note.trim() || null });
+  if (error) {
+    if (error.code === '23505') throw new Error("You've already reported this reply. Thank you.");
+    throw new Error(friendlyError(error, 'Your report was not sent. Please try again.'));
+  }
+}

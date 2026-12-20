@@ -6,7 +6,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { ErrorState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
 import { colors, radius, spacing } from '@/constants/theme';
-import { validateEmail, validatePassword } from '@/lib/validation';
+import { validateEmail, validateNewPassword, validatePassword } from '@/lib/validation';
 
 type Props = {
   title: string;
@@ -35,7 +35,11 @@ export function AuthForm({
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit() {
-    const next = { email: validateEmail(email), password: validatePassword(password) };
+    const isNew = passwordAutoComplete === 'new-password';
+    const next = {
+      email: validateEmail(email),
+      password: isNew ? validateNewPassword(password, email) : validatePassword(password),
+    };
     setErrors(next);
     if (next.email || next.password) return;
 

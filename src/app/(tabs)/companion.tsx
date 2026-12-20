@@ -16,6 +16,7 @@ import { ChatBubble } from '@/components/ChatBubble';
 import { ChatWelcome } from '@/components/ChatWelcome';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { CrisisCard } from '@/components/CrisisCard';
+import { ReportSheet } from '@/components/ReportSheet';
 import { Icon } from '@/components/Icon';
 import { ErrorState, LoadingState } from '@/components/StateViews';
 import { TypingBubble } from '@/components/TypingBubble';
@@ -57,6 +58,7 @@ export default function Companion() {
   const [sendError, setSendError] = useState<string | null>(null);
   /** The reply as it streams in (null when nothing is streaming). */
   const [streamingText, setStreamingText] = useState<string | null>(null);
+  const [reportingId, setReportingId] = useState<string | null>(null);
   const [crisisReplies, setCrisisReplies] = useState<Set<string>>(new Set());
   const listRef = useRef<FlatList<ChatMessage>>(null);
 
@@ -183,7 +185,11 @@ export default function Companion() {
             keyExtractor={(m) => m.id}
             renderItem={({ item }) => (
               <>
-                <ChatBubble message={item} onRetry={() => send(item.content, item.id)} />
+                <ChatBubble
+                  message={item}
+                  onRetry={() => send(item.content, item.id)}
+                  onReport={item.role === 'assistant' && !item.status ? () => setReportingId(item.id) : undefined}
+                />
                 {crisisReplies.has(item.id) && <CrisisCard onPress={() => router.push('/crisis-support')} />}
               </>
             )}
@@ -239,9 +245,17 @@ export default function Companion() {
           </AppText>
         )}
         <AppText variant="caption" color={colors.textFaint} center style={styles.note}>
-          {companion} is an AI, not a person or a professional.
+          {companion} is an AI, not a person or a professional. Long-press a reply to report it.
         </AppText>
       </KeyboardAvoidingView>
+      <ReportSheet
+        messageId={reportingId}
+        onClose={() => setReportingId(null)}
+        onGetHelp={() => {
+          setReportingId(null);
+          router.push('/crisis-support');
+        }}
+      />
     </SafeAreaView>
   );
 }

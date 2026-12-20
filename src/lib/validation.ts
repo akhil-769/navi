@@ -9,8 +9,26 @@ export function validateEmail(email: string): string | null {
   return null;
 }
 
-export function validatePassword(password: string): string | null {
+const COMMON_PASSWORDS = new Set([
+  'password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwerty123',
+  'qwertyuiop', 'iloveyou', 'abcd1234', '11111111', '00000000', 'india123', 'welcome1', 'navi1234',
+]);
+
+/** New passwords: at least 8 characters with a letter and a number, not a common one or the email. */
+export function validateNewPassword(password: string, email = ''): string | null {
   if (password.length < 8) return 'Use at least 8 characters.';
+  if (!/[a-zA-Z]/.test(password) || !/[0-9]/.test(password)) return 'Use at least one letter and one number.';
+  if (/^(.)\1+$/.test(password) || COMMON_PASSWORDS.has(password.toLowerCase())) {
+    return 'That password is too easy to guess. Please choose another.';
+  }
+  const name = email.split('@')[0]?.toLowerCase();
+  if (name && name.length >= 4 && password.toLowerCase().includes(name)) return "Please don't use your email in your password.";
+  return null;
+}
+
+/** Logging in: only check something was typed (older accounts may have older passwords). */
+export function validatePassword(password: string): string | null {
+  if (!password) return 'Please enter your password.';
   return null;
 }
 

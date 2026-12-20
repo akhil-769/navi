@@ -53,6 +53,15 @@ AI secrets added), and `.env` is filled in. See README.md.
       deletion notice, and logging in with that account fails. In Supabase › Table Editor, that user's
       rows are gone.
 
+## F2. Safety and privacy
+- [ ] Profile › Privacy lock: turn on **Lock NaVi** (confirm with fingerprint/PIN). Leave the app for
+      20 seconds and come back: it asks again. Cancel: the app stays covered.
+- [ ] Turn on **Hide content**: screenshots are blocked and the recent-apps preview is blank.
+- [ ] Log out: the lock is switched off for the next person.
+- [ ] Long-press a reply → Report → choose a reason → Send. Check it in Supabase › message_reports.
+- [ ] Write "mujhe jeena nahi hai": you get the Hindi + English safety reply with 112 and 14416.
+- [ ] Sign up with "12345678": it is refused with a clear message.
+
 ## G. The installed APK (after building it, see README)
 - [ ] Install the APK: the NaVi icon (two soft circles) shows on the home screen, and the splash
       screen is cream with the same mark.

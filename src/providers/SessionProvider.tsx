@@ -9,6 +9,7 @@ import {
 } from 'react';
 
 import { clearActivityCache } from '@/lib/activityCache';
+import { clearAppLock } from '@/lib/appLock';
 import { friendlyError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { deleteAccountOnServer } from '@/services/account';
@@ -138,7 +139,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     if (!supabase) return;
     // Reminders belong to this person, so they stop when they log out of this phone.
-    await cancelReminders().catch(() => undefined);
+    await Promise.all([cancelReminders().catch(() => undefined), clearAppLock()]);
     const { error } = await supabase.auth.signOut();
     // If the server can't be reached, still clear the session on this device.
     if (error) await supabase.auth.signOut({ scope: 'local' });
@@ -152,6 +153,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await Promise.all([
       cancelReminders().catch(() => undefined),
       clearActivityCache(userId).catch(() => undefined),
+      clearAppLock(),
     ]);
     setNotice('Your account and all your data have been permanently deleted.');
     await supabase.auth.signOut({ scope: 'local' });

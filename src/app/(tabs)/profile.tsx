@@ -75,6 +75,7 @@ export default function Profile() {
           value={notificationPrefs?.enabled ? `On · ${formatTime(notificationPrefs.reminderTime)}` : 'Off'}
           onPress={() => router.push('/reminders')}
         />
+        <SettingsRow icon="lock-closed-outline" label="Privacy lock" onPress={() => router.push('/app-lock')} />
       </Card>
 
       <SectionHeader title="Support & information" />
