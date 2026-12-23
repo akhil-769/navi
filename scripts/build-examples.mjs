@@ -50,7 +50,7 @@ export interface DatasetExample {
 `;
 writeFileSync(
   join(root, 'supabase/functions/companion-chat/examples.ts'),
-  `${header}export const DATASET_EXAMPLES: DatasetExample[] = ${JSON.stringify(pool, null, 2)};\n`,
+  `${header}export const DATASET_EXAMPLES: DatasetExample[] = [\n${pool.map((e) => `  ${JSON.stringify(e)},`).join('\n')}\n];\n`,
 );
 writeFileSync(join(root, 'scripts/eval/heldout.json'), JSON.stringify(heldout, null, 2) + '\n');
 console.log(`${pool.length} examples for the companion, ${heldout.length} held out for evaluation.`);
