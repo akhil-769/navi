@@ -47,6 +47,7 @@ The sections below explain the same steps if you prefer to do them by hand.
 | 8 | Fuller (optional) onboarding for 8 occupations, personal goals, daily wellness check (energy, sleep, stress, yesterday's step, a daily question), steps tailored to goals, a companion that knows your background | ✅ Done |
 | 9 | Memory of small, everyday things (shown under replies; view, edit, delete, forget all or switch off; sensitive topics never stored) and a monthly 🌿 Memory Lane | ✅ Done |
 | 10 | 🎤 Talk out loud: hands-free voice conversation using the phone's own speech recognition and voice; the voice is calm, softer when you are low, slower when stressed, a little brighter when happy; Indian languages | ✅ Done (needs the installed APK; Expo Go can't listen) |
+| 11 | 🎨 New lavender-and-peach look with gentle animations (drifting background, fading messages, a breathing avatar; all still when "reduce motion" is on); a warmer, funnier companion that keeps the conversation going; one-tap chat games (jokes, Would You Rather, 20 Questions, quiz, story, happy memories, breathing); 🎮 offline mini games (Memory Match, Calm Bubbles); Enter sends on a computer | ✅ Done |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
 > Activity ticks also work offline and sync later. Morning and evening reminders are scheduled on the phone, and

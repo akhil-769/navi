@@ -87,10 +87,30 @@ export const STYLE_CAPTION: Record<CompanionStyle, string> = {
 /** One-tap ways to start a conversation when you don't know what to say. */
 export const CONVERSATION_STARTERS = [
   'I had a rough day',
-  "I'm feeling anxious",
   'Something good happened today',
   'I just need to vent',
   "I can't switch off my thoughts",
+  "I'm bored, entertain me 😄",
+  'Ask me something fun',
+];
+
+/**
+ * One-tap ways to keep a conversation going: games, light talk and calming moments.
+ * Each sends an ordinary message, so it is saved like any other and the companion
+ * plays along (the server prompt explains how to run each game kindly and briefly).
+ */
+export const CHAT_ACTIVITIES: { emoji: string; label: string; message: string }[] = [
+  { emoji: '😄', label: 'Tell me a joke', message: 'Tell me a clean, silly joke to cheer me up 😄' },
+  { emoji: '🎲', label: 'Would you rather', message: "Let's play Would You Rather! Give me one, I'll answer, then I'll ask you one back." },
+  { emoji: '🤔', label: '20 questions', message: "Let's play 20 Questions! You think of something (an animal, food or object) and I'll guess with yes/no questions." },
+  { emoji: '🕵️', label: 'Spot the fake fact', message: "Let's play Spot the Fake Fact: give me three fun facts, one of them made up, and I'll guess which." },
+  { emoji: '📖', label: 'Story together', message: "Let's make up a short story together, a sentence or two each. You start!" },
+  { emoji: '🧠', label: 'Quick quiz', message: 'Give me a quick, easy, fun quiz: three questions on a light topic, one at a time.' },
+  { emoji: '💬', label: 'Random question', message: 'Ask me a random, fun question to get us talking.' },
+  { emoji: '📸', label: 'A happy memory', message: "Ask me about a happy memory from my past and let's talk about it." },
+  { emoji: '🌈', label: '3 good things', message: 'Help me notice three good things from today, one at a time.' },
+  { emoji: '🍿', label: 'Recommend something', message: 'Recommend a movie, song or book for my mood. Ask me a question or two first.' },
+  { emoji: '🌬️', label: '1-minute calm', message: 'Guide me through a one-minute breathing exercise, one step at a time.' },
 ];
 
 export const COMPANION_STYLE_NOTE =

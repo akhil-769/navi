@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { ActivityCard } from '@/components/ActivityCard';
@@ -13,6 +14,7 @@ import { useActivities } from '@/providers/ActivitiesProvider';
 export default function Activities() {
   const { status, items, completedCount, weekCompleted, pendingSync, offline, toggle } = useActivities();
   const progress = items.length ? completedCount / items.length : 0;
+  const router = useRouter();
 
   return (
     <Screen gradient="calm">
@@ -76,6 +78,18 @@ export default function Activities() {
               />
             ))}
           </View>
+
+          <Card tone="sage" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open mini games">
+            <View style={styles.progressHeader}>
+              <View style={{ flex: 1 }}>
+                <AppText variant="bodyStrong">🎮 Need a little break?</AppText>
+                <AppText variant="caption" color={colors.textMuted}>
+                  Memory Match and Calm Bubbles: two small, quiet games.
+                </AppText>
+              </View>
+              <Icon name="chevron-forward" size={20} color={colors.textMuted} />
+            </View>
+          </Card>
         </>
       )}
     </Screen>

@@ -56,7 +56,7 @@ export default function Home() {
         style={styles.talkCard}
         onPress={() => router.navigate('/companion')}
         accessibilityLabel={`Talk to ${companion}`}>
-        <CompanionAvatar name={companion} size={52} />
+        <CompanionAvatar name={companion} size={52} breathing />
         <View style={{ flex: 1 }}>
           <AppText variant="bodyStrong">Talk to {companion}</AppText>
           <AppText variant="caption" color={colors.textMuted}>

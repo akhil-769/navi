@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
+import { FloatingBlobs } from '@/components/FloatingBlobs';
 import { colors, gradients, spacing } from '@/constants/theme';
 
 type Props = {
@@ -52,7 +53,10 @@ export function Screen({
   return (
     <View style={styles.root}>
       {gradient && (
-        <LinearGradient colors={gradients[gradient]} style={StyleSheet.absoluteFill} />
+        <>
+          <LinearGradient colors={gradients[gradient]} style={StyleSheet.absoluteFill} />
+          <FloatingBlobs />
+        </>
       )}
       <SafeAreaView style={styles.flex} edges={edges}>
         {body}

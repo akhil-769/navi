@@ -26,7 +26,7 @@ export function ChatWelcome({
 }) {
   return (
     <View style={styles.wrap}>
-      <CompanionAvatar name={companion} size={64} />
+      <CompanionAvatar name={companion} size={64} breathing />
       <AppText variant="heading" center style={{ marginTop: spacing.md }}>
         {firstName ? `Hi ${firstName}, I'm ${companion}.` : `Hi, I'm ${companion}.`}
       </AppText>

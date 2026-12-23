@@ -5,51 +5,53 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
-  // Brand
-  sage: '#8FB59A',
-  sageLight: '#DCEAE0',
-  sageSoft: '#EEF5F0',
-  blue: '#7F9DB8',
-  blueLight: '#E3ECF4',
-  cream: '#FAF6EE',
-  creamDeep: '#F2EBDD',
-  forest: '#1F3A2E',
+  // Brand: soft lavender and warm peach on a pale, airy background ("dusk bloom").
+  // Token names are kept from the first palette so every screen follows automatically:
+  // "sage" is now the lavender accent, "blue" the peach accent, "forest" the deep ink.
+  sage: '#9B8CF2',
+  sageLight: '#E7E2FD',
+  sageSoft: '#F4F1FE',
+  blue: '#F3A68F',
+  blueLight: '#FDE9E1',
+  cream: '#FCFAFF',
+  creamDeep: '#F1ECFA',
+  forest: '#2E2858',
 
   // Neutrals
   white: '#FFFFFF',
   surface: '#FFFFFF',
-  background: '#FAF6EE',
-  border: '#E6E0D4',
-  text: '#1F3A2E',
-  textMuted: '#5E6F66',
-  textFaint: '#8C9A92',
+  background: '#FCFAFF',
+  border: '#E8E2F3',
+  text: '#2E2858',
+  textMuted: '#615B80',
+  textFaint: '#8F8AA9',
 
   // Feedback
   danger: '#B5524B',
-  dangerLight: '#F6E3E1',
-  success: '#4F8A62',
-  warning: '#B88A3E',
-  warningLight: '#F7EEDC',
+  dangerLight: '#F8E4E2',
+  success: '#3F8F75',
+  warning: '#A97A2C',
+  warningLight: '#FAF0DC',
 
-  // Mood scale (1 = very low … 5 = very good). Calm, never alarming.
+  // Mood scale (1 = very low … 5 = very good): cool and quiet to warm and bright, never alarming.
   mood: {
-    1: '#9BA9C4',
-    2: '#A9C1D3',
-    3: '#C9D6C3',
-    4: '#A8CBB0',
-    5: '#7FB28E',
+    1: '#B4B0D8',
+    2: '#C8C1EE',
+    3: '#E3D8F3',
+    4: '#F7C9B8',
+    5: '#F3A68F',
   } as Record<1 | 2 | 3 | 4 | 5, string>,
 } as const;
 
 export const gradients = {
   calm: [colors.sageSoft, colors.cream] as const,
   hero: [colors.sageLight, colors.blueLight] as const,
-  companion: [colors.blueLight, colors.cream] as const,
+  companion: [colors.sageSoft, colors.blueLight, colors.cream] as const,
   // Home background follows the time of day: soft dawn, clear day, warm dusk, quiet night.
-  morning: ['#FBEFDF', colors.cream] as const,
-  afternoon: [colors.sageSoft, colors.cream] as const,
-  evening: ['#F3E6E3', '#EEEAF3', colors.cream] as const,
-  night: ['#E2E7F0', '#EEF0F4', colors.cream] as const,
+  morning: ['#FFE8DD', '#FBF1F6', colors.cream] as const,
+  afternoon: ['#ECE7FF', '#F8F4FF', colors.cream] as const,
+  evening: ['#FBE2E6', '#ECE5FB', colors.cream] as const,
+  night: ['#DCDCF5', '#ECEAF8', colors.cream] as const,
 };
 
 export const spacing = {
@@ -88,14 +90,14 @@ export type TypographyVariant = keyof typeof typography;
 
 export const shadows = {
   card: {
-    shadowColor: '#1F3A2E',
+    shadowColor: '#2E2858',
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#1F3A2E',
+    shadowColor: '#2E2858',
     shadowOpacity: 0.1,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

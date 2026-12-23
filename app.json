@@ -11,7 +11,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#EEF5F0",
+        "backgroundColor": "#F4F1FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -40,7 +40,7 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#FAF6EE"
+          "backgroundColor": "#FCFAFF"
         }
       ],
       [
@@ -56,8 +56,7 @@
     ],
     "scheme": "navi",
     "experiments": {
-      "typedRoutes": true,
-      "baseUrl": "/navi"
+      "typedRoutes": true
     }
   }
 }

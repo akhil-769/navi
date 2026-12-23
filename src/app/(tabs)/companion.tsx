@@ -1,13 +1,16 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   FlatList,
   KeyboardAvoidingView,
   Platform,
   Pressable,
+  ScrollView,
   StyleSheet,
   TextInput,
   View,
+  type TextInputKeyPressEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -16,14 +19,15 @@ import { ChatBubble } from '@/components/ChatBubble';
 import { ChatWelcome } from '@/components/ChatWelcome';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { CrisisCard } from '@/components/CrisisCard';
+import { FloatingBlobs } from '@/components/FloatingBlobs';
 import { RememberedNote } from '@/components/RememberedNote';
 import { ReportSheet } from '@/components/ReportSheet';
 import { Icon } from '@/components/Icon';
 import { ErrorState, LoadingState } from '@/components/StateViews';
 import { TypingBubble } from '@/components/TypingBubble';
 import { config } from '@/constants/config';
-import { DEFAULT_COMPANION_NAME, STYLE_CAPTION } from '@/constants/content';
-import { colors, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
+import { CHAT_ACTIVITIES, DEFAULT_COMPANION_NAME, STYLE_CAPTION } from '@/constants/content';
+import { colors, gradients, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
 import { friendlyError } from '@/lib/errors';
 import { useSession } from '@/providers/SessionProvider';
 import { ChatError, fetchMessages, listConversations, streamMessage } from '@/services/chat';
@@ -129,9 +133,21 @@ export default function Companion() {
   );
 
   function onSendPress() {
+    if (!canSend) return;
     const text = draft;
     setDraft('');
     void send(text);
+  }
+
+  // On a computer keyboard, Enter sends and Shift+Enter starts a new line (as in most chat apps).
+  // Phones keep their normal keyboard, where the return key adds a new line.
+  function onKeyPress(e: TextInputKeyPressEvent) {
+    if (Platform.OS !== 'web') return;
+    const ev = e.nativeEvent as { key: string; shiftKey?: boolean; isComposing?: boolean };
+    if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+      e.preventDefault();
+      onSendPress();
+    }
   }
 
   function newConversation() {
@@ -149,9 +165,11 @@ export default function Companion() {
 
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
+      <LinearGradient colors={gradients.companion} style={StyleSheet.absoluteFill} />
+      <FloatingBlobs opacity={0.16} />
       <View style={styles.header}>
         <View style={styles.who}>
-          <CompanionAvatar name={companion} size={38} />
+          <CompanionAvatar name={companion} size={38} breathing={sending} />
           <View style={styles.flex}>
             <AppText variant="heading" numberOfLines={1}>
               {companion}
@@ -229,11 +247,33 @@ export default function Companion() {
           />
         )}
 
+        {loadState === 'ready' && (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            style={styles.activityRow}
+            contentContainerStyle={styles.activities}
+            accessibilityLabel="Games and things to do together">
+            <ActivityChip emoji="🎮" label="Mini games" onPress={() => router.push('/games')} />
+            {CHAT_ACTIVITIES.map((a) => (
+              <ActivityChip
+                key={a.label}
+                emoji={a.emoji}
+                label={a.label}
+                disabled={sending}
+                onPress={() => void send(a.message)}
+              />
+            ))}
+          </ScrollView>
+        )}
+
         <View style={styles.composer}>
           <TextInput
             value={draft}
             onChangeText={setDraft}
-            placeholder="Type a message…"
+            onKeyPress={onKeyPress}
+            placeholder={Platform.OS === 'web' ? 'Type a message… (Enter to send)' : 'Type a message…'}
             placeholderTextColor={colors.textFaint}
             multiline
             style={styles.input}
@@ -269,6 +309,32 @@ export default function Companion() {
   );
 }
 
+function ActivityChip({
+  emoji,
+  label,
+  onPress,
+  disabled,
+}: {
+  emoji: string;
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [styles.activity, pressed && styles.activityPressed, disabled && { opacity: 0.5 }]}>
+      <AppText style={styles.activityEmoji}>{emoji}</AppText>
+      <AppText variant="label" color={colors.forest}>
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
 function HeaderButton({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label}>
@@ -289,6 +355,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
+    backgroundColor: 'rgba(252,250,255,0.85)',
   },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1, marginRight: spacing.md },
   headerActions: { flexDirection: 'row', gap: spacing.xl },
@@ -312,6 +379,8 @@ const styles = StyleSheet.create({
     maxHeight: 120,
     minHeight: MIN_TOUCH - 8,
     paddingVertical: spacing.sm,
+    // The rounded box already shows focus; drop the browser's square outline.
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
   },
   send: {
     width: 44,
@@ -321,6 +390,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  activityRow: { flexGrow: 0, flexShrink: 0 },
+  activities: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingBottom: spacing.sm, alignItems: 'center' },
+  activity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    minHeight: 40,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255,255,255,0.9)',
+    borderWidth: 1,
+    borderColor: colors.sageLight,
+  },
+  activityPressed: { backgroundColor: colors.sageLight, transform: [{ scale: 0.96 }] },
+  activityEmoji: { fontSize: 16, lineHeight: 20 },
   limit: { marginHorizontal: spacing.xl, marginTop: spacing.xs },
   note: { marginVertical: spacing.sm },
 });

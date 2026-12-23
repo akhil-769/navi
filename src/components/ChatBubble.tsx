@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { FadeIn } from '@/components/FadeIn';
 import { Icon } from '@/components/Icon';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { ChatMessage } from '@/types';
@@ -15,7 +16,7 @@ type Props = {
 export function ChatBubble({ message, onRetry, onReport }: Props) {
   const isUser = message.role === 'user';
   return (
-    <View style={[styles.row, isUser ? styles.rowUser : styles.rowAi]}>
+    <FadeIn style={[styles.row, isUser ? styles.rowUser : styles.rowAi]}>
       <Pressable
         onLongPress={onReport}
         delayLongPress={400}
@@ -40,7 +41,7 @@ export function ChatBubble({ message, onRetry, onReport }: Props) {
           </AppText>
         </Pressable>
       )}
-    </View>
+    </FadeIn>
   );
 }
 
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
   bubble: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.lg },
   user: { backgroundColor: colors.forest, borderBottomRightRadius: radius.sm },
   ai: {
-    backgroundColor: colors.white,
+    backgroundColor: 'rgba(255,255,255,0.92)',
     borderBottomLeftRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.border,

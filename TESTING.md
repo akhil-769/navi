@@ -72,6 +72,16 @@ AI secrets added), and `.env` is filled in. See README.md.
       listening and speaking.
 - [ ] Deny the microphone: it explains, and never asks again by itself once Android blocks it.
 
+## D4. Look, games and chatting longer
+- [ ] The app is lavender and peach. Home and chat have softly drifting shapes; with "Remove
+      animations" (Android Settings › Accessibility) everything stays still.
+- [ ] Chat: the row above the message box scrolls sideways. Tap **Tell me a joke** and **Would you
+      rather**: the companion plays along, one turn at a time, and offers another round.
+- [ ] Say something sad in the middle of a game: the companion drops the game and listens.
+- [ ] On a laptop: Enter sends, Shift+Enter adds a new line.
+- [ ] 🎮 Mini games (from the chat row or the Growth tab): finish Memory Match; pop a few Calm Bubbles
+      and read the kind thoughts.
+
 ## E. Reminders
 - [ ] Profile › Reminders: turn on 🌙 Evening check-in, set it 2–3 minutes from now and Save.
 - [ ] Lock the phone and wait: "🌙 Before you rest · How did today feel?" arrives (it may be a few minutes late).

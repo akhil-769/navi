@@ -48,6 +48,7 @@ export function PrimaryButton({
         compact && styles.compact,
         { backgroundColor: p.bg, borderColor: p.border },
         pressed && !isDisabled && styles.pressed,
+        pressed && !isDisabled && { transform: [{ scale: 0.97 }] },
         isDisabled && styles.disabled,
         style,
       ]}>
