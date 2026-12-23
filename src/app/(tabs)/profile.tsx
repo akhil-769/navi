@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { ChoiceChips } from '@/components/ChoiceChips';
@@ -12,14 +12,24 @@ import { SettingsRow } from '@/components/SettingsRow';
 import { colors, spacing } from '@/constants/theme';
 import { formatTime } from '@/lib/dates';
 import { useSession } from '@/providers/SessionProvider';
-import { COMPANION_STYLES, HUMOR_STYLES } from '@/constants/content';
+import { COMPANION_STYLES, HUMOR_STYLES, SCRIPT_NOTES, SCRIPT_PREFS, SLANG_LEVELS, SLANG_NOTES } from '@/constants/content';
 import { GOALS, PROFESSION_LABELS } from '@/constants/profileOptions';
-import type { HumorStyle, NotificationPreferences } from '@/types';
+import { DEFAULT_CHAT_PREFS, type ChatPrefs, type HumorStyle, type NotificationPreferences } from '@/types';
 
 /** Profile & settings. */
 export default function Profile() {
   const router = useRouter();
-  const { user, profile, notificationPrefs, signOut, setHumorStyle } = useSession();
+  const { user, profile, notificationPrefs, signOut, setHumorStyle, setChatPrefs } = useSession();
+  const prefs = profile?.chatPrefs ?? DEFAULT_CHAT_PREFS;
+  const [prefsError, setPrefsError] = useState<string | null>(null);
+  async function onPrefs(patch: Partial<ChatPrefs>) {
+    setPrefsError(null);
+    try {
+      await setChatPrefs(patch);
+    } catch (e) {
+      setPrefsError(e instanceof Error ? e.message : 'That setting was not saved.');
+    }
+  }
   const [signingOut, setSigningOut] = useState(false);
   const [humorError, setHumorError] = useState<string | null>(null);
 
@@ -88,6 +98,50 @@ export default function Profile() {
         )}
       </Card>
 
+      <SectionHeader title={`How ${profile?.companionName || 'NaVi'} talks`} />
+      <Card>
+        <ChoiceChips<ChatPrefs['scriptPref']>
+          label="Language and script"
+          options={SCRIPT_PREFS}
+          value={prefs.scriptPref}
+          onChange={(v) => v && v !== prefs.scriptPref && void onPrefs({ scriptPref: v })}
+        />
+        <AppText variant="caption" color={colors.textMuted}>
+          {SCRIPT_NOTES[prefs.scriptPref]}
+        </AppText>
+        <View style={{ marginTop: spacing.md }}>
+          <ChoiceChips<ChatPrefs['slangLevel']>
+            label="Slang"
+            options={SLANG_LEVELS}
+            value={prefs.slangLevel}
+            onChange={(v) => v && v !== prefs.slangLevel && void onPrefs({ slangLevel: v })}
+          />
+          <AppText variant="caption" color={colors.textMuted}>
+            {SLANG_NOTES[prefs.slangLevel]}
+          </AppText>
+        </View>
+        <ToggleRow
+          label="Playful roasting"
+          note="Light teasing about harmless things, only when you're in a playful mood."
+          value={prefs.roasting}
+          onChange={(v) => void onPrefs({ roasting: v })}
+        />
+        <ToggleRow
+          label="Mild swearing"
+          note="An occasional mild word when you talk that way. Never at you, never abuse words, never when you're upset."
+          value={prefs.mildSwearing}
+          onChange={(v) => void onPrefs({ mildSwearing: v })}
+        />
+        <AppText variant="caption" color={colors.textFaint} style={{ marginTop: spacing.sm }}>
+          You can also just tell {profile?.companionName || 'NaVi'} in chat, like “no slang please”, and it changes straight away.
+        </AppText>
+        {prefsError && (
+          <AppText variant="caption" color={colors.danger} style={{ marginTop: spacing.xs }}>
+            {prefsError}
+          </AppText>
+        )}
+      </Card>
+
       <SectionHeader title="Settings" />
       <Card>
         <SettingsRow icon="create-outline" label="Edit profile" onPress={() => router.push('/edit-profile')} />
@@ -114,6 +168,12 @@ export default function Profile() {
           onPress={() => router.push('/memories')}
         />
         <SettingsRow icon="images-outline" label="Memory Lane" onPress={() => router.push('/memory-lane')} />
+        <SettingsRow
+          icon="mic-outline"
+          label="Voice check-ins"
+          value={prefs.voiceCues ? 'On' : 'Off'}
+          onPress={() => router.push('/voice-checkins')}
+        />
         <SettingsRow icon="lock-closed-outline" label="Privacy lock" onPress={() => router.push('/app-lock')} />
       </Card>
 
@@ -155,3 +215,27 @@ function reminderSummary(prefs: NotificationPreferences | null): string {
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'Off';
 }
+
+function ToggleRow({ label, note, value, onChange }: { label: string; note: string; value: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <View style={toggleStyles.row}>
+      <View style={{ flex: 1, paddingRight: spacing.md }}>
+        <AppText variant="label">{label}</AppText>
+        <AppText variant="caption" color={colors.textMuted}>
+          {note}
+        </AppText>
+      </View>
+      <Switch
+        value={value}
+        onValueChange={onChange}
+        trackColor={{ true: colors.sage, false: colors.border }}
+        thumbColor={colors.white}
+        accessibilityLabel={label}
+      />
+    </View>
+  );
+}
+
+const toggleStyles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.md },
+});

@@ -2,6 +2,7 @@ import * as Speech from 'expo-speech';
 import { Platform } from 'react-native';
 
 import type { VoiceTone } from '@/lib/voice';
+import { countWords, type CueTimeline } from '@/lib/voiceCues';
 
 /**
  * Voice in and out, on the device.
@@ -56,6 +57,11 @@ export function listen(options: {
   onText: (text: string) => void;
   onFinal: (text: string) => void;
   onError: (error: ListenError) => void;
+  /**
+   * Only when the person has agreed to voice check-ins: called once, before onFinal, with the
+   * timing and volume numbers of what they said (never audio). See lib/voiceCues.
+   */
+  onCues?: (timeline: CueTimeline) => void;
 }): () => void {
   const m = module();
   if (!m) {
@@ -64,16 +70,30 @@ export function listen(options: {
   }
   let latest = '';
   let finished = false;
+  const measuring = !!options.onCues;
+  const timeline: CueTimeline = { speechStart: null, results: [], volumes: [] };
   let triedNetwork = false;
   const finish = (text: string) => {
     if (finished) return;
     finished = true;
     cleanup();
+    if (measuring) {
+      try {
+        options.onCues!(timeline);
+      } catch {
+        /* cues are optional: never block the conversation */
+      }
+    }
     options.onFinal(text.trim());
   };
   const subs = [
     m.addListener('result', (e) => {
       latest = e.results[0]?.transcript ?? latest;
+      if (measuring) {
+        timeline.results.push({ t: Date.now(), words: countWords(latest) });
+        const segments = e.results[0]?.segments;
+        if (e.isFinal && segments?.length) timeline.segments = segments;
+      }
       options.onText(latest);
       if (e.isFinal) finish(latest);
     }),
@@ -94,6 +114,16 @@ export function listen(options: {
       else options.onError('other');
     }),
     m.addListener('end', () => finish(latest)),
+    ...(measuring
+      ? [
+          m.addListener('speechstart', () => {
+            timeline.speechStart ??= Date.now();
+          }),
+          m.addListener('volumechange', (e) => {
+            if (timeline.volumes.length < 2000) timeline.volumes.push(e.value);
+          }),
+        ]
+      : []),
   ];
   const cleanup = () => subs.forEach((s) => s.remove());
 
@@ -112,6 +142,8 @@ export function listen(options: {
       maxAlternatives: 1,
       requiresOnDeviceRecognition: useOnDevice,
       addsPunctuation: true,
+      // Volume level only (no audio is kept), and only with consent.
+      volumeChangeEventOptions: { enabled: measuring, intervalMillis: 150 },
     });
   start(onDevice);
 

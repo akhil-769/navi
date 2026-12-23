@@ -118,3 +118,15 @@ AI secrets added), and `.env` is filled in. See README.md.
 - [ ] Install the APK: the NaVi icon (two soft circles) shows on the home screen, and the splash
       screen is cream with the same mark.
 - [ ] Repeat B, C (a few messages) and E in the APK. Reminders in particular should be checked here.
+
+## Phase 14: Telugu personality, voice typing, voice check-in
+
+- [ ] Profile › How … talks: try Tenglish and "Full Hyderabadi", then write "Bore kodthundi ra". The reply should be natural Tenglish, without a joke in every line.
+- [ ] Write "I feel like nobody cares". The reply should be gentle: no memes, no teasing.
+- [ ] Write "Don't call me bro. Talk normally." It should stop straight away.
+- [ ] Write "తెలుగులో మాట్లాడు". The reply should be in Telugu script.
+- [ ] Tap the 🎙️ mic in the chat and speak. The words appear in the box and are only sent when you tap send.
+- [ ] Profile › Voice check-ins: switch it on, then talk normally for a few days. If you later speak clearly slower or quieter for two messages, NaVi asks once, gently. Pick a mood, change it, confirm. It is not saved unless you switch on "Save".
+- [ ] Delete a saved check-in. Switch voice check-ins off and check the "So far" count is gone.
+- [ ] On your computer, run `npm run eval:compare` with your AI key (see docs/PERSONALITY.md) and ask Telugu-speaking friends to score the report.
+

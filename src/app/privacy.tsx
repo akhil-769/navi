@@ -31,6 +31,14 @@ const SECTIONS = [
     body: "Once a day, our server asks the AI to write a joke for you from your first name, occupation, interests, goals, language and humour setting. Your weekly reflection on Home is written from this week's check-ins (mood, stress and sleep) and how many small steps you completed, and, only if memory is on, from the messages you wrote to your companion this week (up to 40, shortened). Both are saved so they are made at most once a day, are visible only to you, and are deleted with your account. Switch memory off if you prefer the reflection to use your check-ins only.",
   },
   {
+    title: 'Voice typing and voice check-ins',
+    body: "Voice typing and Talk out loud use your phone's speech recognition; NaVi only receives the words, never audio. If you switch on voice check-in suggestions (Profile › Voice check-ins), NaVi also works out a few numbers while you speak (speaking speed, volume level, pauses and rhythm) and compares them with your usual numbers, which are stored only on your phone. No audio and no emotional profile is kept, and NaVi never claims to know how you feel: it may only ask, at most once a day, whether you want to check in. A mood you choose is used for that conversation only. It is saved to your check-in history only if you switch on \"Save\" for that check-in, and you can delete saved check-ins at any time. Switching the feature off forgets your usual numbers straight away.",
+  },
+  {
+    title: 'How your companion talks',
+    body: 'Your language and script, slang, roasting and mild-swearing settings (Profile › How your companion talks) are stored with your profile and sent to the AI with each message so it can talk the way you like. Only your broad life stage (for example 18–24) is used, never your exact age.',
+  },
+  {
     title: 'What your companion remembers',
     body: 'Your companion can remember small, everyday things you mention, such as a hobby, your studies, a goal or what stresses you at work, and tells you under the reply when it does. Everything it remembers is listed in Profile › What your companion remembers, where you can edit or delete any item, forget everything, or switch memory off. Sensitive topics are filtered out and never stored.',
   },

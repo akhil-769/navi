@@ -60,6 +60,22 @@ const LANGUAGE_CODES: Record<string, string> = {
 };
 export const speechLanguage = (preferred: string | undefined) => LANGUAGE_CODES[preferred ?? ''] ?? 'en-IN';
 
+/**
+ * Recognition language for dictation and voice chat (Phase 14). Telugu recognition writes Telugu
+ * script, so people who prefer Tenglish or English are heard in Indian English, which keeps
+ * Tenglish words in Latin letters.
+ */
+export function listeningLanguage(scriptPref: string | undefined, preferred: string | undefined): string {
+  if (scriptPref === 'telugu') return 'te-IN';
+  if (scriptPref === 'tenglish' || scriptPref === 'english') return 'en-IN';
+  return speechLanguage(preferred);
+}
+
+/** Speaks Telugu script with a Telugu voice; Tenglish and English with an Indian English voice. */
+export function voiceForText(text: string, fallback: string): string {
+  return /[\u0C00-\u0C7F]/.test(text) ? 'te-IN' : fallback === 'te-IN' ? 'en-IN' : fallback;
+}
+
 /** Makes a reply pleasant to hear: no markdown symbols, emoji, links or bullet marks. */
 export function forSpeech(text: string): string {
   return text

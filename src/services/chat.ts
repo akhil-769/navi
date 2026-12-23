@@ -125,10 +125,17 @@ const NO_REPLY = "Couldn't get a reply just now. Please try again.";
  * the AI writes it. Resolves with the saved messages once the server has stored them.
  * Uses Expo's fetch, which can read a response while it is still arriving.
  */
+/** A mood the person chose in a check-in; shapes this conversation only (Phase 14). */
+export interface ChatCheckIn {
+  mood: 'good' | 'okay' | 'low' | 'stressed' | 'tired';
+  note?: string;
+}
+
 export async function streamMessage(
   message: string,
   conversationId: string | null,
   onText: (text: string) => void,
+  checkIn?: ChatCheckIn | null,
 ): Promise<SendResult> {
   const client = requireSupabase();
   const { data: sessionData } = await client.auth.getSession(); // refreshes an expired token
@@ -145,7 +152,7 @@ export async function streamMessage(
         'Content-Type': 'application/json',
         Accept: 'text/event-stream',
       },
-      body: JSON.stringify({ message, conversationId, stream: true }),
+      body: JSON.stringify({ message, conversationId, stream: true, ...(checkIn ? { checkIn } : {}) }),
     });
   } catch {
     throw new ChatError('offline', "You seem to be offline. Your message wasn't sent.");

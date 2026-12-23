@@ -17,6 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { ChatBubble } from '@/components/ChatBubble';
 import { ChatWelcome } from '@/components/ChatWelcome';
+import { CHECKIN_OPTIONS, CheckInSheet, CheckInSuggestion } from '@/components/MoodCheckIn';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { CrisisCard } from '@/components/CrisisCard';
 import { FloatingBlobs } from '@/components/FloatingBlobs';
@@ -28,9 +29,12 @@ import { TypingBubble } from '@/components/TypingBubble';
 import { config } from '@/constants/config';
 import { CHAT_ACTIVITIES, DEFAULT_COMPANION_NAME, STYLE_CAPTION } from '@/constants/content';
 import { colors, gradients, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
+import { useVoiceCheckIn } from '@/hooks/useVoiceCheckIn';
 import { friendlyError } from '@/lib/errors';
+import { listeningLanguage } from '@/lib/voice';
 import { useSession } from '@/providers/SessionProvider';
 import { ChatError, fetchMessages, listConversations, streamMessage } from '@/services/chat';
+import { listen, listeningSupported, requestMicPermission } from '@/services/voice';
 import type { ChatMessage } from '@/types';
 
 /**
@@ -58,6 +62,49 @@ export default function Companion() {
   /** The reply as it streams in (null when nothing is streaming). */
   const [streamingText, setStreamingText] = useState<string | null>(null);
   const [reportingId, setReportingId] = useState<string | null>(null);
+  const checkInState = useVoiceCheckIn();
+  // Dictation: speak instead of typing. Words go into the message box to check before sending.
+  const [dictating, setDictating] = useState(false);
+  const [dictateNote, setDictateNote] = useState<string | null>(null);
+  const stopDictation = useRef<(() => void) | null>(null);
+  const [canDictate] = useState(() => listeningSupported());
+  useEffect(() => () => stopDictation.current?.(), []);
+
+  async function toggleDictation() {
+    if (dictating) {
+      stopDictation.current?.();
+      stopDictation.current = null;
+      setDictating(false);
+      return;
+    }
+    setDictateNote(null);
+    const permission = await requestMicPermission();
+    if (permission !== 'granted') {
+      setDictateNote(
+        permission === 'blocked'
+          ? 'Microphone access is off for NaVi. You can turn it on in your phone settings.'
+          : 'NaVi needs the microphone to hear you. You can keep typing instead.',
+      );
+      return;
+    }
+    const before = draft.trim() ? `${draft.trim()} ` : '';
+    setDictating(true);
+    stopDictation.current = listen({
+      lang: listeningLanguage(profile?.chatPrefs.scriptPref, profile?.preferredLanguage),
+      onText: (t) => setDraft(before + t),
+      onFinal: (t) => {
+        setDraft((before + t).slice(0, config.maxMessageLength));
+        setDictating(false);
+        stopDictation.current = null;
+      },
+      onError: (e) => {
+        setDictating(false);
+        stopDictation.current = null;
+        setDictateNote(e === 'no-speech' ? "I didn't catch that. Tap the mic and try again." : 'Voice typing is not available right now.');
+      },
+      onCues: checkInState.enabled ? checkInState.onCues : undefined,
+    });
+  }
   const [crisisReplies, setCrisisReplies] = useState<Set<string>>(new Set());
   const [remembered, setRemembered] = useState<Record<string, string[]>>({});
   const listRef = useRef<FlatList<ChatMessage>>(null);
@@ -114,7 +161,12 @@ export default function Companion() {
 
       try {
         // The reply appears word by word as the AI writes it; it is saved once complete.
-        const res = await streamMessage(content, conversationId, (piece) => setStreamingText((t) => (t ?? '') + piece));
+        const res = await streamMessage(
+          content,
+          conversationId,
+          (piece) => setStreamingText((t) => (t ?? '') + piece),
+          checkInState.checkIn,
+        );
         setConversationId(res.conversationId);
         setMessages((m) => [...m.filter((x) => x.id !== tempId), res.userMessage, res.reply]);
         if (res.crisis) setCrisisReplies((s) => new Set(s).add(res.reply.id));
@@ -129,7 +181,7 @@ export default function Companion() {
         setSending(false);
       }
     },
-    [conversationId, sending, noReply],
+    [conversationId, sending, noReply, checkInState.checkIn],
   );
 
   // Another screen can start the chat with a message (Home's "Another one 😄"). Sent once per tap.
@@ -273,6 +325,15 @@ export default function Companion() {
             style={styles.activityRow}
             contentContainerStyle={styles.activities}
             accessibilityLabel="Games and things to do together">
+            <ActivityChip
+              emoji={checkInState.checkIn ? CHECKIN_OPTIONS.find((o) => o.value === checkInState.checkIn!.mood)!.emoji : '🫶'}
+              label={
+                checkInState.checkIn
+                  ? `Feeling ${CHECKIN_OPTIONS.find((o) => o.value === checkInState.checkIn!.mood)!.label.toLowerCase()} · change`
+                  : 'Mood check-in'
+              }
+              onPress={checkInState.open}
+            />
             <ActivityChip emoji="🫧" label="Calm toys" onPress={() => router.push('/games')} />
             {CHAT_ACTIVITIES.map((a) => (
               <ActivityChip
@@ -286,6 +347,27 @@ export default function Companion() {
           </ScrollView>
         )}
 
+        {checkInState.suggestion && (
+          <CheckInSuggestion
+            suggestion={checkInState.suggestion}
+            language={checkInState.language}
+            onAccept={checkInState.open}
+            onDecline={checkInState.decline}
+          />
+        )}
+        {checkInState.sheetOpen && (
+          <CheckInSheet
+            language={checkInState.language}
+            initial={checkInState.checkIn?.mood ?? null}
+            onConfirm={(c) => void checkInState.confirm(c)}
+            onSkip={checkInState.skip}
+          />
+        )}
+        {checkInState.saveError && (
+          <AppText variant="caption" color={colors.danger} style={styles.limit}>
+            {checkInState.saveError}
+          </AppText>
+        )}
         <View style={styles.composer}>
           <TextInput
             value={draft}
@@ -297,6 +379,15 @@ export default function Companion() {
             style={styles.input}
             accessibilityLabel="Message"
           />
+          {canDictate && (
+            <Pressable
+              onPress={() => void toggleDictation()}
+              accessibilityRole="button"
+              accessibilityLabel={dictating ? 'Stop voice typing' : 'Speak instead of typing'}
+              style={[styles.mic, dictating && styles.micOn]}>
+              <Icon name={dictating ? 'mic' : 'mic-outline'} size={22} color={dictating ? colors.white : colors.forest} />
+            </Pressable>
+          )}
           <Pressable
             onPress={onSendPress}
             disabled={!canSend}
@@ -306,6 +397,11 @@ export default function Companion() {
             <Icon name="arrow-up" size={22} color={colors.white} />
           </Pressable>
         </View>
+        {(dictating || dictateNote) && (
+          <AppText variant="caption" color={dictateNote ? colors.danger : colors.textMuted} style={styles.limit}>
+            {dictateNote ?? 'Listening… tap the mic when you are done. Check the words, then send.'}
+          </AppText>
+        )}
         {tooLong && (
           <AppText variant="caption" color={colors.danger} style={styles.limit}>
             Messages can be up to {config.maxMessageLength} characters.
@@ -400,6 +496,18 @@ const styles = StyleSheet.create({
     // The rounded box already shows focus; drop the browser's square outline.
     ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null),
   },
+  mic: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: spacing.xs,
+  },
+  micOn: { backgroundColor: colors.danger, borderColor: colors.danger },
   send: {
     width: 44,
     height: 44,

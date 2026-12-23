@@ -73,3 +73,10 @@ instructions in `supabase/functions/companion-chat/index.ts` and redeploy.
   read but never write (RLS + grants). At most one AI call per person per day for each. The reflection
   reads the person's own messages from the last 7 days only when memory is on. Both are deleted with
   the account.
+- **Voice check-ins** are off until the person switches them on. No audio is recorded or kept: only
+  timing and volume numbers are worked out while the phone's speech recogniser runs, and the
+  person's baseline stays on their phone (cleared on switch-off, reset or sign-out). A mood is used
+  only after the person confirms it, only for that conversation, and is saved to `voice_checkins`
+  only if they choose to (RLS: owner-only read, insert and delete, no edits). NaVi never claims to
+  detect emotions or diagnose anything.
+

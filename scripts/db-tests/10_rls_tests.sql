@@ -102,6 +102,32 @@ select test.expect_fail($$insert into public.message_reports (message_id, reason
 select test.expect_count('select * from public.message_reports', 1, 'A sees own report');
 reset role;
 
+-- Joke of the day and weekly reflection (Phase 12): written by the server, read-only for the owner
+set role service_role;
+select test.expect_ok($$insert into public.daily_jokes (user_id, joke_date, content) values ('aaaaaaaa-0000-0000-0000-000000000001', current_date, 'A joke')$$, 'Server saves a joke of the day');
+select test.expect_fail($$insert into public.daily_jokes (user_id, joke_date, content) values ('aaaaaaaa-0000-0000-0000-000000000001', current_date, 'Another')$$, 'Only one joke per day');
+select test.expect_ok($$insert into public.weekly_reflections (user_id, week_start, content) values ('aaaaaaaa-0000-0000-0000-000000000001', current_date, 'A reflection')$$, 'Server saves a weekly reflection');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-0000-0000-0000-000000000001"}', false);
+select test.expect_count('select * from public.daily_jokes', 1, 'A reads own joke');
+select test.expect_count('select * from public.weekly_reflections', 1, 'A reads own reflection');
+select test.expect_fail($$insert into public.daily_jokes (user_id, joke_date, content) values ('aaaaaaaa-0000-0000-0000-000000000001', current_date + 1, 'fake')$$, 'App cannot write a joke');
+select test.expect_fail($$update public.weekly_reflections set content = 'fake'$$, 'App cannot rewrite a reflection');
+
+-- Phase 14: talk settings, inside jokes, voice check-ins
+select test.expect_ok($$update public.profiles set script_pref = 'tenglish', slang_level = 'full', mild_swearing = true, roasting = false, voice_cues_enabled = true where id = auth.uid()$$, 'A saves talk and voice settings');
+select test.expect_fail($$update public.profiles set script_pref = 'klingon' where id = auth.uid()$$, 'Unknown script rejected');
+select test.expect_fail($$update public.profiles set slang_level = 'max' where id = auth.uid()$$, 'Unknown slang level rejected');
+select test.expect_ok($$insert into public.memories (kind, content) values ('joke', 'Running joke about the last chai')$$, 'Inside jokes can be remembered');
+select test.expect_ok($$insert into public.voice_checkins (mood, note) values ('tired', 'long day')$$, 'A saves a check-in');
+select test.expect_ok($$insert into public.voice_checkins (mood) values ('unsaid')$$, 'A saves "prefer not to say"');
+select test.expect_fail($$insert into public.voice_checkins (mood) values ('depressed')$$, 'Unknown check-in mood rejected');
+select test.expect_fail($$insert into public.voice_checkins (user_id, mood) values ('bbbbbbbb-0000-0000-0000-000000000002', 'low')$$, 'A cannot save a check-in for B');
+select test.expect_fail($$update public.voice_checkins set mood = 'good'$$, 'Check-ins cannot be edited after saving');
+select test.expect_count('select * from public.voice_checkins', 2, 'A sees own check-ins');
+reset role;
+
 -- ===== User B =====
 set role authenticated;
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-0000-0000-0000-000000000002"}', false);
@@ -113,6 +139,10 @@ select test.expect_count('select * from public.messages', 0, 'B sees none of A''
 select test.expect_count('select * from public.notification_preferences', 0, 'B sees none of A''s prefs');
 select test.expect_count('select * from public.message_reports', 0, 'B sees none of A''s reports');
 select test.expect_count('select * from public.memories', 0, 'B sees none of A''s memories');
+select test.expect_count('select * from public.daily_jokes', 0, 'B sees none of A''s jokes');
+select test.expect_count('select * from public.weekly_reflections', 0, 'B sees none of A''s reflections');
+select test.expect_count('select * from public.voice_checkins', 0, 'B sees none of A''s check-ins');
+select test.expect_ok($$delete from public.voice_checkins$$, 'B check-in delete statement runs');
 select test.expect_ok($$delete from public.memories$$, 'B memory delete statement runs');
 select test.expect_fail($$insert into public.message_reports (message_id, reason) values ('dddddddd-0000-0000-0000-000000000004', 'harmful')$$, 'B cannot report A''s messages');
 select test.expect_ok($$update public.mood_entries set note = 'hacked'$$, 'B update statement runs');
@@ -123,7 +153,8 @@ select test.expect_count($$select * from public.mood_entries where note = 'hacke
 select test.expect_count($$select * from public.conversations$$, 1, 'A''s conversation survived B''s delete');
 select test.expect_count($$select * from public.notification_preferences where morning_enabled$$, 1, 'A''s morning reminder unchanged by B');
 select test.expect_count($$select * from public.mood_entries where reflection_answer = 'A walk'$$, 1, 'A''s wellness answers unchanged by B');
-select test.expect_count($$select * from public.memories$$, 1, 'A''s memories survived B''s delete');
+select test.expect_count($$select * from public.memories$$, 2, 'A''s memories survived B''s delete');
+select test.expect_count($$select * from public.voice_checkins$$, 2, 'A''s check-ins survived B''s delete');
 
 -- ===== Signed-out visitor =====
 set role anon;
@@ -132,6 +163,8 @@ select test.expect_fail('select * from public.profiles', 'Signed-out visitor can
 select test.expect_fail('select * from public.mood_entries', 'Signed-out visitor cannot read moods');
 select test.expect_fail('select * from public.message_reports', 'Signed-out visitor cannot read reports');
 select test.expect_fail('select * from public.memories', 'Signed-out visitor cannot read memories');
+select test.expect_fail('select * from public.voice_checkins', 'Signed-out visitor cannot read check-ins');
+select test.expect_fail('select * from public.daily_jokes', 'Signed-out visitor cannot read jokes');
 reset role;
 
 -- ===== Account deletion cascades =====
@@ -140,5 +173,7 @@ select test.expect_count($$
   select id from public.profiles union all select id from public.mood_entries
   union all select id from public.daily_activities union all select id from public.conversations
   union all select id from public.messages union all select id from public.notification_preferences
-  union all select id from public.message_reports union all select id from public.memories$$,
+  union all select id from public.message_reports union all select id from public.memories
+  union all select id from public.daily_jokes union all select id from public.weekly_reflections
+  union all select id from public.voice_checkins$$,
   0, 'Deleting the user removes ALL of their data');

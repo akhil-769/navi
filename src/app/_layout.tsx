@@ -91,6 +91,7 @@ function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boole
         <Stack.Screen name="memory-lane" options={{ headerShown: true, title: 'Memory Lane' }} />
         <Stack.Screen name="voice" options={{ headerShown: true, title: 'Talk out loud' }} />
         <Stack.Screen name="games" options={{ headerShown: true, title: 'Calm toys' }} />
+        <Stack.Screen name="voice-checkins" options={{ headerShown: true, title: 'Voice check-ins' }} />
       </Stack.Protected>
 
       <Stack.Screen name="privacy" options={{ headerShown: true, title: 'Privacy' }} />

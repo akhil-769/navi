@@ -34,6 +34,7 @@ const MIGRATIONS = [
   '20261223000000_phase9_memories.sql',
   '20261224000000_phase12_humour_jokes_reflections.sql',
   '20261225000000_phase13_partner_style.sql',
+  '20261226000000_phase14_telugu_voice_checkins.sql',
 ];
 const FUNCTIONS = ['companion-chat', 'delete-account', 'daily-extras'];
 const REGIONS = [
@@ -180,7 +181,11 @@ async function missingMigrations(url, key) {
   if (!(await columnExists(url, key, 'daily_jokes', 'id'))) {
     // Phase 13 only widens a check constraint, which the API cannot see, so it travels with Phase 12.
     missing.push(MIGRATIONS[6], MIGRATIONS[7]);
+  } else if (!(await columnExists(url, key, 'voice_checkins', 'id'))) {
+    // Phase 13 is safe to repeat, so it is re-sent for anyone who set up at Phase 12.
+    missing.push(MIGRATIONS[7]);
   }
+  if (!(await columnExists(url, key, 'voice_checkins', 'id'))) missing.push(MIGRATIONS[8]);
   return missing;
 }
 

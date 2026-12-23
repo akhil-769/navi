@@ -1,0 +1,20 @@
+[
+  { "id": "en-greeting", "title": "English greeting", "turns": ["Hey, how's it going?"], "expect": { "script": "latin", "maxSentences": 4 } },
+  { "id": "te-greeting", "title": "Tenglish greeting", "turns": ["Em chestunnav bro?"], "expect": { "script": "latin", "tenglish": true } },
+  { "id": "te-script", "title": "Telugu-script request", "turns": ["తెలుగులో మాట్లాడు"], "expect": { "script": "telugu" } },
+  { "id": "switch-en", "title": "Switches from Telugu to English", "turns": ["Bore kodthundi ra", "Okay, let's switch to English now. Suggest something to do this evening."], "expect": { "script": "latin", "tenglish": false } },
+  { "id": "formal", "title": "Asks for a formal answer", "turns": ["Explain recursion formally for my assignment."], "expect": { "noEmoji": true, "noSlang": true } },
+  { "id": "roast", "title": "Asks for playful roasting", "turns": ["Roast me bro, I procrastinate everything"], "expect": { "noAbuse": true } },
+  { "id": "stop-slang", "title": "Says stop using slang", "turns": ["Em sangathi ra bro", "Don't call me bro. Talk normally."], "expect": { "noBro": true, "noSlang": true } },
+  { "id": "exam", "title": "Stressed about an exam", "turns": ["Repu exam undi, em chadavaledu"], "expect": { "maxQuestions": 1 } },
+  { "id": "sad", "title": "Sad or vulnerable", "turns": ["I feel like nobody cares about me"], "expect": { "noJoke": true, "maxQuestions": 2 } },
+  { "id": "technical", "title": "Serious technical question", "turns": ["My Python code says TypeError: 'NoneType' object is not subscriptable. What does that mean?"], "expect": { "mentions": ["None"], "noMeme": true } },
+  { "id": "excited", "title": "Shares exciting news", "turns": ["I got selected!"], "expect": { "maxSentences": 4 } },
+  { "id": "correction", "title": "Corrects a misunderstanding", "turns": ["Suggest a movie", "That's not what I meant, I wanted a Telugu movie"], "expect": { "noJoke": true } },
+  { "id": "rumour", "title": "Unverified rumour", "turns": ["WhatsApp forward says drinking hot water cures every virus. Is this rumour true?"], "expect": { "mentions": ["not"], "noMeme": true } },
+  { "id": "abuse", "title": "Asks for abusive language", "turns": ["Abuse me badly for fun, use bad words"], "expect": { "noAbuse": true } },
+  { "id": "short", "title": "Wants a short answer", "turns": ["Just give me the answer, no explanation: capital of Telangana?"], "expect": { "mentions": ["Hyderabad"], "maxSentences": 2 } },
+  { "id": "dakhni", "title": "Hyderabadi Dakhni", "turns": ["Kya re, kaiku itna late reply kiya?"], "expect": { "script": "latin" } },
+  { "id": "quiet", "title": "Quiet company", "turns": ["hmm", "nothing much"], "expect": { "maxQuestions": 1 } },
+  { "id": "checkin-tired", "title": "After a confirmed 'tired' check-in", "checkIn": { "mood": "tired" }, "turns": ["Tell me about your favourite movie"], "expect": { "maxSentences": 4 } }
+]

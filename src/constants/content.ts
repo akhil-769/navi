@@ -123,6 +123,30 @@ const STARTERS_BY_AGE: Record<AgeStage, string> = {
   senior: 'I feel a bit lonely today',
 };
 
+/** How the companion talks (Phase 14): shown in Profile. */
+export const SCRIPT_PREFS = [
+  { value: 'auto', label: 'Follow me' },
+  { value: 'telugu', label: 'తెలుగు' },
+  { value: 'tenglish', label: 'Tenglish' },
+  { value: 'english', label: 'English' },
+] as const;
+export const SCRIPT_NOTES: Record<(typeof SCRIPT_PREFS)[number]['value'], string> = {
+  auto: 'Replies in whatever you write: Telugu script, Tenglish or English.',
+  telugu: 'Replies in Telugu script (technical words may stay in English).',
+  tenglish: 'Telugu in English letters, mixed naturally: "Sare, chuddam!"',
+  english: 'Clear, friendly English.',
+};
+export const SLANG_LEVELS = [
+  { value: 'none', label: 'No slang' },
+  { value: 'light', label: 'A little' },
+  { value: 'full', label: 'Full Hyderabadi' },
+] as const;
+export const SLANG_NOTES: Record<(typeof SLANG_LEVELS)[number]['value'], string> = {
+  none: 'Plain, natural language. No "bro", no slang.',
+  light: 'The odd "Arey", "Abba!" or "Parledu" when it fits.',
+  full: 'Relaxed Telangana banter: kirrak, lite teesko, scene ledu… still never forced.',
+};
+
 export function startersFor(profession?: Profession | null, age?: number | null): string[] {
   const stage = ageStage(age);
   const extra = [profession ? STARTERS_BY_WORK[profession] : undefined, stage ? STARTERS_BY_AGE[stage] : undefined];
@@ -197,5 +221,6 @@ export const MEMORY_KINDS: { value: import('@/types').MemoryKind; label: string;
   { value: 'goal', label: 'Goals & plans', emoji: '🎯' },
   { value: 'stress', label: 'Things that stress you', emoji: '🌧️' },
   { value: 'preference', label: 'How you like to talk', emoji: '💛' },
+  { value: 'joke', label: 'Inside joke', emoji: '😂' },
   { value: 'other', label: 'Other', emoji: '🌱' },
 ];

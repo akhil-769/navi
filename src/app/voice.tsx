@@ -5,12 +5,22 @@ import { AccessibilityInfo, Animated, AppState, Linking, Pressable, StyleSheet, 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
+import { CheckInSheet, CheckInSuggestion } from '@/components/MoodCheckIn';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { DEFAULT_COMPANION_NAME } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
 import { toLocalDateKey } from '@/lib/dates';
-import { forSpeech, speechLanguage, takeSentences, voiceTone, type VoiceTone } from '@/lib/voice';
+import { useVoiceCheckIn } from '@/hooks/useVoiceCheckIn';
+import {
+  forSpeech,
+  listeningLanguage,
+  speechLanguage,
+  takeSentences,
+  voiceForText,
+  voiceTone,
+  type VoiceTone,
+} from '@/lib/voice';
 import { useSession } from '@/providers/SessionProvider';
 import { ChatError, streamMessage } from '@/services/chat';
 import { fetchMoodBetween } from '@/services/mood';
@@ -56,7 +66,14 @@ export default function Voice() {
     };
   }, []);
   const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
-  const lang = speechLanguage(profile?.preferredLanguage);
+  // Hearing follows the person's script setting; each sentence is spoken in a voice that fits its script.
+  const lang = listeningLanguage(profile?.chatPrefs.scriptPref, profile?.preferredLanguage);
+  const voiceLang = speechLanguage(profile?.preferredLanguage);
+  const checkInState = useVoiceCheckIn();
+  const waitingForCheckIn = useRef(false);
+  useEffect(() => {
+    waitingForCheckIn.current = !!checkInState.suggestion || checkInState.sheetOpen;
+  }, [checkInState.suggestion, checkInState.sheetOpen]);
   const supported = listeningSupported();
 
   const [phase, setPhase] = useState<Phase>('idle');
@@ -95,7 +112,8 @@ export default function Voice() {
 
   function afterSpeaking(wasCrisis: boolean) {
     if (!active.current) return;
-    if (wasCrisis || !handsFreeRef.current) {
+    // A check-in question is waiting: stop listening so the person can answer (or ignore it) calmly.
+    if (wasCrisis || !handsFreeRef.current || waitingForCheckIn.current) {
       active.current = false;
       setPhase('idle');
       return;
@@ -118,7 +136,7 @@ export default function Voice() {
       if (!spoken || !active.current) return;
       pending.current += 1;
       setPhase('speaking');
-      speak(spoken, t, lang, () => {
+      speak(spoken, t, voiceForText(spoken, voiceLang), () => {
         pending.current = Math.max(0, pending.current - 1);
         if (pending.current === 0 && replyDone.current) afterSpeaking(isCrisis);
       });
@@ -130,7 +148,7 @@ export default function Voice() {
         const { ready, rest } = takeSentences(buffer);
         buffer = rest;
         ready.forEach(say);
-      });
+      }, checkInState.checkIn);
       conversationId.current = result.conversationId;
       isCrisis = result.crisis;
       setCrisis(result.crisis);
@@ -175,6 +193,7 @@ export default function Voice() {
         }
         void send(text);
       },
+      onCues: checkInState.enabled ? checkInState.onCues : undefined,
       onError: (e: ListenError) => {
         cancelListen.current = null;
         active.current = false;
@@ -263,6 +282,30 @@ export default function Voice() {
             </AppText>
           ) : null}
         </View>
+
+        {checkInState.suggestion && phase !== 'listening' && (
+          <View style={styles.checkIn}>
+            <CheckInSuggestion
+              suggestion={checkInState.suggestion}
+              language={checkInState.language}
+              onAccept={() => {
+                stopAll();
+                checkInState.open();
+              }}
+              onDecline={checkInState.decline}
+            />
+          </View>
+        )}
+        {checkInState.sheetOpen && (
+          <View style={styles.checkIn}>
+            <CheckInSheet
+              language={checkInState.language}
+              initial={checkInState.checkIn?.mood ?? null}
+              onConfirm={(c) => void checkInState.confirm(c)}
+              onSkip={checkInState.skip}
+            />
+          </View>
+        )}
 
         {notice && (
           <AppText color={colors.textMuted} center style={{ marginTop: spacing.md }} accessibilityRole="alert">
@@ -359,6 +402,7 @@ function BreathingCircle({ phase, onPress, label }: { phase: Phase; onPress: () 
 }
 
 const styles = StyleSheet.create({
+  checkIn: { alignSelf: 'stretch', marginTop: spacing.md, marginHorizontal: -spacing.lg },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: spacing.xl },
   circle: {
     width: 170,

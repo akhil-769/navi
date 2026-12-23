@@ -9,13 +9,14 @@ import {
 } from 'react';
 
 import { clearActivityCache } from '@/lib/activityCache';
+import { clearVoiceState } from '@/lib/voiceBaseline';
 import { clearAppLock } from '@/lib/appLock';
 import { friendlyError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { deleteAccountOnServer } from '@/services/account';
 import { cancelReminders } from '@/services/notifications';
 import * as profileService from '@/services/profile';
-import type { HumorStyle, NotificationPreferences, Profile } from '@/types';
+import type { ChatPrefs, HumorStyle, NotificationPreferences, Profile } from '@/types';
 
 /**
  * Session state for the whole app, backed by Supabase Auth and the `profiles` table.
@@ -53,6 +54,7 @@ export interface SessionContextValue {
   /** Lets the companion remember small things from chats, or stops it. */
   setMemoryEnabled: (enabled: boolean) => Promise<void>;
   setHumorStyle: (style: HumorStyle) => Promise<void>;
+  setChatPrefs: (patch: Partial<ChatPrefs>) => Promise<void>;
   reload: () => void;
 }
 
@@ -142,11 +144,15 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     if (!supabase) return;
     // Reminders belong to this person, so they stop when they log out of this phone.
-    await Promise.all([cancelReminders().catch(() => undefined), clearAppLock()]);
+    await Promise.all([
+      cancelReminders().catch(() => undefined),
+      clearAppLock(),
+      userId ? clearVoiceState(userId).catch(() => undefined) : undefined,
+    ]);
     const { error } = await supabase.auth.signOut();
     // If the server can't be reached, still clear the session on this device.
     if (error) await supabase.auth.signOut({ scope: 'local' });
-  }, []);
+  }, [userId]);
 
   const deleteAccount = useCallback(async () => {
     if (!supabase || !userId) throw new Error('Please log in again.');
@@ -156,6 +162,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     await Promise.all([
       cancelReminders().catch(() => undefined),
       clearActivityCache(userId).catch(() => undefined),
+      clearVoiceState(userId).catch(() => undefined),
       clearAppLock(),
     ]);
     setNotice('Your account and all your data have been permanently deleted.');
@@ -197,6 +204,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         await profileService.setHumorStyle(userId, style);
         setData((d) =>
           d?.userId === userId && d.profile ? { ...d, profile: { ...d.profile, humorStyle: style } } : d,
+        );
+      } catch (e) {
+        throw new Error(friendlyError(e, 'That setting was not saved. Please try again.'));
+      }
+    },
+    [userId],
+  );
+
+  const setChatPrefs = useCallback(
+    async (patch: Partial<ChatPrefs>) => {
+      if (!userId) throw new Error('Please log in again.');
+      try {
+        await profileService.setChatPrefs(userId, patch);
+        setData((d) =>
+          d?.userId === userId && d.profile
+            ? { ...d, profile: { ...d.profile, chatPrefs: { ...d.profile.chatPrefs, ...patch } } }
+            : d,
         );
       } catch (e) {
         throw new Error(friendlyError(e, 'That setting was not saved. Please try again.'));
@@ -250,6 +274,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       saveNotificationPrefs,
       setMemoryEnabled,
       setHumorStyle,
+      setChatPrefs,
       reload,
     }),
     [
@@ -269,6 +294,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       saveNotificationPrefs,
       setMemoryEnabled,
       setHumorStyle,
+      setChatPrefs,
       reload,
     ],
   );

@@ -27,6 +27,18 @@ export type CompanionStyle = 'listener' | 'motivator' | 'companion' | 'coach' | 
 
 export type HumorStyle = 'gentle' | 'witty' | 'dark';
 
+/** How the companion talks to this person (Phase 14). All adjustable in Profile. */
+export interface ChatPrefs {
+  /** auto = follow the script of each message. */
+  scriptPref: 'auto' | 'telugu' | 'tenglish' | 'english';
+  slangLevel: 'none' | 'light' | 'full';
+  mildSwearing: boolean;
+  roasting: boolean;
+  /** Consent to simple voice cues (speed, volume, pauses) suggesting a mood check-in. */
+  voiceCues: boolean;
+}
+export const DEFAULT_CHAT_PREFS: ChatPrefs = { scriptPref: 'auto', slangLevel: 'light', mildSwearing: false, roasting: true, voiceCues: false };
+
 export interface Profile {
   id: string;
   age: number;
@@ -51,9 +63,10 @@ export interface Profile {
   memoryEnabled: boolean;
   /** How the companion jokes: gentle, witty, or dry and sarcastic (never about sensitive topics). */
   humorStyle: HumorStyle;
+  chatPrefs: ChatPrefs;
 }
 
-export type MemoryKind = 'hobby' | 'work' | 'goal' | 'stress' | 'preference' | 'other';
+export type MemoryKind = 'hobby' | 'work' | 'goal' | 'stress' | 'preference' | 'joke' | 'other';
 
 /** A small, everyday thing the companion remembers. The user can see, edit and delete it. */
 export interface Memory {

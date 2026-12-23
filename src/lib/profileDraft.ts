@@ -1,6 +1,6 @@
 import { DEFAULT_COMPANION_NAME } from '@/constants/content';
 import { validateAge, validateCompanionName, validateName, validateOptionalText } from '@/lib/validation';
-import type { CompanionStyle, Gender, GoalId, Profession, Profile } from '@/types';
+import { DEFAULT_CHAT_PREFS, type CompanionStyle, type Gender, type GoalId, type Profession, type Profile } from '@/types';
 
 /** Everything the profile forms edit, as typed by the user (age is still text). */
 export interface ProfileDraft {
@@ -61,7 +61,13 @@ export const hasErrors = (e: DraftErrors) => Object.values(e).some(Boolean);
 
 export function draftToProfile(
   d: ProfileDraft,
-  extra: { consentAt: string | null; onboardingCompleted: boolean; memoryEnabled: boolean; humorStyle?: Profile['humorStyle'] },
+  extra: {
+    consentAt: string | null;
+    onboardingCompleted: boolean;
+    memoryEnabled: boolean;
+    humorStyle?: Profile['humorStyle'];
+    chatPrefs?: Profile['chatPrefs'];
+  },
 ): Omit<Profile, 'id'> {
   return {
     name: d.name.trim(),
@@ -78,6 +84,7 @@ export function draftToProfile(
     companionName: d.companionName.trim(),
     companionStyle: d.companionStyle,
     humorStyle: 'witty',
+    chatPrefs: DEFAULT_CHAT_PREFS,
     ...extra,
   };
 }
