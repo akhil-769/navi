@@ -187,7 +187,7 @@ test('before/after: personality is the only difference when switched off', () =>
   const after = prompt.systemPrompt('NaVi', 'companion', 'Ravi', '', 'witty', {
     personality: persona.personalityBlock('Bore kodthundi ra', persona.DEFAULT_TONE),
   });
-  assert.ok(!before.includes('Personality (') && after.includes('Personality (telugu-companion-v1)'));
+  assert.ok(!before.includes('Personality (') && after.includes(`Personality (${persona.PERSONALITY_VERSION})`));
   assert.ok(!before.includes('{{') && !after.includes('{{'));
   assert.ok(after.includes('Never claim to be human') && after.includes('Tele-MANAS'), 'safety kept');
 });

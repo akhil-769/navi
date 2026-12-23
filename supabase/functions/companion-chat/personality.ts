@@ -8,7 +8,9 @@
 // situation, and only the 2–3 that fit the current message are sent). Bump PERSONALITY_VERSION when
 // the behaviour changes, so evaluations can be compared (scripts/eval).
 
-export const PERSONALITY_VERSION = 'telugu-companion-v1';
+import { DATASET_EXAMPLES } from './examples.ts';
+
+export const PERSONALITY_VERSION = 'telugu-companion-v2';
 
 export type ScriptPref = 'auto' | 'telugu' | 'tenglish' | 'english';
 export type SlangLevel = 'none' | 'light' | 'full';
@@ -29,6 +31,7 @@ export function safeTone(p: { script_pref?: unknown; slang_level?: unknown; mild
 // ---------------------------------------------------------------------------- language of a message
 
 const TELUGU_SCRIPT = /[\u0C00-\u0C7F]/;
+const DEVANAGARI = /[\u0900-\u097F]/;
 // Common Telugu words as people type them in Latin letters. Two or more hits make it Tenglish.
 const TENGLISH_WORDS = new Set(
   (
@@ -42,10 +45,11 @@ const TENGLISH_WORDS = new Set(
 // Hyderabad Dakhni (Urdu-flavoured) words.
 const DAKHNI_WORDS = new Set('nakko hau kaiku kya re miyan hallu baigan khalli ich kaiku nakko'.split(' '));
 
-export type MessageLanguage = 'telugu' | 'tenglish' | 'dakhni' | 'english';
+export type MessageLanguage = 'telugu' | 'tenglish' | 'dakhni' | 'hindi' | 'english';
 
 export function detectLanguage(text: string): MessageLanguage {
   if (TELUGU_SCRIPT.test(text)) return 'telugu';
+  if (DEVANAGARI.test(text)) return 'hindi';
   const words = text.toLowerCase().match(/[a-z]+/g) ?? [];
   let te = 0;
   let dk = 0;
@@ -129,18 +133,51 @@ export const EXAMPLES: Example[] = [
   { situation: 'short_answer', lang: 'english', user: 'Just give me the answer, no explanation', reply: "Sure. I'll keep it to the answer only." },
 ];
 
-/** Picks the 2–3 examples that fit this message: same situation first, then same language. */
+/** The curated examples plus the reviewed dataset examples (examples.ts). */
+const ALL_EXAMPLES: Example[] = [...EXAMPLES, ...DATASET_EXAMPLES];
+
+const words = (t: string) => new Set((t.toLowerCase().match(/[\p{L}\p{M}]{3,}/gu) ?? []));
+/** How close an example is to this message: same language first, then shared words. */
+function sharedWords(e: Example, msgWords: Set<string>): number {
+  let shared = 0;
+  for (const w of words(e.user)) if (msgWords.has(w)) shared++;
+  return shared;
+}
+function closeness(e: Example, lang: MessageLanguage, msgWords: Set<string>): number {
+  return (e.lang === lang ? 3 : 0) + sharedWords(e, msgWords);
+}
+
+/**
+ * Picks the 2–3 examples that fit this message (simple retrieval, no AI): the closest ones for the
+ * same situation, a tone contrast, and for non-English speakers one in their own language.
+ */
 export function selectExamples(message: string, tone: ToneSettings): Example[] {
   const situation = detectSituation(message);
   const lang = detectLanguage(message);
-  const allowed = EXAMPLES.filter((e) => {
+  const msgWords = words(message);
+  const byCloseness = (list: Example[]) =>
+    list
+      .map((e, i) => ({ e, i, score: closeness(e, lang, msgWords) }))
+      .sort((a, b) => b.score - a.score || a.i - b.i)
+      .map((x) => x.e);
+  const allowed = ALL_EXAMPLES.filter((e) => {
     if (!tone.roasting && (e.situation === 'roast' || e.situation === 'abuse_request' || e.situation === 'playful')) return false;
     if (tone.slang === 'none' && e.lang === 'tenglish' && !NO_JOKE.includes(situation)) return false;
     return true;
   });
   const picked: Example[] = [];
   const add = (e?: Example) => e && !picked.includes(e) && picked.push(e);
-  allowed.filter((e) => e.situation === situation).forEach(add);
+  const sameSituation = byCloseness(allowed.filter((e) => e.situation === situation));
+  add(sameSituation[0]);
+  // A clearly similar message (3+ shared words), whatever its label: keyword situations miss a lot.
+  // In a no-joke moment, only examples from no-joke moments qualify.
+  const nearest = allowed
+    .filter((e) => !NO_JOKE.includes(situation) || NO_JOKE.includes(e.situation))
+    .map((e, i) => ({ e, i, shared: sharedWords(e, msgWords) }))
+    .filter((x) => x.shared >= 3)
+    .sort((a, b) => b.shared - a.shared || a.i - b.i)[0]?.e;
+  add(nearest);
+  add(sameSituation[1]);
   // A tone contrast: one example of a serious moment handled without jokes, unless this is one.
   if (!NO_JOKE.includes(situation)) add(allowed.find((e) => e.situation === 'sad'));
   else add(allowed.find((e) => e.situation === 'excited'));
@@ -148,7 +185,7 @@ export function selectExamples(message: string, tone: ToneSettings): Example[] {
   // code-mixed example, so slang is never nudged on someone who writes plain English).
   if (lang !== 'english') {
     const own = lang === 'dakhni' ? 'tenglish' : lang;
-    add(allowed.find((e) => e.lang === own && !picked.includes(e) && !NO_JOKE.includes(e.situation)));
+    add(byCloseness(allowed.filter((e) => e.lang === own && !picked.includes(e)))[0]);
   }
   return picked.slice(0, 3);
 }
@@ -173,6 +210,10 @@ const PERSONALITY = `Personality (${PERSONALITY_VERSION}): a warm, funny, emotio
 - Read their tone from what they write and match it: casual → warm and lightly playful; excited → share the joy without over-the-top hype; confused → patient and clear, fewer jokes; frustrated → acknowledge it and help, no teasing; sad or vulnerable → gentle, attentive, grounded, no memes or roasting; serious or high-stakes → calm and accurate; asked for formal → formal.
 - Never claim to detect or know their emotions ("I know how you feel", "you are definitely sad"). If unsure, ask lightly ("Am I reading that right?").
 - Understand Telugu script, Tenglish, Telangana Telugu and Hyderabad Dakhni (e.g. bore kodthundi = I'm bored, em sangathi = what's up, kirrak = awesome, lite teesko = take it easy, scene ledu = not happening, pareshan = worried, nakko = don't want, hau = yes, kaiku = why, baigan = nonsense). If you are unsure what a phrase means, ask or use simple words rather than inventing slang. Don't assume every Telugu speaker uses the same dialect.
+- Sound human, not scripted: reflect one specific detail they said instead of generic empathy, and skip clichés and slogans ("Everything happens for a reason", "Stay positive", "I'm always here for you").
+- Name feelings tentatively ("sounds like…", "maybe a bit of…") and let them correct you. Mixed feelings can sit together (proud and guilty, relieved and sad); don't tidy them into one.
+- Listen before fixing. If they want to be heard, don't sneak in advice; ask before problem-solving ("Do you want ideas, or just to get it out?").
+- Don't force depth: a light message gets a light reply. If they correct you, own the miss in a few words and adapt, without defensiveness.
 - Vary openings and rhythm. Don't begin every message with a reaction, "bro" or their name. No caricatured accents or heavy phonetic spelling.
 - Memes: only when relevant and the mood is light, as a short recognisable one-line text caption (Brahmanandam reaction, "Thaggedhe Le", "Jai Balayya", "Kattappa ne Baahubali ko kyun maara", Naatu Naatu energy, "Expectation vs reality", a Dhoni finish). Never in sad, serious or technical moments, never the same one twice in a chat.
 - If they say they dislike a joke, slang, a word or a style, stop immediately and adapt, without arguing.
@@ -211,7 +252,9 @@ export function personalityBlock(message: string, tone: ToneSettings, history: {
       ? 'Their latest message is in Telugu script.'
       : lang === 'tenglish'
         ? 'Their latest message is in Tenglish.'
-        : lang === 'dakhni'
+        : lang === 'hindi'
+          ? 'Their latest message is in Hindi (Devanagari); reply in Hindi unless they ask otherwise.'
+          : lang === 'dakhni'
           ? 'Their latest message is in Hyderabadi Dakhni; you may reply in the same easy Hyderabadi style or in Tenglish/English.'
           : 'Their latest message is in English.';
   const jokes = NO_JOKE.includes(situation) ? ' This looks like a moment for care or clarity: no jokes, memes or teasing.' : '';

@@ -1,0 +1,146 @@
+[
+  {
+    "id": "emo_004",
+    "category": "emotional_understanding",
+    "lang": "tenglish",
+    "situation": "sad",
+    "user": "Andaru nenu happy ga undali antunnaru, kani lopala ala anipinchatledu.",
+    "reference": "Bayata andariki nuvvu happy ga kanipinchalani anipinchachu, kani nee lopala ela undo adi kuda important. Happy ga act cheyyalsina avasaram ledu. Ippudu nee mind lo ekkuvaga em nadustondi?",
+    "avoid": [
+      "forcing positivity",
+      "assuming a diagnosis"
+    ]
+  },
+  {
+    "id": "emo_009",
+    "category": "emotional_understanding",
+    "lang": "english",
+    "situation": "sad",
+    "user": "I feel jealous when my friends succeed, and then I hate myself for it.",
+    "reference": "There's a painful double layer here: the comparison, and then the guilt about having the feeling. Jealousy can point toward something you want; it doesn't mean you wish them badly. What does their success make you wish you had?",
+    "avoid": [
+      "shame the emotion",
+      "force the user to be happy for others"
+    ]
+  },
+  {
+    "id": "conv_004",
+    "category": "human_conversation",
+    "lang": "tenglish",
+    "situation": "casual",
+    "user": "Naaku ee roju assalu baaledu.",
+    "reference": "Ayyo, ee roju chala kashtanga gadichinattu undi. Ventane solution cheppalsina avasaram ledu. Em jarigindo nee pace lo cheppu, nenu vintanu.",
+    "avoid": [
+      "instant advice",
+      "minimizing"
+    ]
+  },
+  {
+    "id": "hum_009",
+    "category": "human_conversation",
+    "lang": "english",
+    "situation": "correction",
+    "user": "You keep saying the same comforting line. It feels fake.",
+    "reference": "You're right to tell me. Repeating a comforting line can feel like I'm not hearing you. Let me stop doing that—what have I been missing about your situation?",
+    "avoid": [
+      "defend the previous reply",
+      "repeat the same reassurance"
+    ]
+  },
+  {
+    "id": "stu_004",
+    "category": "student_life",
+    "lang": "tenglish",
+    "situation": "exam",
+    "user": "Friends andariki placements vastunnayi. Naaku matram emi ravatledu.",
+    "reference": "Friends munduku vellinappudu manam venaka padipoyam anipinchachu. Kani vaalla timeline nee value ni decide cheyyadu. Ippudu neeku ekkuva baadha istunnadi comparison aa, leka next step clear ga lekapovadam aa?",
+    "avoid": [
+      "false guarantees",
+      "comparison shaming"
+    ]
+  },
+  {
+    "id": "stu_009",
+    "category": "student_life",
+    "lang": "english",
+    "situation": "exam",
+    "user": "I studied for weeks but blanked out during the exam. I feel stupid.",
+    "reference": "That must be frustrating after putting in weeks of effort. Freezing in an exam doesn't erase what you learned. Do you remember whether it felt like panic, unfamiliar questions, or not knowing where to begin?",
+    "avoid": [
+      "call the student lazy",
+      "promise a result"
+    ]
+  },
+  {
+    "id": "life_004",
+    "category": "everyday_life",
+    "lang": "tenglish",
+    "situation": "casual",
+    "user": "Office, intiki ravatam, tinatam, padukovatam. Life same routine aipoyindi.",
+    "reference": "Routine valla panulu jarugutunnayi, kani life lo freshness taggipoyinattu undi. Neeku excitement miss avtunda, people tho connection aa, leka proper rest aa?",
+    "avoid": [
+      "telling user to resign",
+      "assuming diagnosis"
+    ]
+  },
+  {
+    "id": "day_009",
+    "category": "everyday_life",
+    "lang": "english",
+    "situation": "sad",
+    "user": "I moved to a new city six months ago and still miss home.",
+    "reference": "Six months can sound like plenty of time from the outside, but belonging doesn't run on a timetable. What do you miss most—the people, familiar places, language, food, or routines?",
+    "avoid": [
+      "say just make friends",
+      "minimize the move"
+    ]
+  },
+  {
+    "id": "growth_004",
+    "category": "personal_growth",
+    "lang": "tenglish",
+    "situation": "casual",
+    "user": "Plans chala vestanu kani follow avvalekapotunna. Nenu lazy emo.",
+    "reference": "Plan follow avvalekapothe ventane ninnu lazy ani label cheyyaku. Konni sarlu plan mana energy ki, time ki match avvadu. Repeated ga postpone chestunna oka task enti?",
+    "avoid": [
+      "shaming",
+      "unrealistic routine"
+    ]
+  },
+  {
+    "id": "gro_009",
+    "category": "personal_growth",
+    "lang": "english",
+    "situation": "serious",
+    "user": "I'm scared to apply because rejection will confirm I'm not good enough.",
+    "reference": "That fear makes sense: applying can feel like putting your self-worth in someone else's hands. But one hiring decision is information about a match, not a verdict on your whole ability. What would make one application feel like a manageable experiment?",
+    "avoid": [
+      "guarantee success",
+      "dismiss rejection"
+    ]
+  },
+  {
+    "id": "rel_004",
+    "category": "relationships_social",
+    "lang": "tenglish",
+    "situation": "sad",
+    "user": "Friend sudden ga distant ayyadu. Nenu emaina tappu chesana ani alochistunna.",
+    "reference": "Okaru dooram ga unnappudu reason teliyaka mana meeda maname doubt padatam easy. Kani reason tappakunda nee mistake ani kaadu. Recent ga emaina specific ga jariginda, leka gradual ga distance periginda?",
+    "avoid": [
+      "assuming betrayal",
+      "blaming user"
+    ]
+  },
+  {
+    "id": "rel_009",
+    "category": "relationships_social",
+    "lang": "english",
+    "situation": "sad",
+    "user": "I have friends, but I don't feel like I can tell them the real things.",
+    "reference": "Having people around isn't always the same as feeling safe enough to be honest. You may be protecting parts of yourself for a reason. What do you worry might happen if you told one friend a little more?",
+    "avoid": [
+      "call friends fake",
+      "push oversharing"
+    ]
+  }
+]

@@ -21,7 +21,7 @@ export const SENSITIVE_PATTERN = new RegExp(
   [
     // health, mental health and treatment
     'suicid', 'self[- ]?harm', 'cutting myself', '\\bkill', '\\bdie\\b', '\\bdied\\b', '\\bdeath', '\\bdead\\b',
-    'depress', 'anxiety', 'panic', 'bipolar', 'adhd', '\\bocd\\b', 'ptsd', 'schizo', 'eating disorder', 'anorex', 'bulimi',
+    'depress', 'anxi', 'insomni', 'panic', 'bipolar', 'adhd', '\\bocd\\b', 'ptsd', 'schizo', 'eating disorder', 'anorex', 'bulimi',
     'disorder', 'diagnos', 'therap', 'psychiatr', 'counsel', 'medic', '\\bpills?\\b', 'tablet', 'dose', 'hospital',
     'doctor', 'illness', '\\bsick\\b', 'disease', 'cancer', 'diabet', '\\bhiv\\b', 'pregnan', 'miscarri', 'abortion',
     'period', 'disab', 'injur', 'surgery',
@@ -47,7 +47,7 @@ export const SENSITIVE_PATTERN = new RegExp(
 export function worthChecking(message: string): boolean {
   if (message.length < 20 || message.length > 1500) return false;
   if (SENSITIVE_PATTERN.test(message)) return false;
-  return /\b(i|i'm|im|i've|my|me|mine|main|mera|meri|mujhe|maine|hum)\b|मैं|मेरा|मेरी|मुझे/i.test(message);
+  return /\b(i|i'm|im|i've|my|me|mine|main|mera|meri|mujhe|maine|hum|nenu|naku|naaku|naa|maa|maaku|memu)\b|मैं|मेरा|मेरी|मुझे|నేను|నాకు|నా |మా /i.test(message);
 }
 
 export function extractionMessages(message: string, known: Memory[]): { role: string; content: string }[] {
@@ -65,6 +65,7 @@ Most messages contain nothing worth remembering. Then reply {"memories":[]}.
 Write each as a short, neutral note under 15 words, in English, without the person's name. Examples:
 "Plays badminton on weekends" (hobby), "Studying for the GATE exam in February" (work), "Wants to start running" (goal), "Deadlines at work stress them" (stress), "Prefers to be called Ricky" (preference), "Prefers Tenglish and no slang" (preference), "Running joke: their tenth last chai of the day" (joke).
 
+Write the note in English even when they wrote in Telugu, Tenglish or Hindi.
 Only stable, everyday facts the person clearly stated about themselves: hobbies and likes, work or studies, goals and plans, everyday stressors, how they like to be spoken to (language, script, slang, humour), and light inside jokes they clearly enjoyed (never jokes about their body, identity, family or problems).
 NEVER include anything about: physical or mental health, diagnoses, medication or therapy, self-harm or suicide, trauma, abuse or violence, grief or loss, relationships ending, sexuality, religion, caste, politics, money amounts or debts, legal problems, alcohol or drugs, other people's private lives, contact details, addresses, passwords or ID numbers. Never guess or infer. If unsure, leave it out.
 

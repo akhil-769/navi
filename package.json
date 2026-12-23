@@ -41,7 +41,10 @@
     "lint": "expo lint",
     "setup": "node scripts/setup.mjs",
     "test:phase14": "node --test scripts/tests/phase14.test.mjs",
-    "eval:compare": "node scripts/eval/compare.mjs"
+    "eval:compare": "node scripts/eval/compare.mjs",
+    "examples:build": "node scripts/build-examples.mjs",
+    "data:validate": "python3 scripts/validate_dataset.py",
+    "test:datasets": "node --test scripts/tests/datasets.test.mjs"
   },
   "private": true
 }
