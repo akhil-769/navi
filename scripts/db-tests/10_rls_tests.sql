@@ -38,6 +38,8 @@ select test.expect_fail($$update public.profiles set consent_at = null where id 
 select test.expect_ok($$update public.profiles set name = 'Akhil K' where id = auth.uid()$$, 'A edits own profile');
 select test.expect_ok($$update public.profiles set companion_name = 'Maya', companion_style = 'listener' where id = auth.uid()$$, 'A names companion and picks a style');
 select test.expect_ok($$update public.profiles set companion_style = 'mindfulness' where id = auth.uid()$$, 'All five support styles accepted');
+select test.expect_ok($$update public.profiles set companion_style = 'partner' where id = auth.uid()$$, 'Caring partner style accepted (Phase 13)');
+select test.expect_fail($$update public.profiles set companion_style = 'girlfriend' where id = auth.uid()$$, 'Unknown style rejected');
 select test.expect_ok($$update public.profiles set profession = 'job_seeker', gender = 'prefer_not_say', city = 'Pune', country = 'India', preferred_language = 'Hinglish', goals = '{stress,sleep}', occupation_details = '{"field": "Data", "challenge": "Rejections"}' where id = auth.uid()$$, 'A saves the fuller profile (Phase 8)');
 select test.expect_fail($$update public.profiles set profession = 'astronaut' where id = auth.uid()$$, 'Unknown occupation rejected');
 select test.expect_fail($$update public.profiles set goals = '{world_domination}' where id = auth.uid()$$, 'Unknown goal rejected');

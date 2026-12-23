@@ -1,3 +1,4 @@
+import type { AgeStage } from '@/lib/ageStage';
 import type { GoalId, Profession } from '@/types';
 
 /**
@@ -14,6 +15,8 @@ export interface ActivityTemplate {
   interest?: string;
   /** Personal goals this step supports; matching goals make it more likely to be picked. */
   goals?: GoalId[];
+  /** Limits a template to certain life stages (18–24, 25–39, 40–59, 60+); omit for everyone. */
+  ages?: AgeStage[];
 }
 
 export const ACTIVITY_TEMPLATES: ActivityTemplate[] = [
@@ -82,4 +85,19 @@ export const ACTIVITY_TEMPLATES: ActivityTemplate[] = [
   { id: 'ret-call', text: 'Call someone you have not spoken to in a while.', icon: 'call-outline', for: ['retired'], goals: ['communication'] },
   { id: 'ret-learn', text: 'Learn one new small thing today: a word, a recipe, a fact.', icon: 'bulb-outline', for: ['retired'] },
   { id: 'ret-walk', text: 'Take a gentle walk at a pace that feels comfortable.', icon: 'walk-outline', for: ['retired'] },
+
+  // Life stages (Phase 13): small steps that fit where people are in life
+  { id: 'young-mute', text: 'Mute one account that leaves you feeling worse about yourself.', icon: 'eye-off-outline', ages: ['young'], goals: ['positivity', 'overthinking'] },
+  { id: 'young-friend', text: 'Make a plan with a friend, even just chai or a call this week.', icon: 'people-outline', ages: ['young'], goals: ['communication'] },
+  { id: 'young-not-whole-story', text: 'Write one thing you are proud of that has nothing to do with marks or rank.', icon: 'ribbon-outline', ages: ['young'], goals: ['confidence'] },
+  { id: 'adult-pocket', text: 'Protect 20 minutes today that are only for you.', icon: 'hourglass-outline', ages: ['adult', 'midlife'], goals: ['stress', 'routine'] },
+  { id: 'adult-old-hobby', text: 'Spend 15 minutes on a hobby you used to love.', icon: 'color-palette-outline', ages: ['adult', 'midlife'], goals: ['positivity'] },
+  { id: 'adult-progress', text: 'Write down one way you have grown in the last year.', icon: 'trending-up-outline', ages: ['adult'], goals: ['confidence'] },
+  { id: 'mid-just-you', text: 'Ask someone at home to take over one task so you can rest.', icon: 'hand-left-outline', ages: ['midlife'], goals: ['stress'] },
+  { id: 'mid-meaning', text: 'Share something you know well with a younger person.', icon: 'school-outline', ages: ['midlife', 'senior'], goals: ['positivity', 'communication'] },
+  { id: 'senior-story', text: 'Tell someone a story from when you were young.', icon: 'book-outline', ages: ['senior'], goals: ['communication', 'positivity'] },
+  { id: 'senior-photos', text: 'Look through old photos and enjoy one good memory.', icon: 'images-outline', ages: ['senior'], goals: ['positivity'] },
+  { id: 'senior-sun', text: 'Sit in the morning sunlight for ten minutes.', icon: 'sunny-outline', ages: ['senior'], goals: ['sleep', 'routine'] },
+  { id: 'senior-group', text: 'Join a walk, a temple visit, a club or a neighbour for a chat today.', icon: 'people-circle-outline', ages: ['senior'], goals: ['communication'] },
+  { id: 'senior-old-song', text: 'Listen to a favourite song from your younger days.', icon: 'musical-notes-outline', ages: ['senior'], interest: 'Music' },
 ];

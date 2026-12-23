@@ -33,6 +33,7 @@ const MIGRATIONS = [
   '20261222000000_phase8_profile_goals_wellness.sql',
   '20261223000000_phase9_memories.sql',
   '20261224000000_phase12_humour_jokes_reflections.sql',
+  '20261225000000_phase13_partner_style.sql',
 ];
 const FUNCTIONS = ['companion-chat', 'delete-account', 'daily-extras'];
 const REGIONS = [
@@ -176,7 +177,10 @@ async function missingMigrations(url, key) {
   if (!(await columnExists(url, key, 'notification_preferences', 'morning_enabled'))) missing.push(MIGRATIONS[3]);
   if (!(await columnExists(url, key, 'profiles', 'occupation_details'))) missing.push(MIGRATIONS[4]);
   if (!(await columnExists(url, key, 'memories', 'id'))) missing.push(MIGRATIONS[5]);
-  if (!(await columnExists(url, key, 'daily_jokes', 'id'))) missing.push(MIGRATIONS[6]);
+  if (!(await columnExists(url, key, 'daily_jokes', 'id'))) {
+    // Phase 13 only widens a check constraint, which the API cannot see, so it travels with Phase 12.
+    missing.push(MIGRATIONS[6], MIGRATIONS[7]);
+  }
   return missing;
 }
 

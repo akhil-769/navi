@@ -2,9 +2,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
-import { COMPANION_WELCOME, CONVERSATION_STARTERS } from '@/constants/content';
+import { COMPANION_WELCOME, startersFor } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
-import type { CompanionStyle } from '@/types';
+import type { CompanionStyle, Profession } from '@/types';
 
 /**
  * Shown on an empty conversation: a personal hello and one-tap conversation starters.
@@ -16,6 +16,8 @@ export function ChatWelcome({
   companionStyle,
   onPick,
   disabled,
+  profession,
+  age,
 }: {
   companion: string;
   firstName: string;
@@ -23,6 +25,9 @@ export function ChatWelcome({
   companionStyle: CompanionStyle;
   onPick: (text: string) => void;
   disabled?: boolean;
+  /** Used only to suggest starters that fit their life. */
+  profession?: Profession | null;
+  age?: number | null;
 }) {
   return (
     <View style={styles.wrap}>
@@ -37,7 +42,7 @@ export function ChatWelcome({
         Not sure where to start?
       </AppText>
       <View style={styles.starters}>
-        {CONVERSATION_STARTERS.map((s) => (
+        {startersFor(profession, age).map((s) => (
           <Pressable
             key={s}
             onPress={() => onPick(s)}

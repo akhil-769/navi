@@ -116,6 +116,7 @@ export function ActivitiesProvider({ children }: { children: ReactNode }) {
               profession: profile.profession,
               interests: profile.interests,
               goals: profile.goals,
+              age: profile.age,
               count: config.dailyActivityCount,
             }).map((t) => ({ templateId: t.id, text: t.text, completed: false, completedAt: null }));
           await service.upsertDay(userId, dateKey, items);
@@ -145,6 +146,7 @@ export function ActivitiesProvider({ children }: { children: ReactNode }) {
             profession: profile.profession,
             interests: profile.interests,
             goals: profile.goals,
+            age: profile.age,
             count: config.dailyActivityCount,
           }).map((t) => ({ templateId: t.id, text: t.text, completed: false, completedAt: null }));
           await writeActivityDay(userId, dateKey, { items, dirty: true });
@@ -159,7 +161,7 @@ export function ActivitiesProvider({ children }: { children: ReactNode }) {
     };
     // The profile object changes when it is edited; only the fields used for picking matter.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userId, dateKey, profile?.profession, profile?.interests.join(','), profile?.goals.join(','), enqueue, syncDirty]);
+  }, [userId, dateKey, profile?.profession, profile?.interests.join(','), profile?.goals.join(','), profile?.age, enqueue, syncDirty]);
 
   /** Background sync with a small state update when it finishes. */
   const trySync = useCallback(() => {

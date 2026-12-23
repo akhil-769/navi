@@ -98,6 +98,16 @@ const MOOD_WORDS = ['', 'difficult', 'low', 'okay', 'good', 'great'];
 const STRESS_WORDS = ['', 'calm', 'a little stressed', 'very stressed'];
 const SLEEP_WORDS = ['', 'poorly', 'okay', 'well'];
 
+/** What kind of humour fits their age stage (never the exact age). */
+function ageHint(age: unknown): string {
+  const n = Number(age);
+  if (!Number.isFinite(n) || n < 18 || n > 120) return '';
+  if (n < 25) return 'Age group: 18–24 (college, exams, memes, first jobs).';
+  if (n < 40) return 'Age group: late 20s–30s (office life, bills, family asking "when are you getting married?").';
+  if (n < 60) return 'Age group: 40s–50s (family life, kids and their phones, reading glasses, WhatsApp family groups).';
+  return 'Age group: 60+ (gentle, warm, nostalgic humour: old films and songs, grandchildren and technology, morning walks). Keep it respectful and easy to read.';
+}
+
 /** Shared, never-identifying details the person chose to share. */
 function aboutThem(p: Record<string, unknown> | null): string {
   if (!p) return '';
@@ -106,6 +116,8 @@ function aboutThem(p: Record<string, unknown> | null): string {
   const d = (p.occupation_details ?? {}) as Record<string, unknown>;
   const detail = clip(d.degree ?? d.title ?? d.field ?? d.business ?? d.industry ?? '', 50);
   if (job) lines.push(`- ${job}${detail ? ` (${detail})` : ''}`);
+  const stage = ageHint(p.age);
+  if (stage) lines.push(`- ${stage}`);
   const interests = ((p.interests as string[] | null) ?? []).map((i) => clip(i, 30)).filter(Boolean).slice(0, 8);
   if (interests.length) lines.push(`- Interests: ${interests.join(', ')}`);
   const goals = ((p.goals as string[] | null) ?? []).map((g) => GOAL_LABELS[g]).filter(Boolean);
@@ -139,7 +151,7 @@ Deno.serve(async (req) => {
 
     const { data: profile } = await admin
       .from('profiles')
-      .select('name, companion_name, profession, occupation_details, interests, goals, preferred_language, memory_enabled, humor_style')
+      .select('name, age, companion_name, profession, occupation_details, interests, goals, preferred_language, memory_enabled, humor_style')
       .eq('id', user.id)
       .maybeSingle();
     if (!profile) return json(404, { error: 'not_found', message: 'Please finish setting up your profile first.' });

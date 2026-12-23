@@ -245,6 +245,8 @@ export default function Companion() {
                   companion={companion}
                   firstName={firstName}
                   companionStyle={companionStyle}
+                  profession={profile?.profession}
+                  age={profile?.age}
                   onPick={(text) => void send(text)}
                 />
               )

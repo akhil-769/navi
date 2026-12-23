@@ -1,4 +1,5 @@
-import type { CompanionStyle, MoodScore } from '@/types';
+import { ageStage, type AgeStage } from '@/lib/ageStage';
+import type { CompanionStyle, MoodScore, Profession } from '@/types';
 
 /** Gentle daily messages for the home screen. One is picked per day. */
 export const DAILY_MESSAGES = [
@@ -40,7 +41,7 @@ export const COMPANION_STYLES: { value: CompanionStyle; label: string; descripti
   {
     value: 'companion',
     label: 'Thoughtful Companion',
-    description: 'Easy and friendly, like talking with someone who knows you and is glad to hear from you.',
+    description: 'Your fun, chatty friend: jokes, banter and real talk, like someone who knows you and is always glad to hear from you.',
     icon: 'happy-outline',
   },
   {
@@ -55,10 +56,16 @@ export const COMPANION_STYLES: { value: CompanionStyle; label: string; descripti
     description: 'Slow and grounding. Helps you notice the present moment, your breath and how you feel.',
     icon: 'leaf-outline',
   },
+  {
+    value: 'partner',
+    label: 'Caring Partner',
+    description: 'Warm and attentive, always in your corner. Remembers the little things and checks in on you. Caring, never romantic.',
+    icon: 'heart-outline',
+  },
 ];
 
 const STYLE_VALUES = new Set<string>(COMPANION_STYLES.map((s) => s.value));
-/** Older accounts used three styles; map them onto the closest of the current five. */
+/** Older accounts used three styles; map them onto the closest of the current ones. */
 const LEGACY_STYLES: Record<string, CompanionStyle> = { friend: 'companion', supporter: 'motivator', guide: 'listener' };
 
 export function normalizeStyle(value: string | null | undefined): CompanionStyle {
@@ -73,6 +80,7 @@ export const COMPANION_WELCOME: Record<CompanionStyle, string> = {
   companion: "Hey, how's your day going? I'd love to hear about it, big things or small.",
   coach: "What's on your mind today? If there's something you're working towards, we can think it through together.",
   mindfulness: "Let's slow down for a moment. Take a breath, and tell me how you're feeling right now.",
+  partner: "There you are! I was hoping you'd drop by. How are you, really? Tell me everything.",
 };
 
 /** Short line under the companion's name in the chat header. */
@@ -82,17 +90,44 @@ export const STYLE_CAPTION: Record<CompanionStyle, string> = {
   companion: 'Always glad to hear from you',
   coach: 'Thinking it through with you',
   mindfulness: 'One breath at a time',
+  partner: 'Always in your corner',
 };
 
 /** One-tap ways to start a conversation when you don't know what to say. */
 export const CONVERSATION_STARTERS = [
   'I had a rough day',
+  "I'm bored, entertain me 😄",
   'Something good happened today',
+  'Ask me something fun',
   'I just need to vent',
   "I can't switch off my thoughts",
-  "I'm bored, entertain me 😄",
-  'Ask me something fun',
 ];
+
+/**
+ * A couple of extra starters that fit the person's life (Phase 13), shown before the general ones.
+ * Based only on the occupation and broad age stage they chose to share.
+ */
+const STARTERS_BY_WORK: Partial<Record<Profession, string>> = {
+  student: 'Exams are stressing me out',
+  working_professional: 'Work has been a lot lately',
+  homemaker: 'I never get time for myself',
+  entrepreneur: 'Business worries are on my mind',
+  freelancer: 'Work has been uncertain',
+  job_seeker: 'The job hunt is getting to me',
+  retired: 'Let me tell you about the old days',
+};
+const STARTERS_BY_AGE: Record<AgeStage, string> = {
+  young: "I don't know what to do with my life 😅",
+  adult: 'Help me find some balance',
+  midlife: "I'm looking after everyone but me",
+  senior: 'I feel a bit lonely today',
+};
+
+export function startersFor(profession?: Profession | null, age?: number | null): string[] {
+  const stage = ageStage(age);
+  const extra = [profession ? STARTERS_BY_WORK[profession] : undefined, stage ? STARTERS_BY_AGE[stage] : undefined];
+  return [...new Set([...extra.filter((s): s is string => !!s), ...CONVERSATION_STARTERS])].slice(0, 6);
+}
 
 /**
  * One-tap ways to keep a conversation going: games, light talk and calming moments.

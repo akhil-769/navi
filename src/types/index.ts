@@ -23,7 +23,7 @@ export type GoalId =
   | 'overthinking';
 
 /** How the AI companion talks. */
-export type CompanionStyle = 'listener' | 'motivator' | 'companion' | 'coach' | 'mindfulness';
+export type CompanionStyle = 'listener' | 'motivator' | 'companion' | 'coach' | 'mindfulness' | 'partner';
 
 export type HumorStyle = 'gentle' | 'witty' | 'dark';
 
