@@ -79,8 +79,14 @@ AI secrets added), and `.env` is filled in. See README.md.
       rather**: the companion plays along, one turn at a time, and offers another round.
 - [ ] Say something sad in the middle of a game: the companion drops the game and listens.
 - [ ] On a laptop: Enter sends, Shift+Enter adds a new line.
-- [ ] 🎮 Mini games (from the chat row or the Growth tab): finish Memory Match; pop a few Calm Bubbles
-      and read the kind thoughts.
+- [ ] 🫧 Calm toys (from the chat row or the Growth tab): rake the Zen Sand Garden and place stones;
+      follow a few Breathing Bubble breaths; pop a whole Bubble Wrap sheet; flick the Fidget Spinner.
+- [ ] Home shows a 😂 Joke of the Day using your name and interests (the same all day); "Another one"
+      opens the chat and asks for a joke.
+- [ ] Profile › How … jokes: try Dark & sarcastic. Jokes get drier, but never about death, illness or
+      trauma, and stop when you say you're low.
+- [ ] After a few check-ins and chats, the 📊 Weekly Reflection is written about your week. Switch
+      memory off: it no longer uses your chats.
 
 ## E. Reminders
 - [ ] Profile › Reminders: turn on 🌙 Evening check-in, set it 2–3 minutes from now and Save.

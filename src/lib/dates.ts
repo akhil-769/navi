@@ -59,3 +59,9 @@ export function formatTime(hhmm: string): string {
   const [h, m] = hhmm.split(':').map(Number);
   return new Date(2000, 0, 1, h, m).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
 }
+
+/** YYYY-MM-DD of the Monday that starts this local week. */
+export function weekStartKey(date: Date = new Date()): string {
+  const daysSinceMonday = (date.getDay() + 6) % 7;
+  return toLocalDateKey(new Date(date.getFullYear(), date.getMonth(), date.getDate() - daysSinceMonday));
+}

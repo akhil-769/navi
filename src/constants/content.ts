@@ -113,6 +113,24 @@ export const CHAT_ACTIVITIES: { emoji: string; label: string; message: string }[
   { emoji: '🌬️', label: '1-minute calm', message: 'Guide me through a one-minute breathing exercise, one step at a time.' },
 ];
 
+/** How the companion jokes. Even "dark" never touches death, suicide, illness, trauma or identity. */
+export const HUMOR_STYLES = [
+  { value: 'gentle', label: '🙂 Gentle', note: 'Soft, wholesome fun.' },
+  { value: 'witty', label: '😄 Witty', note: 'Clever, playful jokes and puns.' },
+  { value: 'dark', label: '😏 Dark & sarcastic', note: 'Dry, sarcastic humour about everyday life. Never about death, illness or trauma, and it softens when you are low.' },
+] as const;
+
+/** Shown when the server can't write today's joke (offline, or the AI isn't set up). */
+export const FALLBACK_JOKES = [
+  'Why did the phone go to therapy? It had too many unresolved notifications. 📱',
+  'My bed and I have a special bond. Every morning it says "five more minutes", and I am a good listener.',
+  'I told my chai I needed space. It said, "Fine, but you\'ll come back." It was right. ☕',
+  'Why do Mondays hate exams? Because both are a little too testing.',
+  'Your to-do list called. It says it misses you, but honestly, take your time.',
+  'I tried to catch some fog this morning. I mist. 🌫️',
+  'Plot twist: you\'re the main character, and this is just the slow-motion walking scene. 🎬',
+];
+
 export const COMPANION_STYLE_NOTE =
   'Whatever style you choose, your companion is an AI, not a therapist or doctor. You can change this any time in Profile.';
 

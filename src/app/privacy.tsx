@@ -8,7 +8,7 @@ import { colors, spacing } from '@/constants/theme';
 const SECTIONS = [
   {
     title: 'What we store',
-    body: 'Your email and login details, the profile details you give us (the name NaVi calls you, age, occupation, your goals and interests, and any optional details you chose to add, such as your full name, gender, city, language and answers about your work or studies), your daily check-ins (mood, and any energy, sleep, stress, notes and answers you add), your daily activities, the small things your companion remembers (which you can see and delete), your conversations with NaVi and your reminder preferences.',
+    body: 'Your email and login details, the profile details you give us (the name NaVi calls you, age, occupation, your goals and interests, and any optional details you chose to add, such as your full name, gender, city, language and answers about your work or studies), your daily check-ins (mood, and any energy, sleep, stress, notes and answers you add), your daily activities, the small things your companion remembers (which you can see and delete), your conversations with NaVi, your jokes of the day and weekly reflections, your humour setting and your reminder preferences.',
   },
   {
     title: 'Why we store it',
@@ -24,7 +24,11 @@ const SECTIONS = [
   },
   {
     title: 'AI conversations',
-    body: "To generate a reply, your first name, the name and style you chose for your companion, and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. To help it understand you, a short background is also sent: your occupation and the non-identifying answers about it (for example your year of study or field, what feels hardest and your goal), your goals in NaVi, your country and preferred language, and today's mood, energy, sleep and stress if you checked in. Your full name, gender, city, school or company name, grades, marital status, who you live with, your notes and your answers to daily questions are never sent. If memory is on, the small things your companion remembers are sent too, and your message is briefly checked for new everyday things to remember (never health, trauma, loss, religion, money or other sensitive topics; messages about those are not checked at all). Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
+    body: "To generate a reply, your first name, the name and style you chose for your companion, and the most recent messages of that conversation (up to 20) are sent securely from our server to an AI provider. To help it understand you, a short background is also sent: your occupation and the non-identifying answers about it (for example your year of study or field, what feels hardest and your goal), your goals and interests in NaVi, your humour setting, your country and preferred language, and today's mood, energy, sleep and stress if you checked in. Your full name, gender, city, school or company name, grades, marital status, who you live with, your notes and your answers to daily questions are never sent. If memory is on, the small things your companion remembers are sent too, and your message is briefly checked for new everyday things to remember (never health, trauma, loss, religion, money or other sensitive topics; messages about those are not checked at all). Messages that suggest you may be in danger are not sent to the AI: NaVi answers them with a fixed message pointing you to real help. The AI provider's terms apply to how it processes that data.",
+  },
+  {
+    title: 'Joke of the day and weekly reflection',
+    body: "Once a day, our server asks the AI to write a joke for you from your first name, occupation, interests, goals, language and humour setting. Your weekly reflection on Home is written from this week's check-ins (mood, stress and sleep) and how many small steps you completed, and, only if memory is on, from the messages you wrote to your companion this week (up to 40, shortened). Both are saved so they are made at most once a day, are visible only to you, and are deleted with your account. Switch memory off if you prefer the reflection to use your check-ins only.",
   },
   {
     title: 'What your companion remembers',

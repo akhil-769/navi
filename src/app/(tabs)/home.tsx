@@ -1,21 +1,23 @@
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
+import { FadeIn } from '@/components/FadeIn';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { LoadingState } from '@/components/StateViews';
-import { DAILY_MESSAGES, DEFAULT_COMPANION_NAME, MOOD_SCORE_DISCLAIMER, MOODS } from '@/constants/content';
+import { DAILY_MESSAGES, DEFAULT_COMPANION_NAME, FALLBACK_JOKES, MOOD_SCORE_DISCLAIMER, MOODS } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
-import { dayPart, formatLongDate, greetingQuestion, hashString, timeOfDayGreeting } from '@/lib/dates';
+import { dayPart, formatLongDate, greetingQuestion, hashString, timeOfDayGreeting, weekStartKey } from '@/lib/dates';
 import { monthRange } from '@/lib/memoryLane';
 import { weeklyReflection } from '@/lib/reflection';
 import { useActivities } from '@/providers/ActivitiesProvider';
 import { useMood } from '@/providers/MoodProvider';
 import { useSession } from '@/providers/SessionProvider';
+import { fetchJokeOfDay, fetchWeeklyReflection } from '@/services/extras';
 
 /**
  * Home, kept simple on purpose: a greeting, a way to talk, today's small steps,
@@ -36,6 +38,36 @@ export default function Home() {
     () => weeklyReflection(mood.entries, activities.weekCompleted, companion),
     [mood.entries, activities.weekCompleted, companion],
   );
+
+  // 😂 Joke of the day and 📊 the week in words, written for this person on the server.
+  // Each result is tagged with what it was for, so a stale answer is never shown for a new day.
+  const weekKey = weekStartKey();
+  const [joke, setJoke] = useState<{ day: string; text: string | null } | null>(null);
+  const [aiReflection, setAiReflection] = useState<{ week: string; text: string | null } | null>(null);
+  const profileReady = !!profile;
+  useEffect(() => {
+    if (!profileReady) return;
+    let active = true;
+    const day = mood.dateKey;
+    void fetchJokeOfDay(day).then((text) => active && setJoke({ day, text }));
+    return () => {
+      active = false;
+    };
+  }, [mood.dateKey, profileReady]);
+  useEffect(() => {
+    if (!profileReady) return;
+    let active = true;
+    const week = weekKey;
+    void fetchWeeklyReflection(week).then((text) => active && setAiReflection({ week, text }));
+    return () => {
+      active = false;
+    };
+  }, [weekKey, profileReady, mood.todayEntry?.moodScore]);
+  const jokeText =
+    joke?.day === mood.dateKey
+      ? (joke.text ?? FALLBACK_JOKES[hashString(mood.dateKey + firstName) % FALLBACK_JOKES.length])
+      : null;
+  const reflectionText = aiReflection?.week === weekKey ? aiReflection.text : null;
 
   return (
     <Screen gradient={dayPart()}>
@@ -92,6 +124,28 @@ export default function Home() {
       )}
 
       {/* 🌱 Today's Growth */}
+      {/* 😂 Joke of the day */}
+      <Section emoji="😂" title="Joke of the Day" />
+      <Card tone="sage">
+        {jokeText ? (
+          <FadeIn>
+            <AppText style={styles.joke}>{jokeText}</AppText>
+          </FadeIn>
+        ) : (
+          <AppText color={colors.textMuted}>{companion} is thinking of something funny…</AppText>
+        )}
+        <Pressable
+          onPress={() => router.navigate({ pathname: '/companion', params: { say: 'Tell me another joke 😄', n: String(Date.now()) } })}
+          accessibilityRole="button"
+          accessibilityLabel="Ask for another joke"
+          style={({ pressed }) => [styles.jokeButton, pressed && { opacity: 0.6 }]}>
+          <AppText variant="label" color={colors.forest}>
+            Another one 😄
+          </AppText>
+          <Icon name="chevron-forward" size={16} color={colors.forest} />
+        </Pressable>
+      </Card>
+
       <Section emoji="🌱" title="Today's Growth" onPress={() => router.navigate('/activities')} />
       <Card onPress={() => router.navigate('/activities')} accessibilityLabel="Open today's growth">
         <AppText variant="label" color={colors.textMuted}>
@@ -169,7 +223,15 @@ export default function Home() {
       {/* 📊 Weekly Reflection */}
       <Section emoji="📊" title="Weekly Reflection" />
       <Card tone="cream">
-        {mood.status === 'loading' ? (
+        {reflectionText ? (
+          <FadeIn>
+            <AppText>{reflectionText}</AppText>
+            <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.sm }}>
+              Written by {companion} from your week{profile?.memoryEnabled ? ', including your chats' : ''}. It updates as
+              the week goes on.
+            </AppText>
+          </FadeIn>
+        ) : mood.status === 'loading' ? (
           <LoadingState />
         ) : reflection.lines.length ? (
           reflection.lines.map((line, i) => (
@@ -208,6 +270,8 @@ function Section({ emoji, title, onPress }: { emoji: string; title: string; onPr
 }
 
 const styles = StyleSheet.create({
+  joke: { fontSize: 17, lineHeight: 25 },
+  jokeButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.md, alignSelf: 'flex-start', minHeight: 32 },
   micButton: {
     width: 44,
     height: 44,

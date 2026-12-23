@@ -1,7 +1,7 @@
 import { requireSupabase } from '@/lib/supabase';
 import { normalizeStyle } from '@/constants/content';
 import { cleanOccupationDetails, GENDERS, GOALS, PROFESSIONS } from '@/constants/profileOptions';
-import type { Gender, GoalId, NotificationPreferences, Profession, Profile } from '@/types';
+import type { Gender, GoalId, HumorStyle, NotificationPreferences, Profession, Profile } from '@/types';
 
 /** Database row shape (snake_case, as stored in Postgres). Phase 8 fields are missing on older servers. */
 interface ProfileRow {
@@ -22,6 +22,7 @@ interface ProfileRow {
   occupation_details?: Record<string, unknown> | null;
   goals?: string[] | null;
   memory_enabled?: boolean | null;
+  humor_style?: string | null;
 }
 
 interface NotificationPrefsRow {
@@ -48,7 +49,9 @@ function toPrefs(row: NotificationPrefsRow): NotificationPreferences {
 const LEGACY_PROFILE_COLUMNS =
   'id, name, age, profession, interests, consent_at, onboarding_completed, companion_name, companion_style';
 const PHASE8_COLUMNS = `${LEGACY_PROFILE_COLUMNS}, full_name, gender, city, country, preferred_language, occupation_details, goals`;
-const PROFILE_COLUMNS = `${PHASE8_COLUMNS}, memory_enabled`;
+const PHASE9_COLUMNS = `${PHASE8_COLUMNS}, memory_enabled`;
+const PROFILE_COLUMNS = `${PHASE9_COLUMNS}, humor_style`;
+const HUMOR_STYLES = new Set<string>(['gentle', 'witty', 'dark']);
 /** Columns the server understood last time, so older servers keep working until they are updated. */
 let workingColumns = PROFILE_COLUMNS;
 
@@ -77,6 +80,7 @@ function fromRow(row: ProfileRow): Profile {
     companionName: row.companion_name,
     companionStyle: normalizeStyle(row.companion_style),
     memoryEnabled: row.memory_enabled ?? false,
+    humorStyle: row.humor_style && HUMOR_STYLES.has(row.humor_style) ? (row.humor_style as HumorStyle) : 'witty',
   };
 }
 
@@ -89,7 +93,7 @@ export async function fetchProfile(userId: string): Promise<Profile | null> {
   // A server that has not been updated yet still works, with the parts it has.
   workingColumns = PROFILE_COLUMNS;
   let result = await query(PROFILE_COLUMNS);
-  for (const columns of [PHASE8_COLUMNS, LEGACY_PROFILE_COLUMNS]) {
+  for (const columns of [PHASE9_COLUMNS, PHASE8_COLUMNS, LEGACY_PROFILE_COLUMNS]) {
     if (!isMissingColumn(result.error)) break;
     workingColumns = columns;
     result = await query(columns);
@@ -134,6 +138,13 @@ export async function saveProfile(userId: string, p: Omit<Profile, 'id'>): Promi
 export async function setMemoryEnabled(userId: string, enabled: boolean): Promise<void> {
   const { error } = await requireSupabase().from('profiles').update({ memory_enabled: enabled }).eq('id', userId);
   if (isMissingColumn(error)) throw new Error("NaVi's server needs a quick update before memory can be changed.");
+  if (error) throw error;
+}
+
+/** Changes how the companion jokes with this person. */
+export async function setHumorStyle(userId: string, style: HumorStyle): Promise<void> {
+  const { error } = await requireSupabase().from('profiles').update({ humor_style: style }).eq('id', userId);
+  if (isMissingColumn(error)) throw new Error("NaVi's server needs a quick update before humour can be changed.");
   if (error) throw error;
 }
 

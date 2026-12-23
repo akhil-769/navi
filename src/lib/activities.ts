@@ -23,9 +23,9 @@ export function pickDailyActivities(options: {
 
   const scored = eligible.map((t) => {
     let score = hashString(`${userId}:${dateKey}:${t.id}`) % 1000;
-    if (t.interest && interests.includes(t.interest)) score += 250;
-    if (t.for) score += 150; // keep at least some profession-specific suggestions in rotation
-    if (t.goals?.some((g) => goals.includes(g))) score += 300; // lean towards the user's goals
+    if (t.interest && interests.includes(t.interest)) score += 400;
+    if (t.for) score += 600; // their occupation's own steps lead
+    if (t.goals?.some((g) => goals.includes(g))) score += 800; // then steps for their goals; chance only orders similar ones
     return { t, score };
   });
 

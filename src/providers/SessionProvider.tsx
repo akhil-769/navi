@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { deleteAccountOnServer } from '@/services/account';
 import { cancelReminders } from '@/services/notifications';
 import * as profileService from '@/services/profile';
-import type { NotificationPreferences, Profile } from '@/types';
+import type { HumorStyle, NotificationPreferences, Profile } from '@/types';
 
 /**
  * Session state for the whole app, backed by Supabase Auth and the `profiles` table.
@@ -52,6 +52,7 @@ export interface SessionContextValue {
   saveNotificationPrefs: (prefs: NotificationPreferences) => Promise<void>;
   /** Lets the companion remember small things from chats, or stops it. */
   setMemoryEnabled: (enabled: boolean) => Promise<void>;
+  setHumorStyle: (style: HumorStyle) => Promise<void>;
   reload: () => void;
 }
 
@@ -189,6 +190,21 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [userId],
   );
 
+  const setHumorStyle = useCallback(
+    async (style: HumorStyle) => {
+      if (!userId) throw new Error('Please log in again.');
+      try {
+        await profileService.setHumorStyle(userId, style);
+        setData((d) =>
+          d?.userId === userId && d.profile ? { ...d, profile: { ...d.profile, humorStyle: style } } : d,
+        );
+      } catch (e) {
+        throw new Error(friendlyError(e, 'That setting was not saved. Please try again.'));
+      }
+    },
+    [userId],
+  );
+
   const setMemoryEnabled = useCallback(
     async (enabled: boolean) => {
       if (!userId) throw new Error('Please log in again.');
@@ -233,6 +249,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       saveProfile,
       saveNotificationPrefs,
       setMemoryEnabled,
+      setHumorStyle,
       reload,
     }),
     [
@@ -251,6 +268,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       saveProfile,
       saveNotificationPrefs,
       setMemoryEnabled,
+      setHumorStyle,
       reload,
     ],
   );

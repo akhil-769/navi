@@ -61,7 +61,7 @@ export const hasErrors = (e: DraftErrors) => Object.values(e).some(Boolean);
 
 export function draftToProfile(
   d: ProfileDraft,
-  extra: { consentAt: string | null; onboardingCompleted: boolean; memoryEnabled: boolean },
+  extra: { consentAt: string | null; onboardingCompleted: boolean; memoryEnabled: boolean; humorStyle?: Profile['humorStyle'] },
 ): Omit<Profile, 'id'> {
   return {
     name: d.name.trim(),
@@ -77,6 +77,7 @@ export function draftToProfile(
     interests: d.interests,
     companionName: d.companionName.trim(),
     companionStyle: d.companionStyle,
+    humorStyle: 'witty',
     ...extra,
   };
 }

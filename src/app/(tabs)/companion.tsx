@@ -40,7 +40,7 @@ import type { ChatMessage } from '@/types';
  */
 export default function Companion() {
   const router = useRouter();
-  const params = useLocalSearchParams<{ c?: string; v?: string }>();
+  const params = useLocalSearchParams<{ c?: string; v?: string; say?: string; n?: string }>();
   const { profile } = useSession();
   const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
   const companionStyle = profile?.companionStyle ?? 'listener';
@@ -131,6 +131,22 @@ export default function Companion() {
     },
     [conversationId, sending, noReply],
   );
+
+  // Another screen can start the chat with a message (Home's "Another one 😄"). Sent once per tap.
+  const handledSay = useRef<string | null>(null);
+  useEffect(() => {
+    if (!params.say || loadState !== 'ready') return;
+    const tag = `${params.n ?? ''}:${params.say}`;
+    if (handledSay.current === tag) return;
+    handledSay.current = tag;
+    const text = params.say.slice(0, 200);
+    // Deferred a tick so it isn't a state change inside the effect itself. Not cancelled on
+    // re-render: it has already been marked as handled and must still be sent.
+    setTimeout(() => {
+      void send(text);
+      router.setParams({ say: undefined, n: undefined });
+    }, 0);
+  }, [params.say, params.n, loadState, send, router]);
 
   function onSendPress() {
     if (!canSend) return;
@@ -255,7 +271,7 @@ export default function Companion() {
             style={styles.activityRow}
             contentContainerStyle={styles.activities}
             accessibilityLabel="Games and things to do together">
-            <ActivityChip emoji="🎮" label="Mini games" onPress={() => router.push('/games')} />
+            <ActivityChip emoji="🫧" label="Calm toys" onPress={() => router.push('/games')} />
             {CHAT_ACTIVITIES.map((a) => (
               <ActivityChip
                 key={a.label}

@@ -79,12 +79,12 @@ export default function Activities() {
             ))}
           </View>
 
-          <Card tone="sage" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open mini games">
+          <Card tone="sage" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open calm toys">
             <View style={styles.progressHeader}>
               <View style={{ flex: 1 }}>
-                <AppText variant="bodyStrong">🎮 Need a little break?</AppText>
+                <AppText variant="bodyStrong">🫧 Need a little break?</AppText>
                 <AppText variant="caption" color={colors.textMuted}>
-                  Memory Match and Calm Bubbles: two small, quiet games.
+                  Zen sand garden, breathing bubble, bubble wrap and a fidget spinner.
                 </AppText>
               </View>
               <Icon name="chevron-forward" size={20} color={colors.textMuted} />

@@ -25,6 +25,8 @@ export type GoalId =
 /** How the AI companion talks. */
 export type CompanionStyle = 'listener' | 'motivator' | 'companion' | 'coach' | 'mindfulness';
 
+export type HumorStyle = 'gentle' | 'witty' | 'dark';
+
 export interface Profile {
   id: string;
   age: number;
@@ -47,6 +49,8 @@ export interface Profile {
   companionStyle: CompanionStyle;
   /** Whether the companion may remember small things from chats (Phase 9). */
   memoryEnabled: boolean;
+  /** How the companion jokes: gentle, witty, or dry and sarcastic (never about sensitive topics). */
+  humorStyle: HumorStyle;
 }
 
 export type MemoryKind = 'hobby' | 'work' | 'goal' | 'stress' | 'preference' | 'other';

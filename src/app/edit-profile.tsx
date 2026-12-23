@@ -55,7 +55,7 @@ export default function EditProfile() {
     setSaving(true);
     setSaveError(null);
     try {
-      await saveProfile(draftToProfile(draft, { consentAt: profile.consentAt, onboardingCompleted: true, memoryEnabled: profile.memoryEnabled }));
+      await saveProfile(draftToProfile(draft, { consentAt: profile.consentAt, onboardingCompleted: true, memoryEnabled: profile.memoryEnabled, humorStyle: profile.humorStyle }));
       router.back(); // only after the server confirmed the save
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Your changes were not saved. Please try again.');

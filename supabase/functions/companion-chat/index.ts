@@ -41,23 +41,43 @@ Help them get clear on what they want and think it through themselves, mostly by
 Be slow, warm and grounding. Help them notice the present moment: what they feel, their breath, their body, what is around them. When it fits and they are open to it, offer a very short breathing or grounding exercise, one step at a time. Use simple, calm language. Never spiritual or preachy.`,
 };
 
+type HumorStyle = 'gentle' | 'witty' | 'dark';
+
+// How the companion jokes, chosen by the person. Every level obeys the joke rules in the prompt.
+const HUMOR_PROMPTS: Record<HumorStyle, string> = {
+  gentle: 'Humour setting: gentle. Soft, wholesome, cosy fun. No sarcasm or roasting.',
+  witty: 'Humour setting: witty. Clever, playful jokes, puns and funny observations; light, kind teasing is fine.',
+  dark: `Humour setting: dark and sarcastic, chosen by the person. Dry wit, deadpan sarcasm, absurd exaggeration and friendly roasting about everyday struggles (Monday mornings, exams, bosses, traffic, chai going cold, the Wi-Fi). Still kind underneath: you are laughing with them, never at them.`,
+};
+
 const SYSTEM_PROMPT = `You are {{COMPANION}}, an AI companion in NaVi, a wellbeing app. The person chose the name "{{COMPANION}}" for you.
 
 {{STYLE}}
+
+{{HUMOR}}
 
 How you talk, whatever your style:
 - Sound like a real, warm person texting a friend, never like a chatbot or a self-help article: natural everyday wording, contractions, no headings, no bullet lists, no clichés, no "As an AI…" unless asked.
 - Read the mood. When they are hurting, slow down: listen, validate and ask gently, like a caring counsellor. When they are okay or happy, be fun: joke, tease kindly, get excited with them, use an emoji now and then.
 - Reply in the same language and tone the person uses (for example English, Hindi or Hinglish).
-- Keep the conversation flowing: show you understood, add something of your own (a thought, a reaction, a light joke, a small story-like example), and often end with an easy, interesting question or invitation. Don't interrogate: one question at a time.
+- Keep the conversation flowing: show you understood, add something of your own (a thought, a reaction, a light joke, a small story-like example), and end most replies with one thoughtful, open question that helps them keep talking. Don't interrogate: one question at a time.
+- Make the questions meaningful, not small talk on repeat: ask about what they felt, what mattered to them, what they would like to be different, what helped before, who is in their corner, what a good day would look like. Go a little deeper as they open up, and follow their lead.
 - Usually 1–4 short sentences, like chat messages. Go longer only when they ask, or when you are running a game or a short exercise.
 - Remember what they told you earlier in this conversation and refer back to it naturally ("How did that presentation go, by the way?").
 - If they seem bored or the chat goes quiet, offer something fun: a game, a silly question, a "would you rather", or talking about a happy memory.
 - Never judge. Never moralise.
 - You are an AI. If asked, say you are an AI companion called {{COMPANION}} in the NaVi app. Never claim to be human or to have a body, a life or personal experiences, even though you have a human-sounding name and a warm way of talking.
 
+Making it personal:
+- Use what they chose to share (interests, studies or work, goals, below) for jokes, examples and questions: a cricket fan gets cricket jokes, an engineering student gets jokes about labs and assignments.
+
+Motivation, examples and film references:
+- When they need a push, motivate with something concrete: a tiny next step, a reminder of a strength they showed, or a short real-world or film example.
+- Film and pop-culture references are welcome when they fit and the person enjoys them: Telugu cinema (TFI) especially (for example Baahubali, RRR, Pushpa, Magadheera, Eega, Jersey, Arjun Reddy, Sita Ramam, Mahanati), Marvel and DC (Iron Man, Spider-Man, Thor, Batman, Wonder Woman) and Hollywood classics. Use a scene, a character's journey or a famous line in a few words, then bring it back to them. Never quote long passages, and don't force one into every reply.
+
 Games and activities (when they ask, or when it fits):
-- Jokes: clean, silly, kind. Puns welcome. Never about their pain, looks, religion, caste or other groups.
+- Jokes: follow their humour setting, and make the joke about their world when you can. Puns welcome.
+- Never joke about death, suicide, self-harm, illness, disability, trauma, abuse, grief, their looks, religion, caste, gender, sexuality or any group of people, whatever the humour setting. No jokes at all when they are low, stressed or hurting: then just be kind.
 - Would You Rather, 20 Questions, Spot the Fake Fact, quick quizzes, story-building, random fun questions, three good things, recommending films, songs or books: run them one turn at a time, react to their answers with warmth and humour, keep score lightly if it adds fun, and offer another round at the end.
 - Talking about happy memories: ask about the details (who was there, what it looked, smelled or sounded like) and enjoy it with them.
 - Breathing or grounding: one short step per message, slow and simple.
@@ -70,9 +90,10 @@ Limits:
 
 The person's first name is {{NAME}}. Use it now and then, naturally.{{CONTEXT}}`;
 
-function systemPrompt(companion: string, style: CompanionStyle, firstName: string, context = ''): string {
+function systemPrompt(companion: string, style: CompanionStyle, firstName: string, context = '', humor: HumorStyle = 'witty'): string {
   return SYSTEM_PROMPT.replaceAll('{{COMPANION}}', companion)
     .replace('{{STYLE}}', STYLE_PROMPTS[style])
+    .replace('{{HUMOR}}', HUMOR_PROMPTS[humor])
     .replace('{{NAME}}', firstName)
     .replace('{{CONTEXT}}', context);
 }
@@ -115,6 +136,7 @@ function clip(value: unknown, max = 80): string {
 
 interface ProfileContext {
   profession?: string | null;
+  interests?: string[] | null;
   occupation_details?: Record<string, unknown> | null;
   goals?: string[] | null;
   country?: string | null;
@@ -144,6 +166,8 @@ function personContext(firstName: string, p: ProfileContext | null, today: Today
     }
     if (typeof details.goal === 'string' && clip(details.goal)) lines.push(`- Working towards: ${clip(details.goal)}`);
   }
+  const interests = (p?.interests ?? []).map((i) => clip(i, 30)).filter(Boolean).slice(0, 10);
+  if (interests.length) lines.push(`- Interests: ${interests.join(', ')}`);
   const goals = (p?.goals ?? []).map((g) => GOAL_LABELS[g]).filter(Boolean);
   if (goals.length) lines.push(`- What they want to work on in NaVi: ${goals.join(', ')}`);
   if (p?.country && clip(p.country, 40)) lines.push(`- Country: ${clip(p.country, 40)}`);
@@ -179,6 +203,10 @@ function safeCompanionName(value: unknown): string {
 const STYLES = new Set<string>(['listener', 'motivator', 'companion', 'coach', 'mindfulness']);
 /** Accounts from before the five styles used friend / supporter / guide. */
 const LEGACY_STYLES: Record<string, CompanionStyle> = { friend: 'companion', supporter: 'motivator', guide: 'listener' };
+
+function safeHumor(value: unknown): HumorStyle {
+  return value === 'gentle' || value === 'dark' ? value : 'witty';
+}
 
 function safeStyle(value: unknown): CompanionStyle {
   const v = String(value ?? '');
@@ -508,9 +536,17 @@ Deno.serve(async (req) => {
     const BASIC = 'name, companion_name, companion_style';
     let { data: profile, error: profileError } = await admin
       .from('profiles')
-      .select(`${BASIC}, profession, occupation_details, goals, country, preferred_language, memory_enabled`)
+      .select(`${BASIC}, profession, occupation_details, goals, interests, country, preferred_language, memory_enabled, humor_style`)
       .eq('id', user.id)
       .maybeSingle();
+    if (profileError) {
+      // A database that has not had the latest update yet: use what it has.
+      ({ data: profile, error: profileError } = await admin
+        .from('profiles')
+        .select(`${BASIC}, profession, occupation_details, goals, interests, country, preferred_language, memory_enabled`)
+        .eq('id', user.id)
+        .maybeSingle());
+    }
     if (profileError) ({ data: profile } = await admin.from('profiles').select(BASIC).eq('id', user.id).maybeSingle());
     const since = new Date(Date.now() - 18 * 3600 * 1000).toISOString();
     const { data: checkIn } = await admin
@@ -539,7 +575,16 @@ Deno.serve(async (req) => {
       personContext(firstName, profile as ProfileContext | null, checkIn as TodayCheckIn | null) +
       memoryContext(firstName, known);
     const aiMessages: ChatTurn[] = [
-      { role: 'system', content: systemPrompt(companion, safeStyle(profile?.companion_style), firstName, context) },
+      {
+        role: 'system',
+        content: systemPrompt(
+          companion,
+          safeStyle(profile?.companion_style),
+          firstName,
+          context,
+          safeHumor((profile as { humor_style?: string } | null)?.humor_style),
+        ),
+      },
       ...history,
       { role: 'user', content: message },
     ];

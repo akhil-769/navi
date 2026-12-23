@@ -46,7 +46,7 @@ export function FloatingBlobs({ opacity = 0.22 }: { opacity?: number }) {
   }, [reduced, progress]);
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
+    <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} pointerEvents="none" accessible={false} importantForAccessibility="no-hide-descendants">
       {BLOBS.map((b, i) => {
         const p = progress[i];
         return (

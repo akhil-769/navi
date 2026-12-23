@@ -68,3 +68,8 @@ instructions in `supabase/functions/companion-chat/index.ts` and redeploy.
   It will go away with a future Expo update.
 - Crisis detection uses phrases, so it can miss unusual wording. The AI's own instructions and the
   always-visible "Get help now" button are the backup.
+- **Joke of the day and weekly reflection** are written by the `daily-extras` function on the server
+  (the AI key never reaches the app) and saved in `daily_jokes` / `weekly_reflections`, which users can
+  read but never write (RLS + grants). At most one AI call per person per day for each. The reflection
+  reads the person's own messages from the last 7 days only when memory is on. Both are deleted with
+  the account.

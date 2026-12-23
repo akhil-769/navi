@@ -8,3 +8,7 @@ verify_jwt = false
 [functions.delete-account]
 # Verifies the user's session itself (see companion-chat).
 verify_jwt = false
+
+[functions.daily-extras]
+# Joke of the day and weekly reflection. Verifies the user's session itself (see companion-chat).
+verify_jwt = false
