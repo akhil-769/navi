@@ -56,7 +56,8 @@
     ],
     "scheme": "navi",
     "experiments": {
-      "typedRoutes": true
+      "typedRoutes": true,
+      "baseUrl": "/navi"
     }
   }
 }
