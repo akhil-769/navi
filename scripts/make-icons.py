@@ -2,7 +2,7 @@
 from PIL import Image, ImageDraw
 SS = 4  # supersample for smooth edges
 def hexc(h, a=255): h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) for i in (0, 2, 4)) + (a,)
-SAGE, SAGE_L, BLUE, BLUE_L, CREAM, SAGE_SOFT, FOREST = map(hexc, ['8FB59A', 'C9DECF', '7F9DB8', 'BFD1E2', 'FAF6EE', 'EEF5F0', '1F3A2E'])
+SAGE, SAGE_L, BLUE, BLUE_L, CREAM, SAGE_SOFT, FOREST = map(hexc, ['8BA888', 'DBE6D5', 'E6BE74', 'FAEDCF', 'FCF7EB', 'EDF2E5', '22372C'])
 
 def vgrad(w, h, top, bottom):
     g = Image.new('RGBA', (1, h))

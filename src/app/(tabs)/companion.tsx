@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
-    backgroundColor: 'rgba(252,250,255,0.85)',
+    backgroundColor: 'rgba(252,247,235,0.85)',
   },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1, marginRight: spacing.md },
   headerActions: { flexDirection: 'row', gap: spacing.xl },

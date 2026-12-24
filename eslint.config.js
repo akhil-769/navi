@@ -7,4 +7,9 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*'],
   },
+  {
+    // Copied from Magic UI: kept close to the original so updates are easy to compare.
+    files: ['src/components/magicui/**'],
+    rules: { 'react-hooks/set-state-in-effect': 'off', '@typescript-eslint/array-type': 'off' },
+  },
 ]);

@@ -5,59 +5,58 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
-  // Brand: soft lavender and warm peach on a pale, airy background ("dusk bloom").
-  // Token names are kept from the first palette so every screen follows automatically:
-  // "sage" is now the lavender accent, "blue" the peach accent, "forest" the deep ink.
-  sage: '#9B8CF2',
-  /** The same lavender, deep enough to read as text, icons and control outlines on white. */
-  sageDeep: '#6B58CF',
-  sageLight: '#E7E2FD',
-  sageSoft: '#F4F1FE',
-  blue: '#F3A68F',
-  blueLight: '#FDE9E1',
-  cream: '#FCFAFF',
-  creamDeep: '#F1ECFA',
-  forest: '#2E2858',
+  // Brand: warm cream, sage green and a little honey, with deep leaf green for ink.
+  // Token names are historical: "blue" is the honey accent.
+  sage: '#8BA888',
+  /** The same sage, deep enough to read as text, icons and control outlines on white. */
+  sageDeep: '#47694F',
+  sageLight: '#DBE6D5',
+  sageSoft: '#EDF2E5',
+  blue: '#E6BE74',
+  blueLight: '#FAEDCF',
+  cream: '#FCF7EB',
+  creamDeep: '#F4ECD9',
+  forest: '#22372C',
 
   // Neutrals
   white: '#FFFFFF',
   surface: '#FFFFFF',
-  background: '#FCFAFF',
-  border: '#E8E2F3',
-  text: '#2E2858',
-  textMuted: '#615B80',
-  textFaint: '#706B8C',
+  background: '#FCF7EB',
+  border: '#E8E0CC',
+  text: '#22372C',
+  textMuted: '#526157',
+  textFaint: '#626F66',
   /** Outline of unselected radios, checkboxes and switches. */
-  control: '#A8A2C2',
+  control: '#8F9C90',
 
   // Feedback
-  danger: '#B5524B',
-  dangerLight: '#F8E4E2',
-  success: '#3F8F75',
-  warning: '#A97A2C',
-  warningLight: '#FAF0DC',
+  danger: '#AD4A3F',
+  dangerLight: '#F8E4DE',
+  success: '#3B7A57',
+  warning: '#8F661F',
+  warningLight: '#FAEDCF',
 
   // Mood scale (1 = very low … 5 = very good): cool and quiet to warm and bright, never alarming.
   mood: {
-    1: '#B4B0D8',
-    2: '#C8C1EE',
-    3: '#E3D8F3',
-    4: '#F7C9B8',
-    5: '#F3A68F',
+    1: '#AEBBC0',
+    2: '#C4D1CD',
+    3: '#DBE6D5',
+    4: '#F3DFAE',
+    5: '#E6BE74',
   } as Record<1 | 2 | 3 | 4 | 5, string>,
 } as const;
 
 export const gradients = {
   calm: [colors.sageSoft, colors.cream] as const,
   hero: [colors.sageLight, colors.blueLight] as const,
-  companion: [colors.sageSoft, colors.cream, '#FEF3EE'] as const,
-  // The sky just after sunset: used only where NaVi itself is speaking (welcome, talk panel).
-  dusk: ['#2E2858', '#4A3C82', '#8B6AAE'] as const,
+  companion: [colors.sageSoft, colors.cream, '#FBF0D8'] as const,
+  // Deep leaves at dusk: used only where NaVi itself is speaking (welcome, talk panel).
+  dusk: ['#1F3329', '#36553F', '#587A5C'] as const,
   // Home background follows the time of day: soft dawn, clear day, warm dusk, quiet night.
-  morning: ['#FFE8DD', '#FBF1F6', colors.cream] as const,
-  afternoon: ['#ECE7FF', '#F8F4FF', colors.cream] as const,
-  evening: ['#FBE2E6', '#ECE5FB', colors.cream] as const,
-  night: ['#DCDCF5', '#ECEAF8', colors.cream] as const,
+  morning: ['#FBE9C4', '#FBF2DC', colors.cream] as const,
+  afternoon: ['#E1EBDA', '#F2F3E4', colors.cream] as const,
+  evening: ['#F6E0BE', '#EFEBD6', colors.cream] as const,
+  night: ['#CFDCD3', '#E6EBDD', colors.cream] as const,
 };
 
 export const spacing = {
@@ -108,14 +107,14 @@ export type TypographyVariant = keyof typeof typography;
 
 export const shadows = {
   card: {
-    shadowColor: '#2E2858',
+    shadowColor: '#22372C',
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#2E2858',
+    shadowColor: '#22372C',
     shadowOpacity: 0.1,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

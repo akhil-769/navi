@@ -1,0 +1,146 @@
+/*
+ * Styles for the website's landing page only (imported by Landing.web.tsx).
+ * Tailwind's page-wide reset is left out on purpose: the rest of NaVi is React Native and must not
+ * be restyled. The small reset below applies only inside .navi-site.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+@source '.';
+@source '../magicui';
+
+@theme {
+  --color-background: #fcf7eb;
+  --color-foreground: #22372c;
+  --color-primary: #22372c;
+  --color-primary-foreground: #fcf7eb;
+  --color-border: #ddd5bf;
+  --color-ring: #47694f;
+  --color-cream: #fcf7eb;
+  --color-cream-deep: #f4ecd9;
+  --color-leaf: #22372c;
+  --color-sage-deep: #47694f;
+  --color-sage: #8ba888;
+  --color-mist: #dbe6d5;
+  --color-honey: #e6be74;
+  --color-muted: #526157;
+
+  --font-display: 'YoungSerif-Regular', 'AnekNaVi-SemiBold', Georgia, serif;
+  --font-sans: 'AnekNaVi-Regular', system-ui, sans-serif;
+  --font-strong: 'AnekNaVi-SemiBold', system-ui, sans-serif;
+
+  /* Magic UI animations (from its globals.css) */
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-ripple: ripple var(--duration, 2s) ease calc(var(--i, 0) * 0.2s) infinite;
+  --animate-rippling: rippling var(--duration, 0.6s) ease-out;
+
+  /* NaVi's own: the slow, breathing outline of the listening form */
+  --animate-morph: morph 16s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes spin-around {
+    0% {
+      transform: translateZ(0) rotate(0);
+    }
+    15%,
+    35% {
+      transform: translateZ(0) rotate(90deg);
+    }
+    65%,
+    85% {
+      transform: translateZ(0) rotate(270deg);
+    }
+    100% {
+      transform: translateZ(0) rotate(360deg);
+    }
+  }
+  @keyframes shimmer-slide {
+    to {
+      transform: translate(calc(100cqw - 100%), 0);
+    }
+  }
+  @keyframes ripple {
+    0%,
+    100% {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(0.9);
+    }
+  }
+  @keyframes rippling {
+    0% {
+      opacity: 1;
+    }
+    100% {
+      transform: scale(2);
+      opacity: 0;
+    }
+  }
+  @keyframes morph {
+    0%,
+    100% {
+      border-radius: 58% 42% 47% 53% / 46% 55% 45% 54%;
+      transform: rotate(0deg);
+    }
+    33% {
+      border-radius: 44% 56% 60% 40% / 57% 42% 58% 43%;
+      transform: rotate(14deg);
+    }
+    66% {
+      border-radius: 53% 47% 39% 61% / 41% 60% 40% 59%;
+      transform: rotate(-10deg);
+    }
+  }
+}
+
+@layer base {
+  .navi-site,
+  .navi-site *,
+  .navi-site ::before,
+  .navi-site ::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid var(--color-border);
+  }
+  .navi-site {
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    line-height: 1.6;
+    color: var(--color-leaf);
+    background: var(--color-cream);
+    -webkit-font-smoothing: antialiased;
+  }
+  .navi-site button {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+  }
+  .navi-site h1,
+  .navi-site h2,
+  .navi-site h3 {
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  .navi-site a {
+    color: inherit;
+  }
+  .navi-site ul {
+    list-style: none;
+  }
+  .navi-site :focus-visible {
+    outline: 3px solid var(--color-honey);
+    outline-offset: 3px;
+  }
+}

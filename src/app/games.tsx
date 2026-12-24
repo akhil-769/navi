@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     width: 170,
     height: 170,
     borderRadius: 85,
-    backgroundColor: 'rgba(243,166,143,0.35)',
+    backgroundColor: 'rgba(230,190,116,0.35)',
   },
   breathWordsWrap: {
     flex: 1,
@@ -631,10 +631,10 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     backgroundColor: colors.sageLight,
     borderWidth: 1,
-    borderColor: 'rgba(155,140,242,0.45)',
+    borderColor: 'rgba(71,105,79,0.45)',
   },
   wrapPopped: {
-    backgroundColor: 'rgba(231,226,253,0.35)',
+    backgroundColor: 'rgba(219,230,213,0.35)',
     borderStyle: 'dashed',
   },
   wrapShine: {
