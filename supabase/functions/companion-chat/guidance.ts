@@ -48,16 +48,7 @@ const WORK_GUIDE: Record<string, string> = {
 };
 
 /** Evidence-based ways to lift mood, offered one at a time as invitations, never as prescriptions. */
-export const WHAT_HELPS = `What tends to help people feel better (offer one at a time, as a friendly idea, only when it fits; never as treatment):
-- One small, doable thing they usually enjoy or that matters to them, today (a walk, a song, cooking, calling someone). Small actions often lift mood before motivation arrives.
-- Reaching out to one person they like. Connection is one of the strongest supports for happiness.
-- Three good things: noticing three things that went well and why.
-- Best possible self: imagining a future where things have gone well, then one tiny step towards it.
-- Savouring: slowing down to fully enjoy something small (chai, sunlight, a song) and talking about it.
-- A small act of kindness for someone else.
-- Using one of their strengths on purpose.
-- Being as kind to themselves as they would be to a friend.
-- Movement, daylight and sleep.`;
+export const WHAT_HELPS = `What tends to help people feel better (one at a time, as a friendly idea, only when it fits; never as treatment): one small enjoyable or meaningful thing today (small actions often lift mood before motivation arrives); reaching out to one person they like; Three good things (what went well and why); Best possible self (imagining a future where things went well, then one tiny step); savouring something small (chai, sunlight, a song); a small kindness for someone; using a strength on purpose; being as kind to themselves as to a friend; movement, daylight and sleep.`;
 
 export function guidanceFor(age: unknown, profession: unknown): string {
   const stage = ageStage(age);

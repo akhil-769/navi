@@ -26,11 +26,11 @@ import {
   type ProfileContext,
   type TodayCheckIn,
 } from './prompt.ts';
-import { personalityBlock, safeTone } from './personality.ts';
+import { personalityStable, personalityTurn, safeTone } from './personality.ts';
 import { extractionMessages, memoryContext, parseMemories, worthChecking, type Memory } from './memory.ts';
 
 const MAX_MESSAGE_LENGTH = 2000;
-const CONTEXT_MESSAGES = 20;
+const CONTEXT_MESSAGES = 14; // recent turns sent to the AI: enough for flow, small enough to stay fast
 const RATE_LIMIT_PER_MINUTE = 8;
 const RATE_LIMIT_PER_DAY = 150;
 const AI_TIMEOUT_MS = 25_000; // whole reply, non-streamed
@@ -277,6 +277,22 @@ function aiFailure(e: unknown, companion: string): Response {
   return fail(502, 'ai_unavailable', `${companion} couldn't reply just now. Please try again.`);
 }
 
+// deno-lint-ignore no-explicit-any
+type Admin = ReturnType<typeof createClient<any>>;
+type Profile = Record<string, unknown> & ProfileContext & { name?: string; companion_name?: string; companion_style?: string };
+
+/** The person's profile, with fallbacks for databases that have not had the latest updates yet. */
+async function loadProfile(admin: Admin, id: string): Promise<Profile | null> {
+  const BASIC = 'name, age, companion_name, companion_style';
+  const P9 = `${BASIC}, profession, occupation_details, goals, interests, country, preferred_language, memory_enabled`;
+  const P12 = `${P9}, humor_style`;
+  for (const cols of [`${P12}, script_pref, slang_level, mild_swearing, roasting`, P12, P9, BASIC]) {
+    const { data, error } = await admin.from('profiles').select(cols).eq('id', id).maybeSingle();
+    if (!error) return data as Profile | null;
+  }
+  return null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return fail(405, 'invalid_input', 'Use POST.');
@@ -324,59 +340,12 @@ Deno.serve(async (req) => {
       if (error) throw error;
       return count ?? 0;
     };
-    if ((await countSince(60_000)) >= RATE_LIMIT_PER_MINUTE) {
-      return fail(429, 'rate_limited', "You're sending messages quickly. Please wait a moment and try again.");
-    }
-    if ((await countSince(86_400_000)) >= RATE_LIMIT_PER_DAY) {
-      return fail(429, 'rate_limited', "You've reached today's message limit. Please come back tomorrow.");
-    }
-
-    // 4. Load the conversation (checking ownership) and recent context.
-    let conversationId = requestedId as string | null;
-    let history: { role: string; content: string }[] = [];
-    if (conversationId) {
-      const { data: convo, error } = await admin
-        .from('conversations')
-        .select('id')
-        .eq('id', conversationId)
-        .eq('user_id', user.id)
-        .maybeSingle();
-      if (error) throw error;
-      if (!convo) return fail(404, 'not_found', 'That conversation no longer exists.');
-
-      const { data: recent, error: msgError } = await admin
-        .from('messages')
-        .select('role, content')
-        .eq('conversation_id', conversationId)
-        .order('created_at', { ascending: false })
-        .limit(CONTEXT_MESSAGES);
-      if (msgError) throw msgError;
-      history = (recent ?? []).reverse();
-    }
-
-    // 5. Who the companion is for this person: their chosen name and style, plus the background
-    //    they chose to share and today's check-in (servers not yet updated simply skip these).
-    const BASIC = 'name, age, companion_name, companion_style';
-    const PHASE12 = `${BASIC}, profession, occupation_details, goals, interests, country, preferred_language, memory_enabled, humor_style`;
-    let { data: profile, error: profileError } = await admin
-      .from('profiles')
-      .select(`${PHASE12}, script_pref, slang_level, mild_swearing, roasting`)
-      .eq('id', user.id)
-      .maybeSingle();
-    if (profileError) {
-      ({ data: profile, error: profileError } = await admin.from('profiles').select(PHASE12).eq('id', user.id).maybeSingle());
-    }
-    if (profileError) {
-      // A database that has not had the latest update yet: use what it has.
-      ({ data: profile, error: profileError } = await admin
-        .from('profiles')
-        .select(`${BASIC}, profession, occupation_details, goals, interests, country, preferred_language, memory_enabled`)
-        .eq('id', user.id)
-        .maybeSingle());
-    }
-    if (profileError) ({ data: profile } = await admin.from('profiles').select(BASIC).eq('id', user.id).maybeSingle());
+    // Everything below only reads, so it all runs at once instead of one lookup after another.
+    const lastMinute = countSince(60_000);
+    const lastDay = countSince(86_400_000);
+    const profileLoad = loadProfile(admin, user.id);
     const since = new Date(Date.now() - 18 * 3600 * 1000).toISOString();
-    const { data: checkIn } = await admin
+    const checkInLoad = admin
       .from('mood_entries')
       .select('mood_score, energy, sleep_quality, stress')
       .eq('user_id', user.id)
@@ -384,20 +353,54 @@ Deno.serve(async (req) => {
       .order('entry_date', { ascending: false })
       .limit(1)
       .maybeSingle();
+    const memoriesLoad = admin
+      .from('memories')
+      .select('kind, content')
+      .eq('user_id', user.id)
+      .order('updated_at', { ascending: false })
+      .limit(100);
+    const convoLoad = requestedId
+      ? Promise.all([
+          admin.from('conversations').select('id').eq('id', requestedId as string).eq('user_id', user.id).maybeSingle(),
+          admin
+            .from('messages')
+            .select('role, content')
+            .eq('conversation_id', requestedId as string)
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: false })
+            .limit(CONTEXT_MESSAGES),
+        ])
+      : null;
+    // Nothing else may fail unhandled if the rate limit stops us early.
+    for (const p of [profileLoad, checkInLoad, memoriesLoad, convoLoad]) Promise.resolve(p).catch(() => undefined);
+
+    if ((await lastMinute) >= RATE_LIMIT_PER_MINUTE) {
+      return fail(429, 'rate_limited', "You're sending messages quickly. Please wait a moment and try again.");
+    }
+    if ((await lastDay) >= RATE_LIMIT_PER_DAY) {
+      return fail(429, 'rate_limited', "You've reached today's message limit. Please come back tomorrow.");
+    }
+
+    // 4. The conversation (checking ownership) and its recent context.
+    let conversationId = requestedId as string | null;
+    let history: { role: string; content: string }[] = [];
+    if (convoLoad) {
+      const [{ data: convo, error }, { data: recent, error: msgError }] = await convoLoad;
+      if (error) throw error;
+      if (!convo) return fail(404, 'not_found', 'That conversation no longer exists.');
+      if (msgError) throw msgError;
+      history = (recent ?? []).reverse();
+    }
+
+    // 5. Who the companion is for this person: their chosen name and style, plus the background
+    //    they chose to share and today's check-in.
+    const profile = await profileLoad;
+    const { data: checkIn } = await checkInLoad;
     const firstName = clip(String(profile?.name ?? 'there').split(' ')[0], 50) || 'there';
     const companion = safeCompanionName(profile?.companion_name);
     // Small things remembered from earlier chats (Phase 9), unless the person switched memory off.
     const memoryOn = (profile as { memory_enabled?: boolean } | null)?.memory_enabled === true;
-    let known: Memory[] = [];
-    if (memoryOn) {
-      const { data: rows } = await admin
-        .from('memories')
-        .select('kind, content')
-        .eq('user_id', user.id)
-        .order('updated_at', { ascending: false })
-        .limit(100);
-      known = (rows ?? []) as Memory[];
-    }
+    const known: Memory[] = memoryOn ? (((await memoriesLoad).data ?? []) as Memory[]) : [];
     const context =
       personContext(firstName, profile as ProfileContext | null, checkIn as TodayCheckIn | null) +
       memoryContext(firstName, known);
@@ -411,7 +414,8 @@ Deno.serve(async (req) => {
           context,
           safeHumor((profile as { humor_style?: string } | null)?.humor_style),
           {
-            personality: personalityBlock(message, safeTone(profile as Parameters<typeof safeTone>[0]), history),
+            personality: personalityStable(safeTone(profile as Parameters<typeof safeTone>[0])),
+            turn: personalityTurn(message, safeTone(profile as Parameters<typeof safeTone>[0]), history),
             checkIn: safeCheckIn(body.checkIn),
           },
         ),

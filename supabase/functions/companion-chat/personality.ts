@@ -241,7 +241,17 @@ export function antiRepetition(history: { role: string; content: string }[]): st
   return `\nYour last replies began with ${[...new Set(openings)].join(', ')}. Start this one differently and don't reuse the same reaction, meme or joke.`;
 }
 
-export function personalityBlock(message: string, tone: ToneSettings, history: { role: string; content: string }[] = []): string {
+/** The part that stays the same for this person between messages (cacheable). */
+export function personalityStable(tone: ToneSettings): string {
+  return `${PERSONALITY}
+
+Language: ${SCRIPT_RULES[tone.script]}
+${SLANG_RULES[tone.slang]}
+${teasingRules(tone)}`;
+}
+
+/** The part that changes with each message: its language, the no-joke note, repetition and examples. */
+export function personalityTurn(message: string, tone: ToneSettings, history: { role: string; content: string }[] = []): string {
   const lang = detectLanguage(message);
   const situation = detectSituation(message);
   const examples = selectExamples(message, tone)
@@ -255,15 +265,16 @@ export function personalityBlock(message: string, tone: ToneSettings, history: {
         : lang === 'hindi'
           ? 'Their latest message is in Hindi (Devanagari); reply in Hindi unless they ask otherwise.'
           : lang === 'dakhni'
-          ? 'Their latest message is in Hyderabadi Dakhni; you may reply in the same easy Hyderabadi style or in Tenglish/English.'
-          : 'Their latest message is in English.';
+            ? 'Their latest message is in Hyderabadi Dakhni; you may reply in the same easy Hyderabadi style or in Tenglish/English.'
+            : 'Their latest message is in English.';
   const jokes = NO_JOKE.includes(situation) ? ' This looks like a moment for care or clarity: no jokes, memes or teasing.' : '';
-  return `${PERSONALITY}
-
-Language: ${SCRIPT_RULES[tone.script]} ${now}${jokes}
-${SLANG_RULES[tone.slang]}
-${teasingRules(tone)}${antiRepetition(history)}
+  return `For this message: ${now}${jokes}${antiRepetition(history)}
 
 Style examples (for feel only; never copy them word for word):
 ${examples}`;
+}
+
+/** Both parts together (used by tests and the evaluation script). */
+export function personalityBlock(message: string, tone: ToneSettings, history: { role: string; content: string }[] = []): string {
+  return `${personalityStable(tone)}\n\n${personalityTurn(message, tone, history)}`;
 }
