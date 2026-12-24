@@ -39,7 +39,7 @@ export function MoodPicker({ value, onChange, disabled }: Props) {
             </View>
             <AppText
               variant="caption"
-              color={selected ? colors.forest : colors.textMuted}
+              color={selected ? colors.ink : colors.textMuted}
               center
               style={styles.label}>
               {m.label}
@@ -63,7 +63,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  bubbleSelected: { borderColor: colors.forest },
+  bubbleSelected: { borderColor: colors.ink },
   emoji: { fontSize: 26, lineHeight: 32 },
   label: { fontSize: 13, lineHeight: 17 },
 });

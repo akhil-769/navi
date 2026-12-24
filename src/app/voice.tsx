@@ -394,10 +394,10 @@ function BreathingCircle({ phase, onPress, label }: { phase: Phase; onPress: () 
       <Animated.View
         style={[
           styles.circle,
-          phase === 'listening' && { backgroundColor: colors.sageDeep },
+          phase === 'listening' && { backgroundColor: colors.royal },
           { transform: [{ scale }] },
         ]}>
-        <Icon name={icon} size={56} color={phase === 'listening' ? colors.white : colors.forest} />
+        <Icon name={icon} size={56} color={phase === 'listening' ? colors.white : colors.ink} />
       </Animated.View>
     </Pressable>
   );
@@ -410,7 +410,7 @@ const styles = StyleSheet.create({
     width: 170,
     height: 170,
     borderRadius: radius.pill,
-    backgroundColor: colors.sageLight,
+    backgroundColor: colors.skyLight,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 6,

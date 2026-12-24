@@ -117,7 +117,7 @@ export default function Reminders() {
       />
 
       {permission === 'blocked' && (
-        <Card tone="cream" style={{ marginTop: spacing.lg, gap: spacing.md }}>
+        <Card tone="paper" style={{ marginTop: spacing.lg, gap: spacing.md }}>
           <AppText>
             Notifications for NaVi are turned off in your phone&apos;s settings. To get reminders, allow
             notifications there.
@@ -191,6 +191,6 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.sageSoft,
+    backgroundColor: colors.skySoft,
   },
 });

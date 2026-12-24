@@ -21,7 +21,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.creamDeep,
+    backgroundColor: colors.paperDeep,
   },
   text: { flex: 1 },
 });

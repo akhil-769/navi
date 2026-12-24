@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
   rowUser: { alignSelf: 'flex-end', alignItems: 'flex-end' },
   rowAi: { alignSelf: 'flex-start', alignItems: 'flex-start' },
   bubble: { paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.lg },
-  user: { backgroundColor: colors.forest, borderBottomRightRadius: radius.sm },
+  user: { backgroundColor: colors.ink, borderBottomRightRadius: radius.sm },
   ai: {
     backgroundColor: 'rgba(255,255,255,0.92)',
     borderBottomLeftRadius: radius.sm,

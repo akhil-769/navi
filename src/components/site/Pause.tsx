@@ -12,7 +12,7 @@ const STEPS = [
   { text: 'And out', seconds: 6, scale: 1 },
 ];
 
-const card = { gradientColor: '#dbe6d5', gradientFrom: '#8ba888', gradientTo: '#e6be74', gradientOpacity: 0.7, gradientSize: 260 };
+const card = { gradientColor: '#eaf2fc', gradientFrom: '#2f7fe0', gradientTo: '#f6b987', gradientOpacity: 0.7, gradientSize: 260 };
 
 /** Two of the app's calm toys, working right on the page. */
 export function Pause() {
@@ -39,7 +39,7 @@ function BubbleWrap() {
         <div className="flex min-h-12 items-center justify-between gap-4">
           <h3 className="font-strong text-xl">Bubble wrap</h3>
           {popped.size > 0 && (
-            <button type="button" onClick={() => setPopped(new Set())} className="min-h-12 rounded-full px-4 font-strong text-base text-sage-deep hover:bg-mist">
+            <button type="button" onClick={() => setPopped(new Set())} className="min-h-12 rounded-full px-4 font-strong text-base text-royal hover:bg-mist">
               {done ? 'All popped. New sheet' : 'New sheet'}
             </button>
           )}
@@ -56,8 +56,8 @@ function BubbleWrap() {
                 className={cn(
                   'aspect-square rounded-full transition-[transform,box-shadow,background] duration-200',
                   flat
-                    ? 'scale-90 bg-mist shadow-[inset_0_3px_7px_#22372c3d]'
-                    : 'bg-[radial-gradient(circle_at_32%_26%,#fff,#c5d8bd_42%,#8ba888)] shadow-[0_5px_10px_-4px_#22372c73] hover:scale-105 active:scale-90',
+                    ? 'scale-90 bg-mist shadow-[inset_0_3px_7px_#0b1f4b33]'
+                    : 'bg-[radial-gradient(circle_at_32%_26%,#fff,#a9cdf6_40%,#3c86e0)] shadow-[0_5px_10px_-4px_#0b1f4b73] hover:scale-105 active:scale-90',
                 )}
               />
             );
@@ -87,10 +87,10 @@ function Breathe() {
           type="button"
           onClick={() => setStep(step === null ? 0 : null)}
           className="relative mt-5 flex min-h-72 w-full flex-1 items-center justify-center overflow-hidden rounded-3xl">
-          <Ripple mainCircleSize={150} mainCircleOpacity={0.22} numCircles={3} className="mask-none [--duration:8s] [--foreground:#47694f] [&>div]:bg-sage/15 [&>div]:shadow-none" />
+          <Ripple mainCircleSize={150} mainCircleOpacity={0.22} numCircles={3} className="mask-none [--duration:8s] [--foreground:#14479c] [&>div]:bg-sky/15 [&>div]:shadow-none" />
           <motion.span
             aria-hidden
-            className="absolute size-36 rounded-full bg-[radial-gradient(circle_at_35%_28%,#fdf0cf,#e6be74_75%)]"
+            className="absolute size-36 rounded-full bg-[radial-gradient(circle_at_35%_28%,#ddf1ff,#4fa8ff_70%)]"
             animate={{ scale: reduced ? 1 : (now?.scale ?? 1) }}
             transition={{ duration: now?.seconds ?? 0.8, ease: 'easeInOut' }}
           />

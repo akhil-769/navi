@@ -597,7 +597,7 @@ const styles = StyleSheet.create({
     width: 260,
     height: 260,
     borderRadius: 130,
-    backgroundColor: colors.sageLight,
+    backgroundColor: colors.skyLight,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 3,
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     width: 170,
     height: 170,
     borderRadius: 85,
-    backgroundColor: 'rgba(230,190,116,0.35)',
+    backgroundColor: 'rgba(246,185,135,0.35)',
   },
   breathWordsWrap: {
     flex: 1,
@@ -629,12 +629,12 @@ const styles = StyleSheet.create({
   wrapBubble: {
     flex: 1,
     borderRadius: 999,
-    backgroundColor: colors.sageLight,
+    backgroundColor: colors.skyLight,
     borderWidth: 1,
-    borderColor: 'rgba(71,105,79,0.45)',
+    borderColor: 'rgba(20,71,156,0.45)',
   },
   wrapPopped: {
-    backgroundColor: 'rgba(219,230,213,0.35)',
+    backgroundColor: 'rgba(211,229,249,0.4)',
     borderStyle: 'dashed',
   },
   wrapShine: {
@@ -666,7 +666,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 90,
     borderRadius: 23,
-    backgroundColor: colors.sage,
+    backgroundColor: colors.sky,
   },
   weight: {
     position: 'absolute',
@@ -674,16 +674,16 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 36,
-    backgroundColor: colors.blue,
+    backgroundColor: colors.apricot,
     borderWidth: 6,
-    borderColor: colors.sage,
+    borderColor: colors.sky,
   },
   hub: {
     width: 70,
     height: 70,
     borderRadius: 35,
-    backgroundColor: colors.forest,
+    backgroundColor: colors.ink,
     borderWidth: 8,
-    borderColor: colors.sageLight,
+    borderColor: colors.skyLight,
   },
 });

@@ -36,7 +36,7 @@ export function ChoiceChips<T extends string | number>({ label, options, value, 
               aria-checked={selected}
               accessibilityState={{ checked: selected, disabled }}
               style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && { opacity: 0.8 }]}>
-              <AppText variant="label" color={selected ? colors.white : colors.forest}>
+              <AppText variant="label" color={selected ? colors.white : colors.ink}>
                 {o.label}
               </AppText>
             </Pressable>
@@ -63,5 +63,5 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  selected: { backgroundColor: colors.forest, borderColor: colors.forest },
+  selected: { backgroundColor: colors.ink, borderColor: colors.ink },
 });

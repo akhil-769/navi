@@ -259,7 +259,7 @@ function CheckInForm({ todayEntry }: { todayEntry: MoodEntry | null }) {
           {savedMessage && (
             <View style={styles.saved} accessibilityRole="alert">
               <Icon name="checkmark-circle" size={20} color={colors.success} />
-              <AppText color={colors.forest} style={{ flex: 1 }}>
+              <AppText color={colors.ink} style={{ flex: 1 }}>
                 {savedMessage}
               </AppText>
             </View>
@@ -277,7 +277,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    backgroundColor: colors.sageSoft,
+    backgroundColor: colors.skySoft,
     borderRadius: radius.md,
     padding: spacing.md,
   },

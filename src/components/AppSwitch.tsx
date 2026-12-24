@@ -6,7 +6,7 @@ import { colors } from '@/constants/theme';
 export function AppSwitch(props: SwitchProps) {
   return (
     <Switch
-      trackColor={{ true: colors.sageDeep, false: colors.control }}
+      trackColor={{ true: colors.royal, false: colors.control }}
       thumbColor={colors.white}
       {...(Platform.OS === 'web' ? ({ activeThumbColor: colors.white } as object) : null)}
       {...props}

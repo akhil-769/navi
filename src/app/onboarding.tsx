@@ -214,7 +214,7 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md },
   progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
-  progressActive: { backgroundColor: colors.sageDeep },
+  progressActive: { backgroundColor: colors.royal },
   section: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   footer: { flexDirection: 'row', gap: spacing.md, marginTop: 'auto', paddingTop: spacing.xl },
@@ -224,10 +224,10 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: colors.sageDeep,
+    borderColor: colors.royal,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  checkboxOn: { backgroundColor: colors.sageDeep },
+  checkboxOn: { backgroundColor: colors.royal },
 });

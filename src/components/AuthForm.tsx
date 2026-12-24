@@ -89,7 +89,7 @@ export function AuthForm({
       {submitError && <ErrorState message={submitError} />}
       {info && (
         <View style={styles.info} accessibilityRole="alert">
-          <AppText color={colors.forest}>{info}</AppText>
+          <AppText color={colors.ink}>{info}</AppText>
         </View>
       )}
 
@@ -101,5 +101,5 @@ export function AuthForm({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.lg },
-  info: { backgroundColor: colors.sageSoft, borderRadius: radius.md, padding: spacing.lg },
+  info: { backgroundColor: colors.skySoft, borderRadius: radius.md, padding: spacing.lg },
 });

@@ -27,9 +27,9 @@ export function OptionRow({
       accessibilityLabel={label}
       accessibilityHint={description}
       style={[styles.option, selected && styles.optionSelected]}>
-      {icon && <Icon name={icon} size={22} color={selected ? colors.forest : colors.textMuted} />}
+      {icon && <Icon name={icon} size={22} color={selected ? colors.ink : colors.textMuted} />}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" color={selected ? colors.forest : colors.text}>
+        <AppText variant="bodyStrong" color={selected ? colors.ink : colors.text}>
           {label}
         </AppText>
         {description && (
@@ -54,8 +54,8 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.white,
   },
-  optionSelected: { borderColor: colors.forest, backgroundColor: colors.sageSoft },
+  optionSelected: { borderColor: colors.ink, backgroundColor: colors.skySoft },
   text: { flex: 1, gap: 2 },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.control },
-  radioOn: { borderColor: colors.forest, borderWidth: 6 },
+  radioOn: { borderColor: colors.ink, borderWidth: 6 },
 });

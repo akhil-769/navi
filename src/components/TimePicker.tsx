@@ -77,7 +77,7 @@ function StepButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [styles.button, pressed && { opacity: 0.7 }, disabled && { opacity: 0.4 }]}>
-      <Icon name={icon} size={20} color={colors.forest} />
+      <Icon name={icon} size={20} color={colors.ink} />
     </Pressable>
   );
 }
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.sageSoft,
+    backgroundColor: colors.skySoft,
     borderRadius: radius.pill,
     padding: spacing.xs,
   },

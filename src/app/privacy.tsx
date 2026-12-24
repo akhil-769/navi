@@ -16,7 +16,7 @@ const SECTIONS = [
   },
   {
     title: 'What stays on your phone',
-    body: 'Your login session (in secure storage) and a short copy of the last few days of activities, so ticks work offline. Mood notes and conversations are not kept on the phone. Logging out removes your session; deleting your account also clears the activity copy.',
+    body: "Your login session (in secure storage) and a short copy of the last few days of activities, so ticks work offline. Mood notes and conversations are not kept on the phone. Logging out removes your session and permanently deletes the chats you had since you last logged in (what your companion remembers, your check-ins and your weekly reflections stay until you delete them). Closing the app without logging out keeps your chats. If the chats can't be deleted, for example because you are offline, NaVi tells you. Deleting your account also clears the activity copy.",
   },
   {
     title: 'Who can see it',

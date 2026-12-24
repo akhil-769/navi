@@ -19,10 +19,10 @@ export default function CrisisSupport() {
         now.
       </AppText>
 
-      <Card tone="sage" style={{ marginTop: spacing.xl }}>
+      <Card tone="sky" style={{ marginTop: spacing.xl }}>
         {CRISIS_GENERAL_GUIDANCE.map((g) => (
           <View key={g} style={styles.row}>
-            <Icon name="heart-outline" size={18} color={colors.forest} />
+            <Icon name="heart-outline" size={18} color={colors.ink} />
             <AppText style={{ flex: 1 }}>{g}</AppText>
           </View>
         ))}

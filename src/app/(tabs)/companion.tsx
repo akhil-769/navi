@@ -386,7 +386,7 @@ export default function Companion() {
               accessibilityRole="button"
               accessibilityLabel={dictating ? 'Stop voice typing' : 'Speak instead of typing'}
               style={[styles.mic, dictating && styles.micOn]}>
-              <Icon name={dictating ? 'mic' : 'mic-outline'} size={22} color={dictating ? colors.white : colors.forest} />
+              <Icon name={dictating ? 'mic' : 'mic-outline'} size={22} color={dictating ? colors.white : colors.ink} />
             </Pressable>
           )}
           <Pressable
@@ -454,7 +454,7 @@ function ActivityChip({
       accessibilityLabel={label}
       style={({ pressed }) => [styles.activity, pressed && styles.activityPressed, disabled && { opacity: 0.5 }]}>
       <AppText style={styles.activityEmoji}>{emoji}</AppText>
-      <AppText variant="label" color={colors.forest}>
+      <AppText variant="label" color={colors.ink}>
         {label}
       </AppText>
     </Pressable>
@@ -464,7 +464,7 @@ function ActivityChip({
 function HeaderButton({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label}>
-      <Icon name={icon} size={22} color={colors.forest} />
+      <Icon name={icon} size={22} color={colors.ink} />
     </Pressable>
   );
 }
@@ -481,7 +481,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
-    backgroundColor: 'rgba(252,247,235,0.85)',
+    backgroundColor: 'rgba(251, 250, 252, 0.85)',
   },
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1, marginRight: spacing.md },
   headerActions: { flexDirection: 'row', gap: spacing.xl },
@@ -524,7 +524,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: colors.forest,
+    backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -540,9 +540,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderWidth: 1,
-    borderColor: colors.sageLight,
+    borderColor: colors.skyLight,
   },
-  activityPressed: { backgroundColor: colors.sageLight, transform: [{ scale: 0.96 }] },
+  activityPressed: { backgroundColor: colors.skyLight, transform: [{ scale: 0.96 }] },
   activityEmoji: { fontSize: 16, lineHeight: 20 },
   limit: { marginHorizontal: spacing.xl, marginTop: spacing.xs },
   note: { marginVertical: spacing.sm, marginHorizontal: spacing.xl },

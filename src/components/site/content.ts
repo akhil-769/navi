@@ -80,5 +80,5 @@ export const EVERYDAY = [
 export const HONEST = [
   { title: 'It is an AI, and it says so.', text: 'NaVi is not a therapist or a doctor. It does not diagnose, and it does not replace the people in your life.' },
   { title: 'It asks how you feel. It isn’t meant to guess.', text: 'You choose your mood yourself, and you can always say it got you wrong.' },
-  { title: 'You decide what it remembers.', text: 'Read, edit or delete each memory, switch memory off, or delete your account and everything in it.' },
+  { title: 'You decide what it remembers.', text: 'Read, edit or delete each memory, or switch memory off. Logging out deletes that session’s chats. Deleting your account deletes everything.' },
 ];

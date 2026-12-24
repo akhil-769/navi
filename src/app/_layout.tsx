@@ -70,7 +70,7 @@ function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boole
         headerShown: false,
         contentStyle: { backgroundColor: colors.background },
         headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.forest,
+        headerTintColor: colors.ink,
         headerTitleStyle: { ...typography.heading } as { fontFamily?: string; fontSize?: number },
         headerShadowVisible: false,
       }}>

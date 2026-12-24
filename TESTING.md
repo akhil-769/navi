@@ -100,7 +100,7 @@ AI secrets added), and `.env` is filled in. See README.md.
 ## F. Profile, privacy and account
 - [ ] Edit profile: change name and interests; Save; Home greets you with the new name.
 - [ ] Android back button works on every screen and never logs you out by accident.
-- [ ] Log out, log back in: your data is all there.
+- [ ] Log out, log back in: your check-ins and memories are there; the chats from before logging out are gone.
 - [ ] Delete account (use a test account!): type DELETE, confirm. You return to Welcome with the
       deletion notice, and logging in with that account fails. In Supabase › Table Editor, that user's
       rows are gone.

@@ -13,7 +13,7 @@ export function RememberedNote({ companion, items, onManage }: Props) {
         🌱 {companion} will remember: {items.join(' · ')}
       </AppText>
       <Pressable onPress={onManage} accessibilityRole="link" hitSlop={8}>
-        <AppText variant="caption" color={colors.forest} style={styles.link}>
+        <AppText variant="caption" color={colors.ink} style={styles.link}>
           Manage
         </AppText>
       </Pressable>
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
     borderRadius: radius.md,
-    backgroundColor: colors.sageSoft,
+    backgroundColor: colors.skySoft,
   },
   link: { textDecorationLine: 'underline' },
 });

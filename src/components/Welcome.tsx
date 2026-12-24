@@ -1,54 +1,46 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Image, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
-import { ListeningRings } from '@/components/ListeningRings';
 import { Logo } from '@/components/Logo';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { config } from '@/constants/config';
-import { colors, gradients, MAX_CONTENT, radius, spacing } from '@/constants/theme';
+import { colors, MAX_CONTENT, radius, spacing } from '@/constants/theme';
 import { useSession } from '@/providers/SessionProvider';
 
-/** Welcome in the phone app (the website has Welcome.web.tsx): NaVi listening at dusk, with the way in on a light sheet below. */
+import hands from '../../assets/brand/hands.webp';
+
+/** Welcome in the phone app (the website has Welcome.web.tsx): the logo above two hands about to touch, with the way in on a light sheet below. */
 export function Welcome() {
   const router = useRouter();
-  // On short phones the mark shrinks so the way in stays on screen.
   const short = useWindowDimensions().height < 720;
-  const [mark, rings, gap] = short ? [72, 2, 14] : [132, 4, 22];
   const { notice, clearNotice } = useSession();
 
   return (
     <View style={styles.root}>
-      <StatusBar style="light" />
-      <LinearGradient colors={gradients.dusk} style={StyleSheet.absoluteFill} />
+      <StatusBar style="dark" />
       <SafeAreaView style={styles.flex} edges={['top']}>
       <ScrollView contentContainerStyle={styles.page} showsVerticalScrollIndicator={false}>
       {notice && (
         <View style={styles.notice} accessibilityRole="alert">
-          <Icon name="checkmark-circle" size={20} color={colors.success} />
+          <Icon name="information-circle-outline" size={20} color={colors.royal} />
           <AppText style={{ flex: 1 }}>{notice}</AppText>
           <Pressable onPress={clearNotice} hitSlop={10} accessibilityRole="button" accessibilityLabel="Dismiss">
             <Icon name="close" size={18} color={colors.textMuted} />
           </Pressable>
         </View>
       )}
-      <View style={[styles.hero, { paddingTop: rings * gap + spacing.lg, paddingBottom: spacing.lg }]}>
-        <ListeningRings size={mark} rings={rings} gap={gap} color={colors.white} strength={0.45}>
-          <Logo size={short ? 50 : 92} showWordmark={false} />
-        </ListeningRings>
-        <AppText variant="display" color={colors.white} center style={[styles.name, { marginTop: rings * gap + spacing.sm }, short && styles.nameShort]}>
-          NaVi
-        </AppText>
-        <AppText variant="heading" color={colors.blueLight} center>
+      <View style={[styles.hero, short && styles.heroShort]}>
+        <Image source={hands} style={styles.hands} resizeMode="cover" accessible={false} />
+        <Logo size={short ? 84 : 116} />
+        <AppText variant="heading" color={colors.royal} center>
           {config.tagline}
         </AppText>
-        <AppText color={colors.white} center style={styles.description}>
-          A calm companion to talk things through, notice how you feel, and build small, kind daily
-          habits.
+        <AppText center style={styles.description}>
+          A calm companion to talk things through, notice how you feel, and build small, kind daily habits.
         </AppText>
       </View>
 
@@ -72,19 +64,14 @@ export function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: gradients.dusk[0], overflow: 'hidden' },
+  root: { flex: 1, backgroundColor: colors.skySoft },
   flex: { flex: 1 },
   page: { flexGrow: 1 },
-  hero: {
-    flexGrow: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.xl,
-    overflow: 'hidden',
-  },
-  name: { fontSize: 56, lineHeight: 66 },
-  nameShort: { fontSize: 40, lineHeight: 48 },
-  description: { maxWidth: 330, marginTop: spacing.md },
+  hero: { flexGrow: 1, minHeight: 480, alignItems: 'center', paddingTop: spacing.xxl, paddingHorizontal: spacing.xl, gap: spacing.sm },
+  heroShort: { minHeight: 340, paddingTop: spacing.lg },
+  // Fills the hero and slips under the sheet's rounded corners.
+  hands: { position: 'absolute', top: 0, left: 0, right: 0, bottom: -radius.xl, width: '100%', height: 'auto' },
+  description: { maxWidth: 320, marginTop: spacing.xs },
   sheet: {
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,

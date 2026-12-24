@@ -109,7 +109,7 @@ export function CheckInSheet({
               aria-checked={selected}
               accessibilityLabel={o.label}
               style={[styles.option, selected && styles.optionOn]}>
-              <AppText variant="label" color={selected ? colors.white : colors.forest}>
+              <AppText variant="label" color={selected ? colors.white : colors.ink}>
                 {o.emoji} {o.label}
               </AppText>
             </Pressable>
@@ -158,9 +158,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.sage,
+    borderColor: colors.sky,
     backgroundColor: colors.white,
   },
-  optionOn: { backgroundColor: colors.forest, borderColor: colors.forest },
+  optionOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   saveRow: { flexDirection: 'row', alignItems: 'center', marginTop: spacing.sm },
 });

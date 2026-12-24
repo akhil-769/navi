@@ -5,58 +5,60 @@
 import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 export const colors = {
-  // Brand: warm cream, sage green and a little honey, with deep leaf green for ink.
-  // Token names are historical: "blue" is the honey accent.
-  sage: '#8BA888',
-  /** The same sage, deep enough to read as text, icons and control outlines on white. */
-  sageDeep: '#47694F',
-  sageLight: '#DBE6D5',
-  sageSoft: '#EDF2E5',
-  blue: '#E6BE74',
-  blueLight: '#FAEDCF',
-  cream: '#FCF7EB',
-  creamDeep: '#F4ECD9',
-  forest: '#22372C',
+  // Brand, taken from the logo's own picture: clear blue on NaVi's side, warm dawn on ours, navy for
+  // ink. The logo's red stays in the logo, so it never competes with the red used for warnings.
+  sky: '#7FB2EA',
+  /** The blue of the logo: text, icons and control outlines on white. */
+  royal: '#14479C',
+  skyLight: '#D3E5F9',
+  skySoft: '#EAF2FC',
+  apricot: '#F6B987',
+  apricotLight: '#FEEAD6',
+  paper: '#FBFAFC',
+  paperDeep: '#EFF2F8',
+  ink: '#0B1F4B',
 
   // Neutrals
   white: '#FFFFFF',
   surface: '#FFFFFF',
-  background: '#FCF7EB',
-  border: '#E8E0CC',
-  text: '#22372C',
-  textMuted: '#526157',
-  textFaint: '#626F66',
+  background: '#FBFAFC',
+  border: '#DCE2EE',
+  text: '#0B1F4B',
+  textMuted: '#4A5877',
+  textFaint: '#5D6984',
   /** Outline of unselected radios, checkboxes and switches. */
-  control: '#8F9C90',
+  control: '#8490A9',
 
   // Feedback
-  danger: '#AD4A3F',
-  dangerLight: '#F8E4DE',
-  success: '#3B7A57',
-  warning: '#8F661F',
-  warningLight: '#FAEDCF',
+  danger: '#B3261E',
+  dangerLight: '#FBE4E1',
+  success: '#23735A',
+  warning: '#8A5A14',
+  warningLight: '#FEEAD6',
 
   // Mood scale (1 = very low … 5 = very good): cool and quiet to warm and bright, never alarming.
   mood: {
-    1: '#AEBBC0',
-    2: '#C4D1CD',
-    3: '#DBE6D5',
-    4: '#F3DFAE',
-    5: '#E6BE74',
+    1: '#A9B7CB',
+    2: '#BFD0E4',
+    3: '#D3E5F9',
+    4: '#FCD9B8',
+    5: '#F6B987',
   } as Record<1 | 2 | 3 | 4 | 5, string>,
 } as const;
 
 export const gradients = {
-  calm: [colors.sageSoft, colors.cream] as const,
-  hero: [colors.sageLight, colors.blueLight] as const,
-  companion: [colors.sageSoft, colors.cream, '#FBF0D8'] as const,
-  // Deep leaves at dusk: used only where NaVi itself is speaking (welcome, talk panel).
-  dusk: ['#1F3329', '#36553F', '#587A5C'] as const,
+  calm: [colors.skySoft, colors.paper] as const,
+  hero: [colors.skyLight, colors.apricotLight] as const,
+  companion: [colors.skySoft, colors.paper, '#FFF3E6'] as const,
+  /** The companion's picture and the light in the logo. White reads on both ends. */
+  light: ['#0B3E9E', '#2F7FE0'] as const,
+  // Deep blue, used only where NaVi itself is speaking (talk panel).
+  dusk: ['#0B1F4B', '#14479C', '#2C6BC4'] as const,
   // Home background follows the time of day: soft dawn, clear day, warm dusk, quiet night.
-  morning: ['#FBE9C4', '#FBF2DC', colors.cream] as const,
-  afternoon: ['#E1EBDA', '#F2F3E4', colors.cream] as const,
-  evening: ['#F6E0BE', '#EFEBD6', colors.cream] as const,
-  night: ['#CFDCD3', '#E6EBDD', colors.cream] as const,
+  morning: ['#FFE6CC', '#FFF4E8', colors.paper] as const,
+  afternoon: ['#D3E5F9', '#EDF4FC', colors.paper] as const,
+  evening: ['#FBD5B5', '#F3E9EA', colors.paper] as const,
+  night: ['#BDD0EA', '#E1EAF6', colors.paper] as const,
 };
 
 export const spacing = {
@@ -79,12 +81,12 @@ export const radius = {
 } as const;
 
 /**
- * Anek Telugu (Ek Type, open licence): one typeface drawn for both Telugu and English, so a Tenglish or
+ * Baloo Tammudu 2 (Ek Type, open licence), as NaVi Round: one friendly, rounded typeface drawn for both Telugu and English, so a Tenglish or
  * Telugu conversation looks as cared for as an English one. Each weight is its own family; do not set
  * `fontWeight` in screens (Android would thicken the letters twice), pick a variant instead.
  * The files in assets/fonts are made by scripts/prepare-fonts.py.
  */
-export const fonts = { regular: 'AnekNaVi-Regular', semibold: 'AnekNaVi-SemiBold', bold: 'AnekNaVi-Bold' } as const;
+export const fonts = { regular: 'NaViRound-Regular', semibold: 'NaViRound-SemiBold', bold: 'NaViRound-Bold' } as const;
 
 const face = (name: string, weight: '400' | '600' | '700'): TextStyle =>
   // Browsers get a fallback and a weight for the moment before the font arrives.
@@ -107,14 +109,14 @@ export type TypographyVariant = keyof typeof typography;
 
 export const shadows = {
   card: {
-    shadowColor: '#22372C',
+    shadowColor: '#0B1F4B',
     shadowOpacity: 0.06,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },
     elevation: 2,
   },
   raised: {
-    shadowColor: '#22372C',
+    shadowColor: '#0B1F4B',
     shadowOpacity: 0.1,
     shadowRadius: 16,
     shadowOffset: { width: 0, height: 6 },

@@ -7,15 +7,15 @@ type Props = {
   children: ReactNode;
   style?: ViewStyle | ViewStyle[];
   onPress?: () => void;
-  tone?: 'surface' | 'sage' | 'blue' | 'cream';
+  tone?: 'surface' | 'sky' | 'apricot' | 'paper';
   accessibilityLabel?: string;
 };
 
 const toneColors = {
   surface: colors.surface,
-  sage: colors.sageSoft,
-  blue: colors.blueLight,
-  cream: colors.creamDeep,
+  sky: colors.skySoft,
+  apricot: colors.apricotLight,
+  paper: colors.paperDeep,
 };
 
 export function Card({ children, style, onPress, tone = 'surface', accessibilityLabel }: Props) {

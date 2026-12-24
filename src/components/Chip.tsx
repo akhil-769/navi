@@ -21,7 +21,7 @@ export function Chip({ label, selected, onPress }: Props) {
         selected && styles.selected,
         pressed && { opacity: 0.8 },
       ]}>
-      <AppText variant="label" color={selected ? colors.white : colors.forest}>
+      <AppText variant="label" color={selected ? colors.white : colors.ink}>
         {label}
       </AppText>
     </Pressable>
@@ -34,10 +34,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.sageLight,
+    borderColor: colors.skyLight,
     minHeight: 44,
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
-  selected: { backgroundColor: colors.forest, borderColor: colors.forest },
+  selected: { backgroundColor: colors.ink, borderColor: colors.ink },
 });

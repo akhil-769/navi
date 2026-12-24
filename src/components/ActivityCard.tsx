@@ -22,8 +22,8 @@ export function ActivityCard({ text, icon, completed, onToggle, disabled }: Prop
       accessibilityState={{ checked: completed, disabled }}
       accessibilityLabel={text}
       style={({ pressed }) => [styles.card, completed && styles.done, pressed && { opacity: 0.85 }]}>
-      <View style={[styles.iconWrap, completed && { backgroundColor: colors.sageDeep }]}>
-        <Icon name={icon} size={20} color={completed ? colors.white : colors.forest} />
+      <View style={[styles.iconWrap, completed && { backgroundColor: colors.royal }]}>
+        <Icon name={icon} size={20} color={completed ? colors.white : colors.ink} />
       </View>
       <AppText
         style={styles.text}
@@ -48,12 +48,12 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     ...shadows.card,
   },
-  done: { backgroundColor: colors.sageSoft, shadowOpacity: 0, elevation: 0 },
+  done: { backgroundColor: colors.skySoft, shadowOpacity: 0, elevation: 0 },
   iconWrap: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: colors.sageSoft,
+    backgroundColor: colors.skySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -63,9 +63,9 @@ const styles = StyleSheet.create({
     height: 26,
     borderRadius: 13,
     borderWidth: 2,
-    borderColor: colors.sageDeep,
+    borderColor: colors.royal,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkDone: { backgroundColor: colors.sageDeep },
+  checkDone: { backgroundColor: colors.royal },
 });

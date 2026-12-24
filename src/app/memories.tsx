@@ -124,7 +124,7 @@ export default function Memories() {
         </View>
       </Card>
 
-      <Card tone="cream" style={{ marginTop: spacing.md }}>
+      <Card tone="paper" style={{ marginTop: spacing.md }}>
         <AppText variant="caption" color={colors.textMuted}>
           🔒 Never remembered: health, medication, trauma, loss, relationships ending, religion, money,
           or anything about other people&apos;s private lives. Those stay in the conversation only.
@@ -221,7 +221,7 @@ export default function Memories() {
       {items && items.length > 0 && (
         <View style={{ marginTop: spacing.xxl, gap: spacing.sm }}>
           {confirmForget ? (
-            <Card tone="cream" style={{ gap: spacing.md }}>
+            <Card tone="paper" style={{ gap: spacing.md }}>
               <AppText>Forget all {items.length} things? This cannot be undone.</AppText>
               <View style={styles.actions}>
                 <PrimaryButton title="Keep them" variant="secondary" onPress={() => setConfirmForget(false)} style={{ flex: 1 }} />

@@ -52,8 +52,8 @@ export function ChatWelcome({
             disabled={disabled}
             accessibilityRole="button"
             accessibilityLabel={`Say: ${s}`}
-            style={({ pressed }) => [styles.starter, pressed && { backgroundColor: colors.sageSoft }]}>
-            <AppText variant="label" color={colors.forest}>
+            style={({ pressed }) => [styles.starter, pressed && { backgroundColor: colors.skySoft }]}>
+            <AppText variant="label" color={colors.ink}>
               {s}
             </AppText>
           </Pressable>
@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.sageLight,
+    borderColor: colors.skyLight,
     backgroundColor: colors.white,
     minHeight: 44,
     justifyContent: 'center',

@@ -14,6 +14,7 @@ import { clearAppLock } from '@/lib/appLock';
 import { friendlyError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { deleteAccountOnServer } from '@/services/account';
+import { deleteSessionChats } from '@/services/chat';
 import { cancelReminders } from '@/services/notifications';
 import * as profileService from '@/services/profile';
 import type { ChatPrefs, HumorStyle, NotificationPreferences, Profile } from '@/types';
@@ -43,6 +44,7 @@ export interface SessionContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   /** Resolves with needsEmailConfirmation=true when Supabase requires the email to be confirmed first. */
   signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
+  /** Deletes the chats from this login, then logs out. */
   signOut: () => Promise<void>;
   /** Permanently deletes the account and all data, then signs out and clears this phone. */
   deleteAccount: () => Promise<void>;
@@ -143,6 +145,16 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const signOut = useCallback(async () => {
     if (!supabase) return;
+    setNotice(null);
+    // Chats from this login go first, while we are still allowed to delete them. If that fails (for
+    // example offline), the person can still log out, and is told the chats are still there.
+    try {
+      await deleteSessionChats();
+    } catch {
+      setNotice(
+        "You're logged out, but we couldn't delete this session's chats. Log in again and delete them in Companion › Conversations.",
+      );
+    }
     // Reminders belong to this person, so they stop when they log out of this phone.
     await Promise.all([
       cancelReminders().catch(() => undefined),

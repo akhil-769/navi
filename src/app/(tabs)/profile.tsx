@@ -193,6 +193,9 @@ export default function Profile() {
           onPress={onSignOut}
           loading={signingOut}
         />
+        <AppText variant="caption" color={colors.textMuted} center>
+          Logging out permanently deletes your chats since you last logged in. Check-ins and memories stay.
+        </AppText>
         <PrimaryButton
           title="Delete account"
           variant="danger"

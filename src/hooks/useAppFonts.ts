@@ -3,9 +3,9 @@ import { Platform } from 'react-native';
 
 import { fonts } from '@/constants/theme';
 
-import regular from '../../assets/fonts/AnekNaVi-Regular.ttf';
-import semibold from '../../assets/fonts/AnekNaVi-SemiBold.ttf';
-import bold from '../../assets/fonts/AnekNaVi-Bold.ttf';
+import regular from '../../assets/fonts/NaViRound-Regular.ttf';
+import semibold from '../../assets/fonts/NaViRound-SemiBold.ttf';
+import bold from '../../assets/fonts/NaViRound-Bold.ttf';
 
 /**
  * Loads the app's typeface. Returns true when the app may be drawn: in a browser at once (text shows

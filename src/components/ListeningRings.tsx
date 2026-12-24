@@ -14,7 +14,7 @@ export function ListeningRings({
   size,
   rings = 3,
   gap = 28,
-  color = colors.sage,
+  color = colors.sky,
   strength = 0.5,
   children,
 }: {

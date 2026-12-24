@@ -15,7 +15,7 @@ type Props = {
 };
 
 export function SettingsRow({ icon, label, value, onPress, right, destructive }: Props) {
-  const tint = destructive ? colors.danger : colors.forest;
+  const tint = destructive ? colors.danger : colors.ink;
   const content = (
     <>
       <Icon name={icon} size={20} color={tint} />

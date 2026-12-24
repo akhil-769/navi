@@ -115,7 +115,7 @@ export function ReportSheet({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(31,58,46,0.35)' },
+  backdrop: { flex: 1, backgroundColor: 'rgba(11,31,75,0.35)' },
   sheet: {
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,

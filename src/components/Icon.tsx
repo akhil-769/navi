@@ -12,6 +12,6 @@ type Props = {
   color?: string;
 };
 
-export function Icon({ name, size = 22, color = colors.forest }: Props) {
+export function Icon({ name, size = 22, color = colors.ink }: Props) {
   return <Ionicons name={name as IconName} size={size} color={color} />;
 }

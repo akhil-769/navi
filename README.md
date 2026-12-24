@@ -52,6 +52,7 @@ The sections below explain the same steps if you prefer to do them by hand.
 | 13 | 🧭 Companion understands people of every adult age (18–24, 25–39, 40–59, 60+) and occupation, guided by research on what helps (see [docs/RESEARCH.md](docs/RESEARCH.md)); chat starters, daily steps and jokes that fit each life stage; patient, clear replies for older adults; friendlier, more jovial voice with stronger listening; new 💞 Caring Partner style (warm, never romantic) | ✅ Done |
 | 14 | 🗣️ Telugu-first personality (Telugu script, Tenglish, Telangana slang, Hyderabadi Dakhni, Hindi) with human-tone rules and 66 retrieved dataset examples with tone settings (script, slang, roasting, mild swearing), situation-aware examples, no repeated openings, inside jokes in memory; 🎙️ voice typing in chat; 🫶 consented voice mood check-in (on-phone baseline, one gentle question a day, you choose and confirm, optional history); before/after evaluation script. See [docs/PERSONALITY.md](docs/PERSONALITY.md) | ✅ Done |
 | 15 | 🌿 New look in warm cream and sage, one typeface for Telugu and English, and a full landing page on the website built with [Magic UI](https://github.com/magicuidesign/magicui) components (MIT). The page is web only: `src/components/site`, styled with Tailwind; the phone app keeps its own welcome screen | ✅ Done |
+| 16 | The NaVi logo everywhere (vector originals in `assets/brand`), colours taken from it, a website that opens on the two-hands artwork, one rounded typeface for Telugu and English (Baloo Tammudu 2) with handwriting for unspoken thoughts (Kalam). Logging out now permanently deletes the chats from that login | ✅ Done |
 
 > Accounts, profiles, mood check-ins, daily activities and AI conversations are saved in Supabase.
 > Activity ticks also work offline and sync later. Morning and evening reminders are scheduled on the phone, and
@@ -277,7 +278,7 @@ supabase/
   functions/companion-chat/  Secure AI chat server function
   functions/delete-account/  Permanent account deletion server function
 scripts/db-tests/ Local security tests for the database rules
-scripts/make-icons.py  Regenerates the app icons and splash image in assets/
+scripts/make-icons.js  Redraws the app icons and splash image from the logo in assets/brand
 eas.json          APK / Play Store build profiles (Expo Build)
 TESTING.md        Checklist for testing on a real Android phone
 SECURITY.md       What protects users' data and wellbeing, and settings to keep on

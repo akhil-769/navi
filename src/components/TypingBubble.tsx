@@ -56,5 +56,5 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.border,
   },
-  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.sage },
+  dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.sky },
 });

@@ -26,8 +26,8 @@ export function Conversation() {
               aria-pressed={i === picked}
               onClick={() => setPicked(i)}
               className={cn(
-                'min-h-12 rounded-full border border-sage-deep/45 px-5 font-strong text-base transition-colors duration-200 hover:bg-mist',
-                i === picked && 'border-leaf bg-leaf text-cream hover:bg-leaf',
+                'min-h-12 rounded-full bg-white border border-royal/45 px-5 font-strong text-base transition-colors duration-200 hover:bg-mist',
+                i === picked && 'border-ink bg-ink text-white hover:bg-ink',
               )}>
               {e.label}
             </button>
@@ -39,16 +39,16 @@ export function Conversation() {
         <div aria-live="polite" className="flex flex-1 flex-col justify-center">
           <AnimatedList key={id} delay={650} className="flex-col-reverse gap-5">
             <div className="flex justify-end">
-              <p lang={lang} className="max-w-[85%] rounded-3xl rounded-br-md bg-leaf px-6 py-4 text-cream">
+              <p lang={lang} className="max-w-[85%] rounded-3xl rounded-br-md bg-ink px-6 py-4 text-paper">
                 {said}
               </p>
             </div>
-            <p lang={lang} className="max-w-[92%] rounded-3xl rounded-bl-md bg-cream px-6 py-5 text-[1.2rem] leading-relaxed">
+            <p lang={lang} className="max-w-[92%] rounded-3xl rounded-bl-md bg-paper px-6 py-5 text-[1.2rem] leading-relaxed">
               {reply}
             </p>
           </AnimatedList>
         </div>
-        <p className="mt-6 text-[0.95rem] text-[#3f5246]">
+        <p className="mt-6 text-[0.95rem] text-[#3b4a6b]">
           Written examples from the set that guides NaVi’s tone. In the app, an AI writes each reply, so yours will be
           different and can sometimes be wrong.
         </p>

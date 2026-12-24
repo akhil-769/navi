@@ -96,7 +96,7 @@ export default function Home() {
             <AppText variant="title" color={colors.white}>
               Talk to {companion}
             </AppText>
-            <AppText color={colors.sageLight} style={{ marginTop: spacing.xs }}>
+            <AppText color={colors.skyLight} style={{ marginTop: spacing.xs }}>
               Whatever is on your mind, I&apos;m listening.
             </AppText>
           </View>
@@ -109,14 +109,14 @@ export default function Home() {
           accessibilityRole="button"
           accessibilityLabel={`Talk out loud with ${companion}`}
           style={({ pressed }) => [styles.voiceButton, pressed && { opacity: 0.85 }]}>
-          <Icon name="mic-outline" size={20} color={colors.forest} />
+          <Icon name="mic-outline" size={20} color={colors.ink} />
           <AppText variant="label">Talk out loud</AppText>
         </Pressable>
       </View>
 
       {/* 🌿 Memory Lane, in the first week of a new month */}
       {new Date().getDate() <= 7 && (
-        <Card tone="cream" style={{ marginTop: spacing.lg }} onPress={() => router.push('/memory-lane')} accessibilityLabel="Open Memory Lane">
+        <Card tone="paper" style={{ marginTop: spacing.lg }} onPress={() => router.push('/memory-lane')} accessibilityLabel="Open Memory Lane">
           <View style={styles.row}>
             <AppText style={styles.bigEmoji} accessible={false}>
               🌿
@@ -152,10 +152,10 @@ export default function Home() {
           accessibilityRole="button"
           accessibilityLabel="Ask for another joke"
           style={({ pressed }) => [styles.jokeButton, pressed && { opacity: 0.6 }]}>
-          <AppText variant="label" color={colors.forest}>
+          <AppText variant="label" color={colors.ink}>
             Another one 😄
           </AppText>
-          <Icon name="chevron-forward" size={16} color={colors.forest} />
+          <Icon name="chevron-forward" size={16} color={colors.ink} />
         </Pressable>
       </View>
 
@@ -193,7 +193,7 @@ export default function Home() {
         ) : mood.status === 'error' ? (
           <>
             <AppText color={colors.textMuted}>{mood.error}</AppText>
-            <AppText variant="label" color={colors.sageDeep} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
+            <AppText variant="label" color={colors.royal} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
               Try again
             </AppText>
           </>
@@ -235,7 +235,7 @@ export default function Home() {
 
       {/* 📊 Weekly Reflection */}
       <Section emoji="📊" title="Weekly Reflection" />
-      <Card tone="cream">
+      <Card tone="paper">
         {reflectionText ? (
           <FadeIn>
             <AppText>{reflectionText}</AppText>

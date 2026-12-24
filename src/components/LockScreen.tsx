@@ -30,6 +30,9 @@ export function LockScreen() {
       <View style={styles.actions}>
         <PrimaryButton title="Unlock" icon="lock-open-outline" onPress={() => void unlock()} />
         <PrimaryButton title="Log out instead" variant="ghost" onPress={signOut} />
+        <AppText variant="caption" color={colors.textMuted} center>
+          Logging out permanently deletes your chats since you last logged in.
+        </AppText>
       </View>
     </View>
   );

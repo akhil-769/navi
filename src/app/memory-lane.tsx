@@ -117,7 +117,7 @@ export default function MemoryLane() {
           )}
 
           {lane.answers.length > 0 && (
-            <Card tone="cream" style={{ marginTop: spacing.lg, gap: spacing.md }}>
+            <Card tone="paper" style={{ marginTop: spacing.lg, gap: spacing.md }}>
               <AppText variant="label" color={colors.textMuted}>
                 ✍️ In your own words
               </AppText>
@@ -151,7 +151,7 @@ function MonthButton(props: { icon: string; label: string; disabled: boolean; on
       accessibilityLabel={props.label}
       accessibilityState={{ disabled: props.disabled }}
       style={[styles.monthButton, props.disabled && { opacity: 0.3 }]}>
-      <Icon name={props.icon} size={22} color={colors.forest} />
+      <Icon name={props.icon} size={22} color={colors.ink} />
     </Pressable>
   );
 }

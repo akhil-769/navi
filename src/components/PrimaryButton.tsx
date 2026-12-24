@@ -18,9 +18,9 @@ type Props = {
 };
 
 const palette: Record<Variant, { bg: string; fg: string; border: string }> = {
-  primary: { bg: colors.forest, fg: colors.white, border: colors.forest },
-  secondary: { bg: colors.white, fg: colors.forest, border: colors.border },
-  ghost: { bg: 'transparent', fg: colors.forest, border: 'transparent' },
+  primary: { bg: colors.ink, fg: colors.white, border: colors.ink },
+  secondary: { bg: colors.white, fg: colors.ink, border: colors.border },
+  ghost: { bg: 'transparent', fg: colors.ink, border: 'transparent' },
   danger: { bg: colors.dangerLight, fg: colors.danger, border: colors.dangerLight },
 };
 

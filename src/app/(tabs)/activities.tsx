@@ -79,7 +79,7 @@ export default function Activities() {
             ))}
           </View>
 
-          <Card tone="sage" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open calm toys">
+          <Card tone="sky" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open calm toys">
             <View style={styles.progressHeader}>
               <View style={{ flex: 1 }}>
                 <AppText variant="bodyStrong">🫧 Need a little break?</AppText>
@@ -98,8 +98,8 @@ export default function Activities() {
 
 const styles = StyleSheet.create({
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.sageLight, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.sageDeep, borderRadius: radius.pill },
+  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.skyLight, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.royal, borderRadius: radius.pill },
   list: { gap: spacing.md, marginTop: spacing.xl },
   syncNote: {
     flexDirection: 'row',
@@ -108,6 +108,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
     padding: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: colors.creamDeep,
+    backgroundColor: colors.paperDeep,
   },
 });

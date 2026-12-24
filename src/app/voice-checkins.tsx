@@ -93,7 +93,7 @@ export default function VoiceCheckIns() {
         </View>
       </Card>
 
-      <Card tone="cream" style={{ marginTop: spacing.md, gap: spacing.xs }}>
+      <Card tone="paper" style={{ marginTop: spacing.md, gap: spacing.xs }}>
         <AppText variant="caption" color={colors.textMuted}>
           🔒 No audio is recorded or kept. Only a few numbers (like words per minute) are worked out while you
           speak, and your usual numbers stay on this phone.
@@ -168,7 +168,7 @@ export default function VoiceCheckIns() {
             );
           })}
           {confirmAll ? (
-            <Card tone="cream" style={{ gap: spacing.sm }}>
+            <Card tone="paper" style={{ gap: spacing.sm }}>
               <AppText>Delete all saved check-ins? This can&apos;t be undone.</AppText>
               <PrimaryButton
                 title="Delete all"

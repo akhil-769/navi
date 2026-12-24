@@ -27,7 +27,7 @@ export default function TabLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.forest,
+        tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.textFaint,
         tabBarLabelStyle: { ...typography.label, fontSize: width < 360 ? 11 : 12, lineHeight: 16 },
         tabBarItemStyle: { paddingHorizontal: 0 },

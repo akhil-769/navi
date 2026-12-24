@@ -26,7 +26,7 @@ export function SetupRequired() {
         <AppText>2. Fill in your Supabase project URL and publishable key</AppText>
         <AppText>3. Restart the app with: npx expo start --clear</AppText>
         <View style={styles.code}>
-          <AppText variant="caption" color={colors.forest}>
+          <AppText variant="caption" color={colors.ink}>
             EXPO_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co{'\n'}
             EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_…
           </AppText>
@@ -41,5 +41,5 @@ export function SetupRequired() {
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'flex-start', marginTop: spacing.xl, marginBottom: spacing.xl },
-  code: { backgroundColor: colors.sageSoft, borderRadius: radius.sm, padding: spacing.md },
+  code: { backgroundColor: colors.skySoft, borderRadius: radius.sm, padding: spacing.md },
 });
