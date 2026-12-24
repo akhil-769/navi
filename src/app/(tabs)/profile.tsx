@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { AppText } from '@/components/AppText';
 import { ChoiceChips } from '@/components/ChoiceChips';
 import { Card } from '@/components/Card';
@@ -225,11 +226,9 @@ function ToggleRow({ label, note, value, onChange }: { label: string; note: stri
           {note}
         </AppText>
       </View>
-      <Switch
+      <AppSwitch
         value={value}
         onValueChange={onChange}
-        trackColor={{ true: colors.sage, false: colors.border }}
-        thumbColor={colors.white}
         accessibilityLabel={label}
       />
     </View>

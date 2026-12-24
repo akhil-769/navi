@@ -10,6 +10,7 @@ import {
   StyleSheet,
   TextInput,
   View,
+  useWindowDimensions,
   type TextInputKeyPressEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -20,7 +21,6 @@ import { ChatWelcome } from '@/components/ChatWelcome';
 import { CHECKIN_OPTIONS, CheckInSheet, CheckInSuggestion } from '@/components/MoodCheckIn';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { CrisisCard } from '@/components/CrisisCard';
-import { FloatingBlobs } from '@/components/FloatingBlobs';
 import { RememberedNote } from '@/components/RememberedNote';
 import { ReportSheet } from '@/components/ReportSheet';
 import { Icon } from '@/components/Icon';
@@ -227,6 +227,7 @@ export default function Companion() {
     if (params.c && params.c !== 'new') router.setParams({ c: 'new' });
   }
 
+  const { width } = useWindowDimensions();
   const trimmed = draft.trim();
   const tooLong = trimmed.length > config.maxMessageLength;
   const canSend = !!trimmed && !tooLong && !sending && loadState === 'ready';
@@ -234,15 +235,14 @@ export default function Companion() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <LinearGradient colors={gradients.companion} style={StyleSheet.absoluteFill} />
-      <FloatingBlobs opacity={0.16} />
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingHorizontal: Math.max(spacing.xl, (width - MAX_CHAT) / 2 + spacing.lg) }]}>
         <View style={styles.who}>
           <CompanionAvatar name={companion} size={38} breathing={sending} />
           <View style={styles.flex}>
             <AppText variant="heading" numberOfLines={1}>
               {companion}
             </AppText>
-            <AppText variant="caption" color={colors.textMuted}>
+            <AppText variant="caption" color={colors.textMuted} numberOfLines={1}>
               {STYLE_CAPTION[companionStyle]}
             </AppText>
           </View>
@@ -259,7 +259,7 @@ export default function Companion() {
         </View>
       </View>
 
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={[styles.flex, styles.column]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {loadState === 'loading' ? (
           <LoadingState message="Opening your conversation…" />
         ) : loadState === 'error' ? (
@@ -373,9 +373,10 @@ export default function Companion() {
             value={draft}
             onChangeText={setDraft}
             onKeyPress={onKeyPress}
-            placeholder={Platform.OS === 'web' ? 'Type a message… (Enter to send)' : 'Type a message…'}
+            placeholder={Platform.OS === 'web' && width >= 600 ? 'Type a message… (Enter to send)' : 'Type a message…'}
             placeholderTextColor={colors.textFaint}
             multiline
+            {...webRows(draft, width)}
             style={styles.input}
             accessibilityLabel="Message"
           />
@@ -423,6 +424,17 @@ export default function Companion() {
   );
 }
 
+/** Widest the conversation gets on tablets and computers. */
+const MAX_CHAT = 720;
+
+/** Browsers do not grow the message box by themselves: one line at first, up to five as the message gets longer. */
+function webRows(text: string, width: number): object | null {
+  if (Platform.OS !== 'web') return null;
+  const perLine = Math.max(16, Math.floor((Math.min(width, MAX_CHAT) - 180) / 8.5));
+  const lines = text.split('\n').reduce((n, l) => n + Math.max(1, Math.ceil(l.length / perLine)), 0);
+  return { rows: Math.min(5, lines) };
+}
+
 function ActivityChip({
   emoji,
   label,
@@ -460,12 +472,12 @@ function HeaderButton({ icon, label, onPress }: { icon: string; label: string; o
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
+  column: { width: '100%', maxWidth: MAX_CHAT, alignSelf: 'center' },
   centerPad: { flex: 1, justifyContent: 'center', padding: spacing.xl },
   header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: spacing.xl,
     paddingVertical: spacing.md,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: colors.border,
@@ -524,7 +536,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.9)',
     borderWidth: 1,
@@ -533,5 +545,5 @@ const styles = StyleSheet.create({
   activityPressed: { backgroundColor: colors.sageLight, transform: [{ scale: 0.96 }] },
   activityEmoji: { fontSize: 16, lineHeight: 20 },
   limit: { marginHorizontal: spacing.xl, marginTop: spacing.xs },
-  note: { marginVertical: spacing.sm },
+  note: { marginVertical: spacing.sm, marginHorizontal: spacing.xl },
 });

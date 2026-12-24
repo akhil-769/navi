@@ -98,8 +98,8 @@ export default function Activities() {
 
 const styles = StyleSheet.create({
   progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
-  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.sageSoft, overflow: 'hidden' },
-  fill: { height: '100%', backgroundColor: colors.sage, borderRadius: radius.pill },
+  track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.sageLight, overflow: 'hidden' },
+  fill: { height: '100%', backgroundColor: colors.sageDeep, borderRadius: radius.pill },
   list: { gap: spacing.md, marginTop: spacing.xl },
   syncNote: {
     flexDirection: 'row',

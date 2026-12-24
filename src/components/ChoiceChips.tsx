@@ -33,7 +33,8 @@ export function ChoiceChips<T extends string | number>({ label, options, value, 
               onPress={() => onChange(selected ? null : o.value)}
               accessibilityRole="radio"
               accessibilityLabel={label ? `${label}: ${o.label}` : o.label}
-              accessibilityState={{ selected, disabled }}
+              aria-checked={selected}
+              accessibilityState={{ checked: selected, disabled }}
               style={({ pressed }) => [styles.chip, selected && styles.selected, pressed && { opacity: 0.8 }]}>
               <AppText variant="label" color={selected ? colors.white : colors.forest}>
                 {o.label}

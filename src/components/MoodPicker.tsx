@@ -24,12 +24,13 @@ export function MoodPicker({ value, onChange, disabled }: Props) {
             onPress={() => onChange(m.score)}
             accessibilityRole="radio"
             accessibilityLabel={m.label}
-            accessibilityState={{ selected, disabled }}
+            aria-checked={selected}
+            accessibilityState={{ checked: selected, disabled }}
             style={({ pressed }) => [styles.item, pressed && { opacity: 0.8 }]}>
             <View
               style={[
                 styles.bubble,
-                { backgroundColor: selected ? colors.mood[m.score] : colors.white },
+                { backgroundColor: selected ? colors.mood[m.score] : `${colors.mood[m.score]}40` },
                 selected && styles.bubbleSelected,
               ]}>
               <AppText style={styles.emoji} accessible={false}>
@@ -59,10 +60,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
+    borderWidth: 2,
+    borderColor: 'transparent',
   },
-  bubbleSelected: { borderColor: colors.forest, borderWidth: 2 },
+  bubbleSelected: { borderColor: colors.forest },
   emoji: { fontSize: 26, lineHeight: 32 },
-  label: { fontSize: 12, lineHeight: 15 },
+  label: { fontSize: 13, lineHeight: 17 },
 });

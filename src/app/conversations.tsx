@@ -7,7 +7,7 @@ import { AppText } from '@/components/AppText';
 import { Icon } from '@/components/Icon';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
-import { colors, MIN_TOUCH, radius, shadows, spacing } from '@/constants/theme';
+import { colors, MAX_CONTENT, MIN_TOUCH, radius, shadows, spacing } from '@/constants/theme';
 import { friendlyError } from '@/lib/errors';
 import { useSession } from '@/providers/SessionProvider';
 import { deleteConversation, listConversations } from '@/services/chat';
@@ -130,7 +130,7 @@ export default function Conversations() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   pad: { padding: spacing.xl },
-  list: { padding: spacing.xl, gap: spacing.md },
+  list: { padding: spacing.xl, gap: spacing.md, width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

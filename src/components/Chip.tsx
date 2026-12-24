@@ -14,6 +14,7 @@ export function Chip({ label, selected, onPress }: Props) {
     <Pressable
       onPress={onPress}
       accessibilityRole="checkbox"
+      aria-checked={selected}
       accessibilityState={{ checked: selected }}
       style={({ pressed }) => [
         styles.chip,
@@ -33,7 +34,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.sageLight,
+    minHeight: 44,
+    justifyContent: 'center',
     backgroundColor: colors.white,
   },
   selected: { backgroundColor: colors.forest, borderColor: colors.forest },

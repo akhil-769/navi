@@ -3,8 +3,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { FloatingBlobs } from '@/components/FloatingBlobs';
-import { colors, gradients, spacing } from '@/constants/theme';
+import { colors, gradients, MAX_CONTENT, spacing } from '@/constants/theme';
 
 type Props = {
   children: ReactNode;
@@ -31,13 +30,13 @@ export function Screen({
 }: Props) {
   const inner = scroll ? (
     <ScrollView
-      contentContainerStyle={[padded && styles.padded, styles.scrollContent, contentStyle]}
+      contentContainerStyle={[styles.column, padded && styles.padded, styles.scrollContent, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       {children}
     </ScrollView>
   ) : (
-    <View style={[styles.flex, padded && styles.padded, contentStyle]}>{children}</View>
+    <View style={[styles.flex, styles.column, padded && styles.padded, contentStyle]}>{children}</View>
   );
 
   const body = keyboard ? (
@@ -53,10 +52,7 @@ export function Screen({
   return (
     <View style={styles.root}>
       {gradient && (
-        <>
-          <LinearGradient colors={gradients[gradient]} style={StyleSheet.absoluteFill} />
-          <FloatingBlobs />
-        </>
+        <LinearGradient colors={gradients[gradient]} style={StyleSheet.absoluteFill} />
       )}
       <SafeAreaView style={styles.flex} edges={edges}>
         {body}
@@ -68,6 +64,7 @@ export function Screen({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
+  column: { width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   padded: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg },
   scrollContent: { paddingBottom: spacing.xxxl, flexGrow: 1 },
 });

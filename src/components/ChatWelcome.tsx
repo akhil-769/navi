@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
+import { ListeningRings } from '@/components/ListeningRings';
 import { COMPANION_WELCOME, startersFor } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
 import type { CompanionStyle, Profession } from '@/types';
@@ -31,14 +32,16 @@ export function ChatWelcome({
 }) {
   return (
     <View style={styles.wrap}>
-      <CompanionAvatar name={companion} size={64} breathing />
-      <AppText variant="heading" center style={{ marginTop: spacing.md }}>
+      <ListeningRings size={60} rings={3} gap={13}>
+        <CompanionAvatar name={companion} size={60} breathing />
+      </ListeningRings>
+      <AppText variant="title" center style={{ marginTop: 13 * 3 + spacing.md }}>
         {firstName ? `Hi ${firstName}, I'm ${companion}.` : `Hi, I'm ${companion}.`}
       </AppText>
       <AppText color={colors.textMuted} center style={styles.welcome}>
         {COMPANION_WELCOME[companionStyle]}
       </AppText>
-      <AppText variant="label" color={colors.textMuted} style={{ marginTop: spacing.xl }}>
+      <AppText variant="label" color={colors.textMuted} style={{ marginTop: spacing.lg }}>
         Not sure where to start?
       </AppText>
       <View style={styles.starters}>
@@ -61,7 +64,7 @@ export function ChatWelcome({
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.xl },
+  wrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: 13 * 3, paddingBottom: spacing.xs },
   welcome: { marginTop: spacing.sm, maxWidth: 320 },
   starters: {
     flexDirection: 'row',
@@ -76,9 +79,9 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm + 2,
     borderRadius: radius.pill,
     borderWidth: 1,
-    borderColor: colors.sage,
+    borderColor: colors.sageLight,
     backgroundColor: colors.white,
-    minHeight: 40,
+    minHeight: 44,
     justifyContent: 'center',
   },
 });

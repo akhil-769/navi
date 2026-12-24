@@ -48,6 +48,18 @@ function nearToday(date: string, maxDaysBack: number): boolean {
   return t <= today + DAY_MS && t >= today - maxDaysBack * DAY_MS;
 }
 
+/**
+ * Some models (gpt-oss, Qwen 3) think silently before answering, and that thinking uses up the reply's
+ * token limit: with a small limit nothing is left for the answer. Give those room
+ * to think, and ask gpt-oss to keep it short (which is also faster). Other models may reject that setting,
+ * so it is not sent.
+ */
+function modelOptions(model: string, maxTokens: number): Record<string, unknown> {
+  if (/gpt-oss/i.test(model)) return { reasoning_effort: 'low', max_tokens: maxTokens + 500 };
+  if (/qwen-?3/i.test(model)) return { max_tokens: maxTokens + 1000 };
+  return { max_tokens: maxTokens };
+}
+
 async function callAI(messages: { role: string; content: string }[], maxTokens: number, temperature: number): Promise<string> {
   const apiKey = Deno.env.get('AI_API_KEY');
   const baseUrl = (Deno.env.get('AI_BASE_URL') ?? '').replace(/\/+$/, '');
@@ -59,7 +71,7 @@ async function callAI(messages: { role: string; content: string }[], maxTokens: 
     const res = await fetch(`${baseUrl}/chat/completions`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ model, messages, max_tokens: maxTokens, temperature }),
+      body: JSON.stringify({ model, messages, ...modelOptions(model, maxTokens), temperature }),
       signal: controller.signal,
     });
     if (!res.ok) {

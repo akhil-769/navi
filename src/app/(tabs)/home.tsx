@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useRouter } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -7,10 +8,11 @@ import { Card } from '@/components/Card';
 import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { FadeIn } from '@/components/FadeIn';
 import { Icon } from '@/components/Icon';
+import { ListeningRings } from '@/components/ListeningRings';
 import { Screen } from '@/components/Screen';
 import { LoadingState } from '@/components/StateViews';
 import { DAILY_MESSAGES, DEFAULT_COMPANION_NAME, FALLBACK_JOKES, MOOD_SCORE_DISCLAIMER, MOODS } from '@/constants/content';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, gradients, MIN_TOUCH, radius, spacing } from '@/constants/theme';
 import { dayPart, formatLongDate, greetingQuestion, hashString, timeOfDayGreeting, weekStartKey } from '@/lib/dates';
 import { monthRange } from '@/lib/memoryLane';
 import { weeklyReflection } from '@/lib/reflection';
@@ -83,27 +85,34 @@ export default function Home() {
       </AppText>
 
       {/* Talk to the companion */}
-      <Card
-        tone="blue"
-        style={styles.talkCard}
-        onPress={() => router.navigate('/companion')}
-        accessibilityLabel={`Talk to ${companion}`}>
-        <CompanionAvatar name={companion} size={52} breathing />
-        <View style={{ flex: 1 }}>
-          <AppText variant="bodyStrong">Talk to {companion}</AppText>
-          <AppText variant="caption" color={colors.textMuted}>
-            Whatever is on your mind, I&apos;m listening.
-          </AppText>
-        </View>
+      <View style={styles.talk}>
+        <LinearGradient colors={gradients.dusk} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Pressable
+          onPress={() => router.navigate('/companion')}
+          accessibilityRole="button"
+          accessibilityLabel={`Talk to ${companion}`}
+          style={({ pressed }) => [styles.talkMain, pressed && { opacity: 0.85 }]}>
+          <View style={{ flex: 1 }}>
+            <AppText variant="title" color={colors.white}>
+              Talk to {companion}
+            </AppText>
+            <AppText color={colors.sageLight} style={{ marginTop: spacing.xs }}>
+              Whatever is on your mind, I&apos;m listening.
+            </AppText>
+          </View>
+          <ListeningRings size={64} rings={4} gap={20} color={colors.white} strength={0.4}>
+            <CompanionAvatar name={companion} size={64} breathing />
+          </ListeningRings>
+        </Pressable>
         <Pressable
           onPress={() => router.push('/voice')}
           accessibilityRole="button"
           accessibilityLabel={`Talk out loud with ${companion}`}
-          hitSlop={8}
-          style={styles.micButton}>
-          <Icon name="mic-outline" size={22} color={colors.forest} />
+          style={({ pressed }) => [styles.voiceButton, pressed && { opacity: 0.85 }]}>
+          <Icon name="mic-outline" size={20} color={colors.forest} />
+          <AppText variant="label">Talk out loud</AppText>
         </Pressable>
-      </Card>
+      </View>
 
       {/* 🌿 Memory Lane, in the first week of a new month */}
       {new Date().getDate() <= 7 && (
@@ -123,13 +132,17 @@ export default function Home() {
         </Card>
       )}
 
-      {/* 🌱 Today's Growth */}
-      {/* 😂 Joke of the day */}
+      {/* 😂 Joke of the day: set straight on the page, like a note, so it does not compete with the panels */}
       <Section emoji="😂" title="Joke of the Day" />
-      <Card tone="sage">
+      <View>
         {jokeText ? (
           <FadeIn>
             <AppText style={styles.joke}>{jokeText}</AppText>
+            {!joke?.text && (
+              <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.xs }}>
+                From NaVi&apos;s own joke book.
+              </AppText>
+            )}
           </FadeIn>
         ) : (
           <AppText color={colors.textMuted}>{companion} is thinking of something funny…</AppText>
@@ -144,7 +157,7 @@ export default function Home() {
           </AppText>
           <Icon name="chevron-forward" size={16} color={colors.forest} />
         </Pressable>
-      </Card>
+      </View>
 
       <Section emoji="🌱" title="Today's Growth" onPress={() => router.navigate('/activities')} />
       <Card onPress={() => router.navigate('/activities')} accessibilityLabel="Open today's growth">
@@ -159,7 +172,7 @@ export default function Home() {
               <Icon
                 name={a.completed ? 'checkmark-circle' : 'ellipse-outline'}
                 size={20}
-                color={a.completed ? colors.success : colors.sage}
+                color={a.completed ? colors.success : colors.control}
               />
               <AppText style={{ flex: 1 }} color={a.completed ? colors.textMuted : colors.text}>
                 {a.text}
@@ -180,7 +193,7 @@ export default function Home() {
         ) : mood.status === 'error' ? (
           <>
             <AppText color={colors.textMuted}>{mood.error}</AppText>
-            <AppText variant="label" color={colors.sage} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
+            <AppText variant="label" color={colors.sageDeep} onPress={mood.refresh} style={{ marginTop: spacing.sm }}>
               Try again
             </AppText>
           </>
@@ -270,22 +283,26 @@ function Section({ emoji, title, onPress }: { emoji: string; title: string; onPr
 }
 
 const styles = StyleSheet.create({
-  joke: { fontSize: 17, lineHeight: 25 },
-  jokeButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.md, alignSelf: 'flex-start', minHeight: 32 },
-  micButton: {
-    width: 44,
-    height: 44,
+  joke: { fontSize: 20, lineHeight: 29 },
+  jokeButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs, alignSelf: 'flex-start', minHeight: MIN_TOUCH },
+  talk: { borderRadius: radius.xl, overflow: 'hidden', marginTop: spacing.xl, padding: spacing.xl },
+  talkMain: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl },
+  voiceButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.sm,
+    marginTop: spacing.xl,
+    minHeight: MIN_TOUCH,
+    paddingHorizontal: spacing.lg,
     borderRadius: radius.pill,
     backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
-  talkCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xl },
   section: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: spacing.xl,
+    marginTop: spacing.xxl,
     marginBottom: spacing.sm,
     minHeight: 32,
   },
@@ -303,5 +320,5 @@ const styles = StyleSheet.create({
   day: { alignItems: 'center', gap: spacing.xxs, flex: 1 },
   dayEmoji: { fontSize: 18, lineHeight: 24 },
   emptyDot: { width: 10, height: 10, marginVertical: 7, borderRadius: radius.pill, backgroundColor: colors.border },
-  dayLabel: { fontSize: 11, lineHeight: 14 },
+  dayLabel: { fontSize: 13, lineHeight: 17 },
 });

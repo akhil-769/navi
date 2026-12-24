@@ -1,11 +1,12 @@
 import { Tabs } from 'expo-router';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/Icon';
 import { useReminderSync } from '@/hooks/useReminderSync';
 import { ActivitiesProvider } from '@/providers/ActivitiesProvider';
 import { MoodProvider } from '@/providers/MoodProvider';
-import { colors, typography } from '@/constants/theme';
+import { colors, MAX_CONTENT, typography } from '@/constants/theme';
 
 const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
   { name: 'home', title: 'Home', icon: 'home-outline', iconActive: 'home' },
@@ -17,6 +18,7 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   useReminderSync();
   // Mood and activity data are shared by several tabs, and cleared when the user logs out.
   return (
@@ -27,13 +29,16 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.forest,
         tabBarInactiveTintColor: colors.textFaint,
-        tabBarLabelStyle: { fontFamily: typography.label.fontFamily, fontSize: 11, fontWeight: '600' },
+        tabBarLabelStyle: { ...typography.label, fontSize: width < 360 ? 11 : 12, lineHeight: 16 },
+        tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarStyle: {
           backgroundColor: colors.white,
           borderTopColor: colors.border,
           // Explicit height so labels are never clipped; includes the system gesture-bar inset.
-          height: 64 + insets.bottom,
+          height: 70 + insets.bottom,
           paddingTop: 6,
+          // On wide screens the tabs line up with the content instead of stretching edge to edge.
+          paddingHorizontal: Math.max(0, (width - MAX_CONTENT) / 2),
           paddingBottom: 8 + insets.bottom,
         },
         tabBarHideOnKeyboard: true,

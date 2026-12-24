@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { AppText } from '@/components/AppText';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { TextField } from '@/components/TextField';
@@ -120,11 +121,9 @@ export function CheckInSheet({
         <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
           {t.save}
         </AppText>
-        <Switch
+        <AppSwitch
           value={save}
           onValueChange={setSave}
-          trackColor={{ true: colors.sage, false: colors.border }}
-          thumbColor={colors.white}
           accessibilityLabel={t.save}
         />
       </View>

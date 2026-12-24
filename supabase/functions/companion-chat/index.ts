@@ -165,6 +165,18 @@ function visibleSoFar(raw: string): string {
 
 type ChatTurn = { role: string; content: string };
 
+/**
+ * Some models (gpt-oss, Qwen 3) think silently before answering, and that thinking uses up the reply's
+ * token limit: with a small limit nothing is left for the answer. Give those room
+ * to think, and ask gpt-oss to keep it short (which is also faster). Other models may reject that setting,
+ * so it is not sent.
+ */
+function modelOptions(model: string, maxTokens: number): Record<string, unknown> {
+  if (/gpt-oss/i.test(model)) return { reasoning_effort: 'low', max_tokens: maxTokens + 500 };
+  if (/qwen-?3/i.test(model)) return { max_tokens: maxTokens + 1000 };
+  return { max_tokens: maxTokens };
+}
+
 /** Starts a chat-completions request and returns once the provider has accepted it. */
 async function startAI(
   messages: ChatTurn[],
@@ -187,7 +199,7 @@ async function startAI(
       body: JSON.stringify({
         model,
         messages,
-        max_tokens: options.maxTokens ?? MAX_REPLY_TOKENS,
+        ...modelOptions(model, options.maxTokens ?? MAX_REPLY_TOKENS),
         temperature: options.temperature ?? 0.8,
         stream,
       }),

@@ -9,6 +9,8 @@ export const colors = {
   // Token names are kept from the first palette so every screen follows automatically:
   // "sage" is now the lavender accent, "blue" the peach accent, "forest" the deep ink.
   sage: '#9B8CF2',
+  /** The same lavender, deep enough to read as text, icons and control outlines on white. */
+  sageDeep: '#6B58CF',
   sageLight: '#E7E2FD',
   sageSoft: '#F4F1FE',
   blue: '#F3A68F',
@@ -24,7 +26,9 @@ export const colors = {
   border: '#E8E2F3',
   text: '#2E2858',
   textMuted: '#615B80',
-  textFaint: '#8F8AA9',
+  textFaint: '#706B8C',
+  /** Outline of unselected radios, checkboxes and switches. */
+  control: '#A8A2C2',
 
   // Feedback
   danger: '#B5524B',
@@ -46,7 +50,9 @@ export const colors = {
 export const gradients = {
   calm: [colors.sageSoft, colors.cream] as const,
   hero: [colors.sageLight, colors.blueLight] as const,
-  companion: [colors.sageSoft, colors.blueLight, colors.cream] as const,
+  companion: [colors.sageSoft, colors.cream, '#FEF3EE'] as const,
+  // The sky just after sunset: used only where NaVi itself is speaking (welcome, talk panel).
+  dusk: ['#2E2858', '#4A3C82', '#8B6AAE'] as const,
   // Home background follows the time of day: soft dawn, clear day, warm dusk, quiet night.
   morning: ['#FFE8DD', '#FBF1F6', colors.cream] as const,
   afternoon: ['#ECE7FF', '#F8F4FF', colors.cream] as const,
@@ -73,17 +79,29 @@ export const radius = {
   pill: 999,
 } as const;
 
-const fontFamily = Platform.select({ android: 'sans-serif', default: undefined });
-const fontFamilyMedium = Platform.select({ android: 'sans-serif-medium', default: undefined });
+/**
+ * Anek Telugu (Ek Type, open licence): one typeface drawn for both Telugu and English, so a Tenglish or
+ * Telugu conversation looks as cared for as an English one. Each weight is its own family; do not set
+ * `fontWeight` in screens (Android would thicken the letters twice), pick a variant instead.
+ * The files in assets/fonts are made by scripts/prepare-fonts.py.
+ */
+export const fonts = { regular: 'AnekNaVi-Regular', semibold: 'AnekNaVi-SemiBold', bold: 'AnekNaVi-Bold' } as const;
+
+const face = (name: string, weight: '400' | '600' | '700'): TextStyle =>
+  // Browsers get a fallback and a weight for the moment before the font arrives.
+  Platform.OS === 'web' ? { fontFamily: `${name}, system-ui, sans-serif`, fontWeight: weight } : { fontFamily: name };
+const regular = face(fonts.regular, '400');
+const semibold = face(fonts.semibold, '600');
+const bold = face(fonts.bold, '700');
 
 export const typography = {
-  display: { fontFamily, fontSize: 34, lineHeight: 40, fontWeight: '700', letterSpacing: -0.5 },
-  title: { fontFamily, fontSize: 24, lineHeight: 30, fontWeight: '700', letterSpacing: -0.3 },
-  heading: { fontFamily: fontFamilyMedium, fontSize: 18, lineHeight: 24, fontWeight: '600' },
-  body: { fontFamily, fontSize: 16, lineHeight: 23, fontWeight: '400' },
-  bodyStrong: { fontFamily: fontFamilyMedium, fontSize: 16, lineHeight: 23, fontWeight: '600' },
-  caption: { fontFamily, fontSize: 13, lineHeight: 18, fontWeight: '400' },
-  label: { fontFamily: fontFamilyMedium, fontSize: 14, lineHeight: 18, fontWeight: '600' },
+  display: { ...bold, fontSize: 44, lineHeight: 52, letterSpacing: -0.8 },
+  title: { ...bold, fontSize: 28, lineHeight: 36, letterSpacing: -0.4 },
+  heading: { ...semibold, fontSize: 20, lineHeight: 27 },
+  body: { ...regular, fontSize: 17, lineHeight: 25 },
+  bodyStrong: { ...semibold, fontSize: 17, lineHeight: 25 },
+  caption: { ...regular, fontSize: 14, lineHeight: 20 },
+  label: { ...semibold, fontSize: 15, lineHeight: 21 },
 } satisfies Record<string, TextStyle>;
 
 export type TypographyVariant = keyof typeof typography;
@@ -104,6 +122,9 @@ export const shadows = {
     elevation: 4,
   },
 } satisfies Record<string, ViewStyle>;
+
+/** Widest a column of content gets on tablets and computers, so lines stay easy to read. */
+export const MAX_CONTENT = 640;
 
 /** Minimum touch target recommended by Android accessibility guidelines. */
 export const MIN_TOUCH = 48;

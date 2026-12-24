@@ -172,6 +172,7 @@ export default function Onboarding() {
             onPress={() => setConsent((c) => !c)}
             style={styles.consentRow}
             accessibilityRole="checkbox"
+            aria-checked={consent}
             accessibilityState={{ checked: consent }}>
             <View style={[styles.checkbox, consent && styles.checkboxOn]}>
               {consent && <Icon name="checkmark" size={16} color={colors.white} />}
@@ -213,7 +214,7 @@ export default function Onboarding() {
 const styles = StyleSheet.create({
   progressRow: { flexDirection: 'row', gap: spacing.xs, marginBottom: spacing.md },
   progress: { flex: 1, height: 4, borderRadius: 2, backgroundColor: colors.border },
-  progressActive: { backgroundColor: colors.sage },
+  progressActive: { backgroundColor: colors.sageDeep },
   section: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   footer: { flexDirection: 'row', gap: spacing.md, marginTop: 'auto', paddingTop: spacing.xl },
@@ -223,10 +224,10 @@ const styles = StyleSheet.create({
     height: 24,
     borderRadius: 6,
     borderWidth: 2,
-    borderColor: colors.sage,
+    borderColor: colors.sageDeep,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  checkboxOn: { backgroundColor: colors.sage },
+  checkboxOn: { backgroundColor: colors.sageDeep },
 });

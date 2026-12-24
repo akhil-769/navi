@@ -22,7 +22,8 @@ export function OptionRow({
     <Pressable
       onPress={onPress}
       accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      aria-checked={selected}
+      accessibilityState={{ checked: selected }}
       accessibilityLabel={label}
       accessibilityHint={description}
       style={[styles.option, selected && styles.optionSelected]}>
@@ -55,6 +56,6 @@ const styles = StyleSheet.create({
   },
   optionSelected: { borderColor: colors.forest, backgroundColor: colors.sageSoft },
   text: { flex: 1, gap: 2 },
-  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.border },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.control },
   radioOn: { borderColor: colors.forest, borderWidth: 6 },
 });

@@ -31,11 +31,11 @@ export function CompanionAvatar({ name, size = 40, breathing = false }: { name: 
   return (
     <Animated.View style={{ transform: [{ scale }] }} accessible={false}>
       <LinearGradient
-        colors={[colors.sage, colors.blue]}
+        colors={['#7D6BE0', '#E58E78']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
-        <AppText style={{ color: colors.white, fontSize: size * 0.44, lineHeight: size * 0.56, fontWeight: '700' }}>
+        <AppText variant="title" color={colors.white} style={{ fontSize: size * 0.46, lineHeight: size * 0.6 }}>
           {initial}
         </AppText>
       </LinearGradient>

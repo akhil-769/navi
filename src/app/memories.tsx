@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { ChoiceChips } from '@/components/ChoiceChips';
@@ -114,12 +115,10 @@ export default function Memories() {
                 : `Off: ${companion} won't remember or use anything below.`}
             </AppText>
           </View>
-          <Switch
+          <AppSwitch
             value={memoryOn}
             onValueChange={toggle}
             disabled={toggling}
-            trackColor={{ true: colors.sage, false: colors.border }}
-            thumbColor={colors.white}
             accessibilityLabel="Remember small things"
           />
         </View>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { CHECKIN_OPTIONS } from '@/components/MoodCheckIn';
@@ -84,11 +85,9 @@ export default function VoiceCheckIns() {
               {enabled ? 'On: at most one gentle question a day.' : 'Off: nothing about your voice is measured.'}
             </AppText>
           </View>
-          <Switch
+          <AppSwitch
             value={enabled}
             onValueChange={(v) => void toggle(v)}
-            trackColor={{ true: colors.sage, false: colors.border }}
-            thumbColor={colors.white}
             accessibilityLabel="Voice check-in suggestions"
           />
         </View>

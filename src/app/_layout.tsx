@@ -7,11 +7,14 @@ import { Screen } from '@/components/Screen';
 import { LockScreen } from '@/components/LockScreen';
 import { SetupRequired } from '@/components/SetupRequired';
 import { ErrorState, LoadingState } from '@/components/StateViews';
-import { colors, spacing } from '@/constants/theme';
+import { colors, spacing, typography } from '@/constants/theme';
+import { useAppFonts } from '@/hooks/useAppFonts';
 import { AppLockProvider, useAppLock } from '@/providers/AppLockProvider';
 import { SessionProvider, useSession } from '@/providers/SessionProvider';
 
 export default function RootLayout() {
+  const ready = useAppFonts();
+  if (!ready) return null;
   return (
     <SafeAreaProvider>
       <SessionProvider>
@@ -68,6 +71,7 @@ function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boole
         contentStyle: { backgroundColor: colors.background },
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.forest,
+        headerTitleStyle: { ...typography.heading } as { fontFamily?: string; fontSize?: number },
         headerShadowVisible: false,
       }}>
       <Stack.Protected guard={!signedIn} redirectTo={onboarded ? '(tabs)' : 'onboarding'}>

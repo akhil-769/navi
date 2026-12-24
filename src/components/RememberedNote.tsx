@@ -35,5 +35,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.sageSoft,
   },
-  link: { fontWeight: '600', textDecorationLine: 'underline' },
+  link: { textDecorationLine: 'underline' },
 });

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Linking, StyleSheet, Switch, View } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Disclaimer } from '@/components/Disclaimer';
@@ -165,12 +166,10 @@ function ReminderCard(props: {
             {props.description}
           </AppText>
         </View>
-        <Switch
+        <AppSwitch
           value={props.enabled}
           onValueChange={props.onToggle}
           disabled={props.disabled}
-          trackColor={{ true: colors.sage, false: colors.border }}
-          thumbColor={colors.white}
           accessibilityLabel={props.title.replace(/^\S+\s/, '')}
         />
       </View>

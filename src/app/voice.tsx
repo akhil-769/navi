@@ -1,11 +1,13 @@
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, AppState, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { AccessibilityInfo, Animated, AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
 
+import { AppSwitch } from '@/components/AppSwitch';
 import { AppText } from '@/components/AppText';
 import { Card } from '@/components/Card';
 import { Icon } from '@/components/Icon';
 import { CheckInSheet, CheckInSuggestion } from '@/components/MoodCheckIn';
+import { ListeningRings } from '@/components/ListeningRings';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { DEFAULT_COMPANION_NAME } from '@/constants/content';
@@ -256,12 +258,14 @@ export default function Voice() {
   return (
     <Screen gradient="companion" edges={['bottom']}>
       <View style={styles.center}>
-        <BreathingCircle
-          phase={phase}
-          onPress={onCircle}
-          label={phase === 'idle' ? 'Start talking' : phase === 'listening' ? 'Stop listening' : 'Stop'}
-        />
-        <AppText variant="heading" center style={{ marginTop: spacing.xl }} accessibilityLiveRegion="polite">
+        <ListeningRings size={170} gap={22} strength={phase === 'listening' ? 0.9 : 0.45}>
+          <BreathingCircle
+            phase={phase}
+            onPress={onCircle}
+            label={phase === 'idle' ? 'Start talking' : phase === 'listening' ? 'Stop listening' : 'Stop'}
+          />
+        </ListeningRings>
+        <AppText variant="title" center style={{ marginTop: 22 * 3 + spacing.xl }} accessibilityLiveRegion="polite">
           {status}
         </AppText>
         {phase === 'speaking' && tone && TONE_CAPTION[tone.name] && (
@@ -339,14 +343,12 @@ export default function Voice() {
           <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
             Keep listening after each reply
           </AppText>
-          <Switch
+          <AppSwitch
             value={handsFree}
             onValueChange={(v) => {
               setHandsFree(v);
               handsFreeRef.current = v;
             }}
-            trackColor={{ true: colors.sage, false: colors.border }}
-            thumbColor={colors.white}
             accessibilityLabel="Keep listening after each reply"
           />
         </View>
@@ -392,7 +394,7 @@ function BreathingCircle({ phase, onPress, label }: { phase: Phase; onPress: () 
       <Animated.View
         style={[
           styles.circle,
-          phase === 'listening' && { backgroundColor: colors.sage },
+          phase === 'listening' && { backgroundColor: colors.sageDeep },
           { transform: [{ scale }] },
         ]}>
         <Icon name={icon} size={56} color={phase === 'listening' ? colors.white : colors.forest} />
@@ -403,7 +405,7 @@ function BreathingCircle({ phase, onPress, label }: { phase: Phase; onPress: () 
 
 const styles = StyleSheet.create({
   checkIn: { alignSelf: 'stretch', marginTop: spacing.md, marginHorizontal: -spacing.lg },
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: spacing.xl },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingTop: spacing.xxxl + spacing.xl },
   circle: {
     width: 170,
     height: 170,

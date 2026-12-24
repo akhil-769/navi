@@ -10,7 +10,7 @@ import { colors, spacing } from '@/constants/theme';
 export function LoadingState({ message, fullscreen }: { message?: string; fullscreen?: boolean }) {
   return (
     <View style={[styles.center, fullscreen && styles.fullscreen]}>
-      <ActivityIndicator color={colors.sage} size="large" />
+      <ActivityIndicator color={colors.sageDeep} size="large" />
       {message && (
         <AppText variant="caption" color={colors.textMuted} center>
           {message}
@@ -36,7 +36,7 @@ export function EmptyState({
   return (
     <View style={styles.center}>
       <View style={styles.iconBubble}>
-        <Icon name={icon} size={28} color={colors.sage} />
+        <Icon name={icon} size={28} color={colors.sageDeep} />
       </View>
       <AppText variant="heading" center>
         {title}
