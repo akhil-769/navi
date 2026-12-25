@@ -170,7 +170,7 @@ function ReminderCard(props: {
           value={props.enabled}
           onValueChange={props.onToggle}
           disabled={props.disabled}
-          accessibilityLabel={props.title.replace(/^\S+\s/, '')}
+          accessibilityLabel={props.title}
         />
       </View>
       {props.enabled && (
