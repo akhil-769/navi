@@ -2,22 +2,22 @@ import { hashString } from '@/lib/dates';
 import type { GoalId, Level, MoodEntry, Profession, Profile, YesterdaySteps } from '@/types';
 
 export const ENERGY_OPTIONS: { value: Level; label: string }[] = [
-  { value: 1, label: '🪫 Low' },
-  { value: 2, label: '🔋 Okay' },
-  { value: 3, label: '⚡ Good' },
+  { value: 1, label: 'Low' },
+  { value: 2, label: 'Okay' },
+  { value: 3, label: 'Good' },
 ];
 export const SLEEP_OPTIONS: { value: Level; label: string }[] = [
-  { value: 1, label: '😴 Poorly' },
-  { value: 2, label: '🛏️ Okay' },
-  { value: 3, label: '🌙 Well' },
+  { value: 1, label: 'Poorly' },
+  { value: 2, label: 'Okay' },
+  { value: 3, label: 'Well' },
 ];
 export const STRESS_OPTIONS: { value: Level; label: string }[] = [
-  { value: 1, label: '🍃 Calm' },
-  { value: 2, label: '🌥️ A little' },
-  { value: 3, label: '🌧️ A lot' },
+  { value: 1, label: 'Calm' },
+  { value: 2, label: 'A little' },
+  { value: 3, label: 'A lot' },
 ];
 export const YESTERDAY_OPTIONS: { value: YesterdaySteps; label: string }[] = [
-  { value: 'yes', label: '🌱 Yes' },
+  { value: 'yes', label: 'Yes' },
   { value: 'some', label: 'Some of it' },
   { value: 'not_yet', label: 'Not this time' },
 ];

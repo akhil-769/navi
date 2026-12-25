@@ -10,13 +10,13 @@ import type { CheckInChoice } from '@/hooks/useVoiceCheckIn';
 import type { Suggestion, SuggestionLanguage } from '@/lib/voiceCues';
 import type { CheckInMood } from '@/services/checkins';
 
-export const CHECKIN_OPTIONS: { value: CheckInMood; label: string; emoji: string }[] = [
-  { value: 'good', label: 'Good', emoji: '😊' },
-  { value: 'okay', label: 'Okay', emoji: '🙂' },
-  { value: 'low', label: 'Low', emoji: '😔' },
-  { value: 'stressed', label: 'Stressed', emoji: '😣' },
-  { value: 'tired', label: 'Tired', emoji: '😴' },
-  { value: 'unsaid', label: 'Prefer not to say', emoji: '🤐' },
+export const CHECKIN_OPTIONS: { value: CheckInMood; label: string }[] = [
+  { value: 'good', label: 'Good' },
+  { value: 'okay', label: 'Okay' },
+  { value: 'low', label: 'Low' },
+  { value: 'stressed', label: 'Stressed' },
+  { value: 'tired', label: 'Tired' },
+  { value: 'unsaid', label: 'Prefer not to say' },
 ];
 
 const TEXT: Record<SuggestionLanguage, { yes: string; no: string; title: string; own: string; save: string; confirm: string; skip: string }> = {
@@ -110,7 +110,7 @@ export function CheckInSheet({
               accessibilityLabel={o.label}
               style={[styles.option, selected && styles.optionOn]}>
               <AppText variant="label" color={selected ? colors.white : colors.ink}>
-                {o.emoji} {o.label}
+                {o.label}
               </AppText>
             </Pressable>
           );

@@ -20,7 +20,7 @@ import {
   type PermissionState,
 } from '@/services/notifications';
 
-/** Turn the 🌱 morning and 🌙 evening reminders on/off and choose their times. */
+/** Turn the morning and evening reminders on/off and choose their times. */
 export default function Reminders() {
   const { notificationPrefs, saveNotificationPrefs } = useSession();
   const [enabled, setEnabled] = useState(notificationPrefs?.enabled ?? false);
@@ -86,7 +86,7 @@ export default function Reminders() {
       </AppText>
 
       <ReminderCard
-        title="🌱 Morning step"
+        title="Morning step"
         description="“Good morning, here's today's small step.” Opens Today's Growth."
         enabled={morningEnabled}
         time={morningTime}
@@ -101,7 +101,7 @@ export default function Reminders() {
         }}
       />
       <ReminderCard
-        title="🌙 Evening check-in"
+        title="Evening check-in"
         description="“Before you rest, how did today feel?” Opens your Happy Meter."
         enabled={enabled}
         time={time}

@@ -17,7 +17,7 @@ import { fetchMoodBetween } from '@/services/mood';
 
 const OLDEST_OFFSET = -12;
 
-/** 🌿 Memory Lane: a gentle look back on a month, built only from what really happened. */
+/** Memory Lane: a gentle look back on a month, built only from what really happened. */
 export default function MemoryLane() {
   const { profile } = useSession();
   const companion = profile?.companionName || DEFAULT_COMPANION_NAME;
@@ -97,7 +97,7 @@ export default function MemoryLane() {
           {lane.lines.length > 0 && (
             <Card style={{ marginTop: spacing.xl, gap: spacing.sm }}>
               <AppText variant="label" color={colors.textMuted}>
-                🌿 Your month{offset === 0 ? ' so far' : ''}
+                Your month{offset === 0 ? ' so far' : ''}
               </AppText>
               {lane.lines.map((l, i) => (
                 <AppText key={i}>{l}</AppText>
@@ -108,7 +108,7 @@ export default function MemoryLane() {
           {lane.learned.length > 0 && (
             <Card style={{ marginTop: spacing.lg, gap: spacing.sm }}>
               <AppText variant="label" color={colors.textMuted}>
-                💛 New things {companion} learned about you
+                New things {companion} learned about you
               </AppText>
               {lane.learned.map((l, i) => (
                 <AppText key={i}>• {l}</AppText>
@@ -119,7 +119,7 @@ export default function MemoryLane() {
           {lane.answers.length > 0 && (
             <Card tone="paper" style={{ marginTop: spacing.lg, gap: spacing.md }}>
               <AppText variant="label" color={colors.textMuted}>
-                ✍️ In your own words
+                In your own words
               </AppText>
               {lane.answers.map((a, i) => (
                 <View key={i} style={{ gap: spacing.xxs }}>

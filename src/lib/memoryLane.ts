@@ -74,7 +74,7 @@ export function buildMemoryLane(d: MemoryLaneData): MemoryLane {
     const [common, times] = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0];
     if (times >= 2 && times / moods.length >= 0.4) {
       const word = MOODS.find((m) => m.score === common)!;
-      lines.push(`Most days felt ${word.label.toLowerCase()} ${word.emoji}`);
+      lines.push(`Most days felt ${word.label.toLowerCase()}.`);
     } else {
       lines.push('Your days had a mix of moods, which is completely normal.');
     }

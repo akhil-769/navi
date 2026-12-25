@@ -1,6 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { MoodFace } from '@/components/MoodFace';
 import { MOODS } from '@/constants/content';
 import { colors, radius, spacing } from '@/constants/theme';
 import { formatEntryDate } from '@/lib/dates';
@@ -12,9 +13,7 @@ export function MoodHistoryItem({ entry, isToday }: { entry: MoodEntry; isToday:
   return (
     <View style={styles.row}>
       <View style={[styles.badge, { backgroundColor: colors.mood[entry.moodScore] }]}>
-        <AppText style={styles.emoji} accessible={false}>
-          {mood.emoji}
-        </AppText>
+        <MoodFace score={mood.score} size={26} />
       </View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
@@ -54,7 +53,7 @@ const label = (options: { value: number; label: string }[], v: number | null, su
 function wellnessLine(e: MoodEntry): string {
   return [
     label(ENERGY_OPTIONS, e.energy, 'energy'),
-    label(SLEEP_OPTIONS, e.sleepQuality, 'sleep'),
+    e.sleepQuality ? `Slept ${label(SLEEP_OPTIONS, e.sleepQuality, '')?.toLowerCase()}` : null,
     label(STRESS_OPTIONS, e.stress, 'stress'),
   ]
     .filter(Boolean)
@@ -64,7 +63,6 @@ function wellnessLine(e: MoodEntry): string {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md, paddingVertical: spacing.md },
   badge: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: 20, lineHeight: 26 },
   text: { flex: 1 },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
 });

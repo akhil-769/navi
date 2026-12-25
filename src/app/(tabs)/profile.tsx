@@ -69,7 +69,7 @@ export default function Profile() {
         </AppText>
         {goalLabels.length > 0 && (
           <AppText variant="caption" color={colors.textMuted} style={{ marginTop: spacing.sm }}>
-            Goals: {goalLabels.map((g) => `${g!.emoji} ${g!.label}`).join(', ')}
+            Goals: {goalLabels.map((g) => g!.label).join(', ')}
           </AppText>
         )}
         {profile && profile.interests.length > 0 && (
@@ -214,8 +214,8 @@ const styles = StyleSheet.create({
 function reminderSummary(prefs: NotificationPreferences | null): string {
   if (!prefs) return 'Off';
   const parts = [
-    prefs.morningEnabled && `🌱 ${formatTime(prefs.morningTime)}`,
-    prefs.enabled && `🌙 ${formatTime(prefs.reminderTime)}`,
+    prefs.morningEnabled && `Morning ${formatTime(prefs.morningTime)}`,
+    prefs.enabled && `Evening ${formatTime(prefs.reminderTime)}`,
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'Off';
 }

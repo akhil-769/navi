@@ -10,7 +10,7 @@ export function RememberedNote({ companion, items, onManage }: Props) {
   return (
     <View style={styles.note} accessibilityRole="summary">
       <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
-        🌱 {companion} will remember: {items.join(' · ')}
+        {companion} will remember: {items.join(' · ')}
       </AppText>
       <Pressable onPress={onManage} accessibilityRole="link" hitSlop={8}>
         <AppText variant="caption" color={colors.ink} style={styles.link}>

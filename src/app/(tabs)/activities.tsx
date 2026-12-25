@@ -18,7 +18,7 @@ export default function Activities() {
 
   return (
     <Screen gradient="calm">
-      <AppText variant="title">🌱 Today&apos;s Growth</AppText>
+      <AppText variant="title">Today&apos;s Growth</AppText>
       <AppText color={colors.textMuted} style={{ marginTop: spacing.xs }}>
         A few small steps for today. No pressure, and fresh ones arrive tomorrow.
       </AppText>
@@ -82,7 +82,7 @@ export default function Activities() {
           <Card tone="sky" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open calm toys">
             <View style={styles.progressHeader}>
               <View style={{ flex: 1 }}>
-                <AppText variant="bodyStrong">🫧 Need a little break?</AppText>
+                <AppText variant="bodyStrong">Need a little break?</AppText>
                 <AppText variant="caption" color={colors.textMuted}>
                   Zen sand garden, breathing bubble, bubble wrap and a fidget spinner.
                 </AppText>

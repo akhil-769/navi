@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { Logo } from '@/components/Logo';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ErrorState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
@@ -58,6 +59,9 @@ export function AuthForm({
 
   return (
     <View style={styles.container}>
+      <View style={styles.logo}>
+        <Logo size={72} />
+      </View>
       <View style={{ gap: spacing.xs }}>
         <AppText variant="title">{title}</AppText>
         <AppText color={colors.textMuted}>{subtitle}</AppText>
@@ -101,5 +105,6 @@ export function AuthForm({
 
 const styles = StyleSheet.create({
   container: { gap: spacing.lg },
+  logo: { alignItems: 'center', marginBottom: spacing.sm },
   info: { backgroundColor: colors.skySoft, borderRadius: radius.md, padding: spacing.lg },
 });

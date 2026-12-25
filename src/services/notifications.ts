@@ -6,9 +6,9 @@ import type { NotificationPreferences } from '@/types';
 /**
  * Local daily reminders (scheduled on the phone; nothing is sent from a server).
  * Two optional, gentle nudges:
- *   🌱 morning: "Here's today's small step"  → opens Today's Growth
- *   🌙 evening: "How did today feel?"         → opens the Happy Meter check-in
- *   🌿 monthly (1st, only if a reminder is on) → opens Memory Lane
+ *   morning: "Here's today's small step"  → opens Today's Growth
+ *   evening: "How did today feel?"         → opens the Happy Meter check-in
+ *   monthly (1st, only if a reminder is on) → opens Memory Lane
  */
 
 export const notificationsSupported = Platform.OS === 'android' || Platform.OS === 'ios';
@@ -99,15 +99,15 @@ export async function syncReminderSchedule(prefs: NotificationPreferences | null
   if ((await getPermissionState()) !== 'granted') return;
   await ensureChannel();
   if (prefs.morningEnabled) {
-    await scheduleDaily(prefs.morningTime, '🌱 Good morning', "Here's today's small step.", 'growth');
+    await scheduleDaily(prefs.morningTime, 'Good morning', "Here's today's small step.", 'growth');
   }
   if (prefs.enabled) {
-    await scheduleDaily(prefs.reminderTime, '🌙 Before you rest', 'How did today feel?', 'mood');
+    await scheduleDaily(prefs.reminderTime, 'Before you rest', 'How did today feel?', 'mood');
   }
   // Once a month, with whichever reminder the user already chose: Memory Lane is ready.
   const [hour, minute] = (prefs.morningEnabled ? prefs.morningTime : prefs.reminderTime).split(':').map(Number);
   await Notifications.scheduleNotificationAsync({
-    content: { title: '🌿 Memory Lane', body: 'A gentle look back on last month is ready.', data: { screen: 'memory-lane' } },
+    content: { title: 'Memory Lane', body: 'A gentle look back on last month is ready.', data: { screen: 'memory-lane' } },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.MONTHLY, day: 1, hour, minute, channelId: CHANNEL_ID },
   });
 }

@@ -130,11 +130,11 @@ export interface Conversation {
 }
 
 export interface NotificationPreferences {
-  /** 🌙 Evening check-in ("Before you rest, how did today feel?"). */
+  /** Evening check-in ("Before you rest, how did today feel?"). */
   enabled: boolean;
   /** 24h time, HH:mm */
   reminderTime: string;
-  /** 🌱 Morning nudge ("Here's today's small step"). */
+  /** Morning nudge ("Here's today's small step"). */
   morningEnabled: boolean;
   /** 24h time, HH:mm */
   morningTime: string;

@@ -15,6 +15,7 @@ import {
   OccupationFields,
   ProfessionPicker,
 } from '@/components/profile/ProfileSections';
+import { Logo } from '@/components/Logo';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { ErrorState } from '@/components/StateViews';
@@ -88,6 +89,9 @@ export default function Onboarding() {
 
   return (
     <Screen keyboard gradient="calm" edges={['top', 'bottom']}>
+      <View style={{ alignItems: 'center', marginBottom: spacing.md }}>
+        <Logo size={44} />
+      </View>
       <View style={styles.progressRow}>
         {STEPS.map((s, i) => (
           <View key={s} style={[styles.progress, i <= step && styles.progressActive]} />
@@ -144,8 +148,8 @@ export default function Onboarding() {
             Gentle reminders (optional)
           </AppText>
           <View style={styles.chips}>
-            <Chip label="🌱 Morning step · 8:00 AM" selected={morningOn} onPress={() => setMorningOn((v) => !v)} />
-            <Chip label="🌙 Evening check-in · 9:00 PM" selected={eveningOn} onPress={() => setEveningOn((v) => !v)} />
+            <Chip label="Morning step · 8:00 AM" selected={morningOn} onPress={() => setMorningOn((v) => !v)} />
+            <Chip label="Evening check-in · 9:00 PM" selected={eveningOn} onPress={() => setEveningOn((v) => !v)} />
           </View>
           <AppText variant="caption" color={colors.textFaint}>
             You can change the times later in Profile › Reminders.

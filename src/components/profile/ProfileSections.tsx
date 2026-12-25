@@ -160,7 +160,7 @@ export function GoalPicker({ draft, update }: SectionProps) {
       {GOALS.map((g) => (
         <Chip
           key={g.id}
-          label={`${g.emoji} ${g.label}`}
+          label={g.label}
           selected={draft.goals.includes(g.id)}
           onPress={() =>
             update({

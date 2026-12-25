@@ -184,7 +184,7 @@ export default function Companion() {
     [conversationId, sending, noReply, checkInState.checkIn],
   );
 
-  // Another screen can start the chat with a message (Home's "Another one 😄"). Sent once per tap.
+  // Another screen can start the chat with a message (Home's "Another one"). Sent once per tap.
   const handledSay = useRef<string | null>(null);
   useEffect(() => {
     if (!params.say || loadState !== 'ready') return;
@@ -326,7 +326,6 @@ export default function Companion() {
             contentContainerStyle={styles.activities}
             accessibilityLabel="Games and things to do together">
             <ActivityChip
-              emoji={checkInState.checkIn ? CHECKIN_OPTIONS.find((o) => o.value === checkInState.checkIn!.mood)!.emoji : '🫶'}
               label={
                 checkInState.checkIn
                   ? `Feeling ${CHECKIN_OPTIONS.find((o) => o.value === checkInState.checkIn!.mood)!.label.toLowerCase()} · change`
@@ -334,11 +333,10 @@ export default function Companion() {
               }
               onPress={checkInState.open}
             />
-            <ActivityChip emoji="🫧" label="Calm toys" onPress={() => router.push('/games')} />
+            <ActivityChip label="Calm toys" onPress={() => router.push('/games')} />
             {CHAT_ACTIVITIES.map((a) => (
               <ActivityChip
                 key={a.label}
-                emoji={a.emoji}
                 label={a.label}
                 disabled={sending}
                 onPress={() => void send(a.message)}
@@ -436,12 +434,10 @@ function webRows(text: string, width: number): object | null {
 }
 
 function ActivityChip({
-  emoji,
   label,
   onPress,
   disabled,
 }: {
-  emoji: string;
   label: string;
   onPress: () => void;
   disabled?: boolean;
@@ -453,7 +449,6 @@ function ActivityChip({
       accessibilityRole="button"
       accessibilityLabel={label}
       style={({ pressed }) => [styles.activity, pressed && styles.activityPressed, disabled && { opacity: 0.5 }]}>
-      <AppText style={styles.activityEmoji}>{emoji}</AppText>
       <AppText variant="label" color={colors.ink}>
         {label}
       </AppText>
@@ -543,7 +538,6 @@ const styles = StyleSheet.create({
     borderColor: colors.skyLight,
   },
   activityPressed: { backgroundColor: colors.skyLight, transform: [{ scale: 0.96 }] },
-  activityEmoji: { fontSize: 16, lineHeight: 20 },
   limit: { marginHorizontal: spacing.xl, marginTop: spacing.xs },
   note: { marginVertical: spacing.sm, marginHorizontal: spacing.xl },
 });

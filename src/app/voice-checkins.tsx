@@ -95,15 +95,15 @@ export default function VoiceCheckIns() {
 
       <Card tone="paper" style={{ marginTop: spacing.md, gap: spacing.xs }}>
         <AppText variant="caption" color={colors.textMuted}>
-          🔒 No audio is recorded or kept. Only a few numbers (like words per minute) are worked out while you
+          No audio is recorded or kept. Only a few numbers (like words per minute) are worked out while you
           speak, and your usual numbers stay on this phone.
         </AppText>
         <AppText variant="caption" color={colors.textMuted}>
-          🙅 {companion} can&apos;t tell how you feel from your voice and never claims to. It only asks. It never
+          {companion} can&apos;t tell how you feel from your voice and never claims to. It only asks. It never
           diagnoses anything, never saves a mood you didn&apos;t choose, and never shares your check-ins.
         </AppText>
         <AppText variant="caption" color={colors.textMuted}>
-          📈 It learns your usual from at least {MIN_BASELINE_SAMPLES} things you say before it compares anything.
+          It learns your usual from at least {MIN_BASELINE_SAMPLES} things you say before it compares anything.
           {enabled ? ` So far: ${samples}.` : ''}
         </AppText>
       </Card>
@@ -142,7 +142,7 @@ export default function VoiceCheckIns() {
                 <View style={styles.row}>
                   <View style={{ flex: 1 }}>
                     <AppText variant="bodyStrong">
-                      {o?.emoji} {o?.label}
+                      {o?.label}
                     </AppText>
                     {c.note && <AppText color={colors.textMuted}>{c.note}</AppText>}
                     <AppText variant="caption" color={colors.textFaint}>

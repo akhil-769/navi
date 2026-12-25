@@ -25,28 +25,24 @@ import { useReducedMotion } from '@/hooks/useReducedMotion';
  */
 type Toy = 'sand' | 'breath' | 'wrap' | 'spinner';
 
-const TOYS: { id: Toy; emoji: string; title: string; text: string }[] = [
+const TOYS: { id: Toy; title: string; text: string }[] = [
   {
     id: 'sand',
-    emoji: '🏝️',
     title: 'Zen Sand Garden',
     text: 'Rake slow lines in the sand, place a few stones, smooth it all away.',
   },
   {
     id: 'breath',
-    emoji: '🫧',
     title: 'Breathing Bubble',
     text: 'Breathe in as the bubble grows, out as it shrinks.',
   },
   {
     id: 'wrap',
-    emoji: '🟣',
     title: 'Bubble Wrap',
     text: 'Pop a whole sheet. A new one is always waiting.',
   },
   {
     id: 'spinner',
-    emoji: '🌀',
     title: 'Fidget Spinner',
     text: 'Flick it and watch it slowly spin down.',
   },
@@ -79,7 +75,7 @@ export default function CalmToys() {
                 accessibilityLabel={`Open ${t.title}`}
                 style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}>
                 <Card style={styles.toyCard}>
-                  <AppText style={styles.toyEmoji}>{t.emoji}</AppText>
+                  <ToyPicture toy={t.id} />
                   <View style={styles.flex}>
                     <AppText variant="heading">{t.title}</AppText>
                     <AppText color={colors.textMuted}>{t.text}</AppText>
@@ -98,6 +94,59 @@ export default function CalmToys() {
   );
 }
 
+/** A small drawing of each toy for the menu. */
+function ToyPicture({ toy }: { toy: Toy }) {
+  return (
+    <View aria-hidden style={[styles.picture, toy === 'sand' && { backgroundColor: SAND }]}>
+      {toy === 'sand' && (
+        <>
+          {[14, 23, 32, 41].map((top) => (
+            <View key={top} style={[styles.pictureGroove, { top }]} />
+          ))}
+          <View style={{ position: 'absolute', right: 8, bottom: 9 }}>
+            <GardenStone kind="dark" size={22} />
+          </View>
+        </>
+      )}
+      {toy === 'breath' && (
+        <View style={styles.pictureRing}>
+          <View style={styles.pictureCore} />
+        </View>
+      )}
+      {toy === 'wrap' && (
+        <View style={styles.pictureSheet}>
+          {[0, 1, 2, 3].map((i) => (
+            <View key={i} style={[styles.pictureBubble, i === 3 && styles.wrapPopped]} />
+          ))}
+        </View>
+      )}
+      {toy === 'spinner' &&
+        [0, 120, 240].map((turn) => (
+          <View key={turn} style={[styles.pictureArm, { transform: [{ rotate: `${turn}deg` }] }]}>
+            <View style={styles.pictureWeight} />
+          </View>
+        ))}
+    </View>
+  );
+}
+
+/** A pebble or a fallen leaf on the sand. */
+function GardenStone({ kind, size }: { kind: StoneKind; size: number }) {
+  if (kind === 'leaf') {
+    return (
+      <View testID="garden-stone" style={{ width: size * 0.9, height: size * 0.55, borderTopLeftRadius: size, borderBottomRightRadius: size, backgroundColor: '#7C9A5E', justifyContent: 'center', transform: [{ rotate: '-24deg' }] }}>
+        <View style={{ height: 1.5, marginHorizontal: size * 0.12, backgroundColor: '#5F7B45' }} />
+      </View>
+    );
+  }
+  const [base, shine] = kind === 'dark' ? ['#6F7688', '#9AA1B2'] : ['#A9A39B', '#CBC6BF'];
+  return (
+    <View testID="garden-stone" style={{ width: size, height: size * 0.72, borderRadius: size / 2, borderBottomLeftRadius: size * 0.38, backgroundColor: base, overflow: 'hidden' }}>
+      <View style={{ position: 'absolute', top: '12%', left: '18%', width: '46%', height: '34%', borderRadius: size, backgroundColor: shine }} />
+    </View>
+  );
+}
+
 function ToyHeader({ title, right }: { title: string; right?: string }) {
   return (
     <View style={styles.toyHeader}>
@@ -108,14 +157,15 @@ function ToyHeader({ title, right }: { title: string; right?: string }) {
 }
 
 // ---------------------------------------------------------------------------
-// 🏝️ Zen Sand Garden: drag to rake three parallel grooves; tap in stone mode to place a stone.
+// Zen Sand Garden: drag to rake three parallel grooves; tap in stone mode to place a stone.
 // ---------------------------------------------------------------------------
 
 type Groove = { x: number; y: number };
-type Stone = { x: number; y: number; size: number; emoji: string };
+type Stone = { x: number; y: number; size: number; kind: StoneKind };
 const MAX_GROOVES = 1400; // oldest marks fade out so it never slows down
 const RAKE_TEETH = [-9, 0, 9];
-const STONES = ['🪨', '🪨', '🌸', '🍃'];
+type StoneKind = 'dark' | 'light' | 'leaf';
+const STONES: StoneKind[] = ['dark', 'light', 'leaf'];
 
 function SandGarden({ onBack }: { onBack: () => void }) {
   const [grooves, setGrooves] = useState<Groove[]>([]);
@@ -157,7 +207,7 @@ function SandGarden({ onBack }: { onBack: () => void }) {
           x,
           y,
           size: 30 + Math.random() * 18,
-          emoji: STONES[s.length % STONES.length],
+          kind: STONES[s.length % STONES.length],
         },
       ].slice(-8),
     );
@@ -188,7 +238,7 @@ function SandGarden({ onBack }: { onBack: () => void }) {
 
   return (
     <View style={styles.game}>
-      <ToyHeader title="🏝️ Zen Sand Garden" />
+      <ToyHeader title="Zen Sand Garden" />
       <AppText variant="caption" color={colors.textMuted}>
         {mode === 'rake' ? 'Drag slowly to rake the sand.' : 'Tap the sand to place a stone.'}
       </AppText>
@@ -202,17 +252,9 @@ function SandGarden({ onBack }: { onBack: () => void }) {
             <View key={i} style={[styles.groove, { left: g.x - 2, top: g.y - 2 }]} />
           ))}
           {stones.map((s, i) => (
-            <AppText
-              key={`s${i}`}
-              style={{
-                position: 'absolute',
-                left: s.x - s.size / 2,
-                top: s.y - s.size / 2,
-                fontSize: s.size,
-                lineHeight: s.size * 1.2,
-              }}>
-              {s.emoji}
-            </AppText>
+            <View key={`s${i}`} style={{ position: 'absolute', left: s.x - s.size / 2, top: s.y - s.size / 2 }}>
+              <GardenStone kind={s.kind} size={s.size} />
+            </View>
           ))}
         </View>
       </View>
@@ -248,7 +290,7 @@ function SandGarden({ onBack }: { onBack: () => void }) {
 }
 
 // ---------------------------------------------------------------------------
-// 🫧 Breathing Bubble: in 4 s, hold 2 s, out 6 s (a long out-breath helps the body settle).
+// Breathing Bubble: in 4 s, hold 2 s, out 6 s (a long out-breath helps the body settle).
 // ---------------------------------------------------------------------------
 
 const PATTERNS = {
@@ -334,7 +376,7 @@ function BreathingBubble({ onBack }: { onBack: () => void }) {
 
   return (
     <View style={styles.game}>
-      <ToyHeader title="🫧 Breathing Bubble" right={breaths === 1 ? '1 breath' : `${breaths} breaths`} />
+      <ToyHeader title="Breathing Bubble" right={breaths === 1 ? '1 breath' : `${breaths} breaths`} />
       <View style={styles.row}>
         {(Object.keys(PATTERNS) as (keyof typeof PATTERNS)[]).map((k) => (
           <PrimaryButton
@@ -372,7 +414,7 @@ function BreathingBubble({ onBack }: { onBack: () => void }) {
 }
 
 // ---------------------------------------------------------------------------
-// 🟣 Bubble Wrap: 6 × 7 bubbles; pop them all and a fresh sheet rolls in.
+// Bubble Wrap: 6 × 7 bubbles; pop them all and a fresh sheet rolls in.
 // ---------------------------------------------------------------------------
 
 const WRAP_COLS = 6;
@@ -401,7 +443,7 @@ function BubbleWrap({ onBack }: { onBack: () => void }) {
 
   return (
     <View style={styles.game}>
-      <ToyHeader title="🟣 Bubble Wrap" right={`${total} popped`} />
+      <ToyHeader title="Bubble Wrap" right={`${total} popped`} />
       <AppText variant="caption" color={colors.textMuted}>
         {left === 0 ? 'All popped! A fresh sheet is coming…' : `Sheet ${sheets} · ${left} left`}
       </AppText>
@@ -456,7 +498,7 @@ function WrapBubble({ popped, onPop }: { popped: boolean; onPop: () => void }) {
 }
 
 // ---------------------------------------------------------------------------
-// 🌀 Fidget Spinner: flick to spin; it slows down gently by itself.
+// Fidget Spinner: flick to spin; it slows down gently by itself.
 // ---------------------------------------------------------------------------
 
 function Spinner({ onBack }: { onBack: () => void }) {
@@ -539,7 +581,7 @@ function Spinner({ onBack }: { onBack: () => void }) {
 
   return (
     <View style={styles.game}>
-      <ToyHeader title="🌀 Fidget Spinner" right={spins === 1 ? '1 spin' : `${spins} spins`} />
+      <ToyHeader title="Fidget Spinner" right={spins === 1 ? '1 spin' : `${spins} spins`} />
       <AppText variant="caption" color={colors.textMuted}>
         Swipe around the spinner, or tap Flick. Watch it slow down.
       </AppText>
@@ -567,7 +609,14 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   menu: { gap: spacing.lg },
   toyCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  toyEmoji: { fontSize: 40, lineHeight: 48 },
+  picture: { width: 60, height: 60, borderRadius: radius.md, backgroundColor: colors.skySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  pictureGroove: { position: 'absolute', left: 6, right: 6, height: 2.5, borderRadius: 2, backgroundColor: SAND_DARK },
+  pictureRing: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.skyLight, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  pictureCore: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.apricot },
+  pictureSheet: { width: 46, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  pictureBubble: { width: 21, height: 21, borderRadius: 11, backgroundColor: colors.sky, borderWidth: 1, borderColor: colors.royal },
+  pictureArm: { position: 'absolute', width: 60, height: 60, alignItems: 'center', paddingTop: 7 },
+  pictureWeight: { width: 19, height: 19, borderRadius: 10, backgroundColor: colors.apricot, borderWidth: 3, borderColor: colors.sky },
   game: { gap: spacing.md, paddingBottom: spacing.xl },
   toyHeader: {
     flexDirection: 'row',

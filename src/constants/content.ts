@@ -14,12 +14,12 @@ export const DAILY_MESSAGES = [
 ];
 
 /** Happy Meter words, from hardest to brightest. Shown with a small emoji, never a number. */
-export const MOODS: { score: MoodScore; label: string; emoji: string }[] = [
-  { score: 1, label: 'Difficult', emoji: '😢' },
-  { score: 2, label: 'Low', emoji: '😔' },
-  { score: 3, label: 'Okay', emoji: '😐' },
-  { score: 4, label: 'Good', emoji: '🙂' },
-  { score: 5, label: 'Great', emoji: '😊' },
+export const MOODS: { score: MoodScore; label: string }[] = [
+  { score: 1, label: 'Difficult' },
+  { score: 2, label: 'Low' },
+  { score: 3, label: 'Okay' },
+  { score: 4, label: 'Good' },
+  { score: 5, label: 'Great' },
 ];
 
 export const DEFAULT_COMPANION_NAME = 'NaVi';
@@ -96,7 +96,7 @@ export const STYLE_CAPTION: Record<CompanionStyle, string> = {
 /** One-tap ways to start a conversation when you don't know what to say. */
 export const CONVERSATION_STARTERS = [
   'I had a rough day',
-  "I'm bored, entertain me 😄",
+  "I'm bored, entertain me",
   'Something good happened today',
   'Ask me something fun',
   'I just need to vent',
@@ -117,7 +117,7 @@ const STARTERS_BY_WORK: Partial<Record<Profession, string>> = {
   retired: 'Let me tell you about the old days',
 };
 const STARTERS_BY_AGE: Record<AgeStage, string> = {
-  young: "I don't know what to do with my life 😅",
+  young: "I don't know what to do with my life",
   adult: 'Help me find some balance',
   midlife: "I'm looking after everyone but me",
   senior: 'I feel a bit lonely today',
@@ -158,36 +158,36 @@ export function startersFor(profession?: Profession | null, age?: number | null)
  * Each sends an ordinary message, so it is saved like any other and the companion
  * plays along (the server prompt explains how to run each game kindly and briefly).
  */
-export const CHAT_ACTIVITIES: { emoji: string; label: string; message: string }[] = [
-  { emoji: '😄', label: 'Tell me a joke', message: 'Tell me a clean, silly joke to cheer me up 😄' },
-  { emoji: '🎲', label: 'Would you rather', message: "Let's play Would You Rather! Give me one, I'll answer, then I'll ask you one back." },
-  { emoji: '🤔', label: '20 questions', message: "Let's play 20 Questions! You think of something (an animal, food or object) and I'll guess with yes/no questions." },
-  { emoji: '🕵️', label: 'Spot the fake fact', message: "Let's play Spot the Fake Fact: give me three fun facts, one of them made up, and I'll guess which." },
-  { emoji: '📖', label: 'Story together', message: "Let's make up a short story together, a sentence or two each. You start!" },
-  { emoji: '🧠', label: 'Quick quiz', message: 'Give me a quick, easy, fun quiz: three questions on a light topic, one at a time.' },
-  { emoji: '💬', label: 'Random question', message: 'Ask me a random, fun question to get us talking.' },
-  { emoji: '📸', label: 'A happy memory', message: "Ask me about a happy memory from my past and let's talk about it." },
-  { emoji: '🌈', label: '3 good things', message: 'Help me notice three good things from today, one at a time.' },
-  { emoji: '🍿', label: 'Recommend something', message: 'Recommend a movie, song or book for my mood. Ask me a question or two first.' },
-  { emoji: '🌬️', label: '1-minute calm', message: 'Guide me through a one-minute breathing exercise, one step at a time.' },
+export const CHAT_ACTIVITIES: { label: string; message: string }[] = [
+  { label: 'Tell me a joke', message: 'Tell me a clean, silly joke to cheer me up' },
+  { label: 'Would you rather', message: "Let's play Would You Rather! Give me one, I'll answer, then I'll ask you one back." },
+  { label: '20 questions', message: "Let's play 20 Questions! You think of something (an animal, food or object) and I'll guess with yes/no questions." },
+  { label: 'Spot the fake fact', message: "Let's play Spot the Fake Fact: give me three fun facts, one of them made up, and I'll guess which." },
+  { label: 'Story together', message: "Let's make up a short story together, a sentence or two each. You start!" },
+  { label: 'Quick quiz', message: 'Give me a quick, easy, fun quiz: three questions on a light topic, one at a time.' },
+  { label: 'Random question', message: 'Ask me a random, fun question to get us talking.' },
+  { label: 'A happy memory', message: "Ask me about a happy memory from my past and let's talk about it." },
+  { label: '3 good things', message: 'Help me notice three good things from today, one at a time.' },
+  { label: 'Recommend something', message: 'Recommend a movie, song or book for my mood. Ask me a question or two first.' },
+  { label: '1-minute calm', message: 'Guide me through a one-minute breathing exercise, one step at a time.' },
 ];
 
 /** How the companion jokes. Even "dark" never touches death, suicide, illness, trauma or identity. */
 export const HUMOR_STYLES = [
-  { value: 'gentle', label: '🙂 Gentle', note: 'Soft, wholesome fun.' },
-  { value: 'witty', label: '😄 Witty', note: 'Clever, playful jokes and puns.' },
-  { value: 'dark', label: '😏 Dark & sarcastic', note: 'Dry, sarcastic humour about everyday life. Never about death, illness or trauma, and it softens when you are low.' },
+  { value: 'gentle', label: 'Gentle', note: 'Soft, wholesome fun.' },
+  { value: 'witty', label: 'Witty', note: 'Clever, playful jokes and puns.' },
+  { value: 'dark', label: 'Dark & sarcastic', note: 'Dry, sarcastic humour about everyday life. Never about death, illness or trauma, and it softens when you are low.' },
 ] as const;
 
 /** Shown when the server can't write today's joke (offline, or the AI isn't set up). */
 export const FALLBACK_JOKES = [
-  'Why did the phone go to therapy? It had too many unresolved notifications. 📱',
+  'Why did the phone go to therapy? It had too many unresolved notifications.',
   'My bed and I have a special bond. Every morning it says "five more minutes", and I am a good listener.',
-  'I told my chai I needed space. It said, "Fine, but you\'ll come back." It was right. ☕',
+  'I told my chai I needed space. It said, "Fine, but you\'ll come back." It was right.',
   'Why do Mondays hate exams? Because both are a little too testing.',
   'Your to-do list called. It says it misses you, but honestly, take your time.',
-  'I tried to catch some fog this morning. I mist. 🌫️',
-  'Plot twist: you\'re the main character, and this is just the slow-motion walking scene. 🎬',
+  'I tried to catch some fog this morning. I mist.',
+  'Plot twist: you\'re the main character, and this is just the slow-motion walking scene.',
 ];
 
 export const COMPANION_STYLE_NOTE =
@@ -215,12 +215,12 @@ export const MOOD_SCORE_DISCLAIMER =
   'This is a personal reflection indicator based on your own check-ins. It is not a medical measurement.';
 
 /** Groups for the things the companion remembers (Phase 9). */
-export const MEMORY_KINDS: { value: import('@/types').MemoryKind; label: string; emoji: string }[] = [
-  { value: 'hobby', label: 'Hobbies & likes', emoji: '🎨' },
-  { value: 'work', label: 'Work & studies', emoji: '💼' },
-  { value: 'goal', label: 'Goals & plans', emoji: '🎯' },
-  { value: 'stress', label: 'Things that stress you', emoji: '🌧️' },
-  { value: 'preference', label: 'How you like to talk', emoji: '💛' },
-  { value: 'joke', label: 'Inside joke', emoji: '😂' },
-  { value: 'other', label: 'Other', emoji: '🌱' },
+export const MEMORY_KINDS: { value: import('@/types').MemoryKind; label: string }[] = [
+  { value: 'hobby', label: 'Hobbies & likes' },
+  { value: 'work', label: 'Work & studies' },
+  { value: 'goal', label: 'Goals & plans' },
+  { value: 'stress', label: 'Things that stress you' },
+  { value: 'preference', label: 'How you like to talk' },
+  { value: 'joke', label: 'Inside joke' },
+  { value: 'other', label: 'Other' },
 ];

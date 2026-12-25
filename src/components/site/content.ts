@@ -21,7 +21,7 @@ export const PASSING_THOUGHTS = [
 ];
 
 /**
- * Example exchanges, taken from NaVi's own reviewed example set (data/conversations; ids kept here).
+ * Example exchanges, taken from NaVi's own reviewed example set (data/conversations; ids kept here), without emoji.
  * The page says they are examples: they are not real people's chats and not live AI replies.
  */
 export const EXAMPLES = [
@@ -47,7 +47,7 @@ export const EXAMPLES = [
     label: 'Exam panic',
     said: 'Repu exam undi, em chadavaledu',
     reply:
-      'Oho, last-minute mission aa 😅 Panic avvaku. Syllabus or topics pampu—important parts first sort chesi, realistic revision plan cheddam.',
+      'Oho, last-minute mission aa Panic avvaku. Syllabus or topics pampu—important parts first sort chesi, realistic revision plan cheddam.',
   },
   {
     id: 'emo_007',

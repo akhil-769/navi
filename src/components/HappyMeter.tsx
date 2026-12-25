@@ -37,7 +37,7 @@ export function HappyMeter({ summary, onCheckIn, showChart = true }: Props) {
   return (
     <Card>
       <View style={styles.stats}>
-        <Stat label="Today" value={today ? `${today.emoji} ${today.label}` : 'Not yet'} />
+        <Stat label="Today" value={today ? today.label : 'Not yet'} />
         <Stat label="This week" value={weekMood ? `Mostly ${weekMood.label.toLowerCase()}` : '-'} />
         <Stat label="Checked in" value={`${summary.checkInCount} of 7 days`} />
       </View>

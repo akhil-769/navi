@@ -119,15 +119,15 @@ export function cleanOccupationDetails(profession: Profession, details: Record<s
   return out;
 }
 
-export const GOALS: { id: GoalId; label: string; emoji: string }[] = [
-  { id: 'confidence', label: 'Build confidence', emoji: '💪' },
-  { id: 'stress', label: 'Reduce stress', emoji: '🍃' },
-  { id: 'routine', label: 'Better routine', emoji: '🗓️' },
-  { id: 'focus', label: 'Improve focus', emoji: '🎯' },
-  { id: 'communication', label: 'Improve communication', emoji: '💬' },
-  { id: 'positivity', label: 'Become more positive', emoji: '🌤️' },
-  { id: 'sleep', label: 'Sleep better', emoji: '🌙' },
-  { id: 'overthinking', label: 'Reduce overthinking', emoji: '🧠' },
+export const GOALS: { id: GoalId; label: string }[] = [
+  { id: 'confidence', label: 'Build confidence' },
+  { id: 'stress', label: 'Reduce stress' },
+  { id: 'routine', label: 'Better routine' },
+  { id: 'focus', label: 'Improve focus' },
+  { id: 'communication', label: 'Improve communication' },
+  { id: 'positivity', label: 'Become more positive' },
+  { id: 'sleep', label: 'Sleep better' },
+  { id: 'overthinking', label: 'Reduce overthinking' },
 ];
 
 export const GENDERS: { value: Gender; label: string }[] = [

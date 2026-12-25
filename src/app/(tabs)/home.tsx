@@ -9,6 +9,8 @@ import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { FadeIn } from '@/components/FadeIn';
 import { Icon } from '@/components/Icon';
 import { ListeningRings } from '@/components/ListeningRings';
+import { Logo } from '@/components/Logo';
+import { MoodFace } from '@/components/MoodFace';
 import { Screen } from '@/components/Screen';
 import { LoadingState } from '@/components/StateViews';
 import { DAILY_MESSAGES, DEFAULT_COMPANION_NAME, FALLBACK_JOKES, MOOD_SCORE_DISCLAIMER, MOODS } from '@/constants/content';
@@ -16,6 +18,7 @@ import { colors, gradients, MIN_TOUCH, radius, spacing } from '@/constants/theme
 import { dayPart, formatLongDate, greetingQuestion, hashString, timeOfDayGreeting, weekStartKey } from '@/lib/dates';
 import { monthRange } from '@/lib/memoryLane';
 import { weeklyReflection } from '@/lib/reflection';
+import { withoutEmoji } from '@/lib/text';
 import { useActivities } from '@/providers/ActivitiesProvider';
 import { useMood } from '@/providers/MoodProvider';
 import { useSession } from '@/providers/SessionProvider';
@@ -41,7 +44,7 @@ export default function Home() {
     [mood.entries, activities.weekCompleted, companion],
   );
 
-  // 😂 Joke of the day and 📊 the week in words, written for this person on the server.
+  // Joke of the day and the week in words, written for this person on the server.
   // Each result is tagged with what it was for, so a stale answer is never shown for a new day.
   const weekKey = weekStartKey();
   const [joke, setJoke] = useState<{ day: string; text: string | null } | null>(null);
@@ -67,13 +70,15 @@ export default function Home() {
   }, [weekKey, profileReady, mood.todayEntry?.moodScore]);
   const jokeText =
     joke?.day === mood.dateKey
-      ? (joke.text ?? FALLBACK_JOKES[hashString(mood.dateKey + firstName) % FALLBACK_JOKES.length])
+      ? ((joke.text && withoutEmoji(joke.text)) || FALLBACK_JOKES[hashString(mood.dateKey + firstName) % FALLBACK_JOKES.length])
       : null;
-  const reflectionText = aiReflection?.week === weekKey ? aiReflection.text : null;
+  const reflectionText = aiReflection?.week === weekKey ? aiReflection.text && withoutEmoji(aiReflection.text) : null;
 
   return (
     <Screen gradient={dayPart()}>
-      {/* 👋 Greeting */}
+      <View style={styles.brand}>
+        <Logo size={40} />
+      </View>
       <AppText variant="caption" color={colors.textMuted}>
         {formatLongDate()}
       </AppText>
@@ -114,13 +119,11 @@ export default function Home() {
         </Pressable>
       </View>
 
-      {/* 🌿 Memory Lane, in the first week of a new month */}
+      {/* Memory Lane, in the first week of a new month */}
       {new Date().getDate() <= 7 && (
         <Card tone="paper" style={{ marginTop: spacing.lg }} onPress={() => router.push('/memory-lane')} accessibilityLabel="Open Memory Lane">
           <View style={styles.row}>
-            <AppText style={styles.bigEmoji} accessible={false}>
-              🌿
-            </AppText>
+            <Icon name="leaf-outline" size={26} color={colors.royal} />
             <View style={{ flex: 1 }}>
               <AppText variant="bodyStrong">Memory Lane</AppText>
               <AppText variant="caption" color={colors.textMuted}>
@@ -132,8 +135,8 @@ export default function Home() {
         </Card>
       )}
 
-      {/* 😂 Joke of the day: set straight on the page, like a note, so it does not compete with the panels */}
-      <Section emoji="😂" title="Joke of the Day" />
+      {/* Joke of the day: set straight on the page, like a note, so it does not compete with the panels */}
+      <Section title="Joke of the Day" />
       <View>
         {jokeText ? (
           <FadeIn>
@@ -148,18 +151,18 @@ export default function Home() {
           <AppText color={colors.textMuted}>{companion} is thinking of something funny…</AppText>
         )}
         <Pressable
-          onPress={() => router.navigate({ pathname: '/companion', params: { say: 'Tell me another joke 😄', n: String(Date.now()) } })}
+          onPress={() => router.navigate({ pathname: '/companion', params: { say: 'Tell me another joke', n: String(Date.now()) } })}
           accessibilityRole="button"
           accessibilityLabel="Ask for another joke"
           style={({ pressed }) => [styles.jokeButton, pressed && { opacity: 0.6 }]}>
           <AppText variant="label" color={colors.ink}>
-            Another one 😄
+            Another one
           </AppText>
           <Icon name="chevron-forward" size={16} color={colors.ink} />
         </Pressable>
       </View>
 
-      <Section emoji="🌱" title="Today's Growth" onPress={() => router.navigate('/activities')} />
+      <Section title="Today's Growth" onPress={() => router.navigate('/activities')} />
       <Card onPress={() => router.navigate('/activities')} accessibilityLabel="Open today's growth">
         <AppText variant="label" color={colors.textMuted}>
           Today&apos;s Focus
@@ -185,8 +188,8 @@ export default function Home() {
         </AppText>
       </Card>
 
-      {/* 😊 Happy Meter */}
-      <Section emoji="😊" title="Happy Meter" onPress={() => router.navigate('/mood')} />
+      {/* Happy Meter */}
+      <Section title="Happy Meter" onPress={() => router.navigate('/mood')} />
       <Card onPress={() => router.navigate('/mood')} accessibilityLabel="Check in with your mood">
         {mood.status === 'loading' ? (
           <LoadingState />
@@ -200,9 +203,9 @@ export default function Home() {
         ) : (
           <>
             <View style={styles.row}>
-              <AppText style={styles.bigEmoji} accessible={false}>
-                {todayMood?.emoji ?? '🌤️'}
-              </AppText>
+              <View style={[styles.moodBadge, { backgroundColor: todayMood ? colors.mood[todayMood.score] : colors.skySoft }]}>
+                <MoodFace score={todayMood?.score ?? 4} size={30} />
+              </View>
               <View style={{ flex: 1 }}>
                 <AppText variant="bodyStrong">
                   {todayMood ? `Today feels ${todayMood.label.toLowerCase()}` : 'How are you feeling today?'}
@@ -221,7 +224,7 @@ export default function Home() {
                     style={styles.day}
                     accessible
                     accessibilityLabel={`${d.label}: ${m ? m.label : 'no check-in'}`}>
-                    {m ? <AppText style={styles.dayEmoji}>{m.emoji}</AppText> : <View style={styles.emptyDot} />}
+                    {m ? <MoodFace score={m.score} size={24} /> : <View style={styles.emptyDot} />}
                     <AppText variant="caption" color={colors.textFaint} style={styles.dayLabel}>
                       {d.label}
                     </AppText>
@@ -233,8 +236,8 @@ export default function Home() {
         )}
       </Card>
 
-      {/* 📊 Weekly Reflection */}
-      <Section emoji="📊" title="Weekly Reflection" />
+      {/* Weekly Reflection */}
+      <Section title="Weekly Reflection" />
       <Card tone="paper">
         {reflectionText ? (
           <FadeIn>
@@ -265,11 +268,11 @@ export default function Home() {
   );
 }
 
-function Section({ emoji, title, onPress }: { emoji: string; title: string; onPress?: () => void }) {
+function Section({ title, onPress }: { title: string; onPress?: () => void }) {
   const content = (
     <>
       <AppText variant="heading" accessibilityRole="header">
-        {emoji} {title}
+        {title}
       </AppText>
       {onPress && <Icon name="chevron-forward" size={18} color={colors.textFaint} />}
     </>
@@ -283,6 +286,7 @@ function Section({ emoji, title, onPress }: { emoji: string; title: string; onPr
 }
 
 const styles = StyleSheet.create({
+  brand: { alignSelf: 'flex-start', marginBottom: spacing.lg },
   joke: { fontSize: 20, lineHeight: 29 },
   jokeButton: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xs, alignSelf: 'flex-start', minHeight: MIN_TOUCH },
   talk: { borderRadius: radius.xl, overflow: 'hidden', marginTop: spacing.xl, padding: spacing.xl },
@@ -308,7 +312,7 @@ const styles = StyleSheet.create({
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   focusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
-  bigEmoji: { fontSize: 32, lineHeight: 40 },
+  moodBadge: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
   week: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -318,7 +322,6 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   day: { alignItems: 'center', gap: spacing.xxs, flex: 1 },
-  dayEmoji: { fontSize: 18, lineHeight: 24 },
   emptyDot: { width: 10, height: 10, marginVertical: 7, borderRadius: radius.pill, backgroundColor: colors.border },
   dayLabel: { fontSize: 13, lineHeight: 17 },
 });

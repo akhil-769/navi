@@ -126,7 +126,7 @@ export default function Memories() {
 
       <Card tone="paper" style={{ marginTop: spacing.md }}>
         <AppText variant="caption" color={colors.textMuted}>
-          🔒 Never remembered: health, medication, trauma, loss, relationships ending, religion, money,
+          Never remembered: health, medication, trauma, loss, relationships ending, religion, money,
           or anything about other people&apos;s private lives. Those stay in the conversation only.
         </AppText>
       </Card>
@@ -141,7 +141,7 @@ export default function Memories() {
         <Card style={{ marginTop: spacing.lg, gap: spacing.md }}>
           <ChoiceChips
             label="What kind of thing is it?"
-            options={MEMORY_KINDS.map((k) => ({ value: k.value, label: `${k.emoji} ${k.label}` }))}
+            options={MEMORY_KINDS.map((k) => ({ value: k.value, label: k.label }))}
             value={editing.kind}
             onChange={(kind) => kind && setEditing({ ...editing, kind })}
           />
@@ -196,7 +196,7 @@ export default function Memories() {
         MEMORY_KINDS.filter((k) => items.some((m) => m.kind === k.value)).map((k) => (
           <View key={k.value} style={{ marginTop: spacing.xl }}>
             <AppText variant="label" color={colors.textMuted} style={{ marginBottom: spacing.sm }}>
-              {k.emoji} {k.label}
+              {k.label}
             </AppText>
             <Card>
               {items
