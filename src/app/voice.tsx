@@ -24,6 +24,7 @@ import {
   type VoiceTone,
 } from '@/lib/voice';
 import { useSession } from '@/providers/SessionProvider';
+import { withoutEmoji } from '@/lib/text';
 import { ChatError, streamMessage } from '@/services/chat';
 import { fetchMoodBetween } from '@/services/mood';
 import type { MoodEntry } from '@/types';
@@ -282,7 +283,7 @@ export default function Voice() {
           ) : null}
           {reply ? (
             <AppText center style={{ marginTop: spacing.md }} numberOfLines={crisis ? undefined : 8}>
-              {reply}
+              {withoutEmoji(reply) || '…'}
             </AppText>
           ) : null}
         </View>

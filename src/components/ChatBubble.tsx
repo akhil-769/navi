@@ -4,6 +4,7 @@ import { AppText } from '@/components/AppText';
 import { FadeIn } from '@/components/FadeIn';
 import { Icon } from '@/components/Icon';
 import { colors, radius, spacing } from '@/constants/theme';
+import { withoutEmoji } from '@/lib/text';
 import type { ChatMessage } from '@/types';
 
 type Props = {
@@ -30,7 +31,8 @@ export function ChatBubble({ message, onRetry, onReport }: Props) {
           message.status === 'sending' && { opacity: 0.6 },
         ]}>
         <AppText color={isUser ? colors.white : colors.text} selectable={!onReport}>
-          {message.content}
+          {/* An AI reply of nothing but emoji still needs something to show. */}
+          {isUser ? message.content : withoutEmoji(message.content) || '…'}
         </AppText>
       </Pressable>
       {message.status === 'failed' && (
