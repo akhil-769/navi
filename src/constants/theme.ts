@@ -129,5 +129,8 @@ export const MAX_CONTENT = 640;
 /** Widest NaVi gets in a browser, so laptops show the same layout as phones. */
 export const PHONE_WIDTH = 460;
 
+/** Browsers ignore hitSlop, so small buttons there get the same extra tapping room as real, unseen space. */
+export const tapArea = (extra: number): ViewStyle => (Platform.OS === 'web' ? { padding: extra, margin: -extra } : {});
+
 /** Minimum touch target recommended by Android accessibility guidelines. */
 export const MIN_TOUCH = 48;

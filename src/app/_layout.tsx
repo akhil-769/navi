@@ -79,6 +79,9 @@ function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boole
         headerTintColor: colors.ink,
         headerTitleStyle: { ...typography.heading } as { fontFamily?: string; fontSize?: number },
         headerShadowVisible: false,
+        // Read out as "Back" instead of the page's file name.
+        headerBackTitle: 'Back',
+        headerBackButtonDisplayMode: 'minimal',
       }}>
       <Stack.Protected guard={!signedIn} redirectTo={onboarded ? '(tabs)' : 'onboarding'}>
         <Stack.Screen name="index" />

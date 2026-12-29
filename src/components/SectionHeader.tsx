@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { colors, spacing } from '@/constants/theme';
+import { colors, spacing, tapArea } from '@/constants/theme';
 
 export function SectionHeader({
   title,
@@ -16,7 +16,7 @@ export function SectionHeader({
     <View style={styles.row}>
       <AppText variant="heading">{title}</AppText>
       {actionLabel && onAction && (
-        <Pressable onPress={onAction} hitSlop={12} accessibilityRole="button">
+        <Pressable onPress={onAction} hitSlop={12} style={tapArea(12)} accessibilityRole="button">
           <AppText variant="label" color={colors.royal}>
             {actionLabel}
           </AppText>

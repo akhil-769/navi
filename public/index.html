@@ -33,6 +33,37 @@
         height: 100%;
         flex: 1;
       }
+      .opening {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 44px;
+        font: 600 18px system-ui, sans-serif;
+        color: #14479c;
+        background: linear-gradient(90deg, #ffe3c7, #fbfafc 50%, #d3e5f9);
+      }
+      .opening i {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 42% 32%, #ddf1ff, #4fa8ff 28%, #0b3e9e);
+        animation: opening 1.6s ease-out infinite;
+      }
+      @keyframes opening {
+        from {
+          box-shadow: 0 0 0 0 rgba(43, 140, 255, 0.5);
+        }
+        to {
+          box-shadow: 0 0 0 34px rgba(43, 140, 255, 0);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .opening i {
+          animation: none;
+        }
+      }
     </style>
   </head>
 
@@ -40,6 +71,7 @@
     <!-- Use static rendering with Expo Router to support running without JavaScript. -->
     <noscript> You need to enable JavaScript to run this app. </noscript>
     <!-- The root element for your Expo app. -->
-    <div id="root"></div>
+    <!-- Replaced as soon as NaVi has loaded: the logo's blue ball, listening. -->
+    <div id="root"><div class="opening" role="status" aria-label="Opening NaVi"><i></i><p>Listening Beyond Words</p></div></div>
   </body>
 </html>

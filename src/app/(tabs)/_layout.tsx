@@ -30,7 +30,7 @@ export default function TabLayout() {
         tabBarLabelPosition: 'below-icon',
         tabBarActiveTintColor: colors.ink,
         tabBarInactiveTintColor: colors.textFaint,
-        tabBarLabelStyle: { ...typography.label, fontSize: width < 360 ? 11 : 12, lineHeight: 16 },
+        tabBarLabelStyle: { ...typography.label, fontSize: width < 340 ? 10 : width < 360 ? 11 : 12, lineHeight: 16 },
         tabBarItemStyle: { paddingHorizontal: 0 },
         tabBarStyle: {
           backgroundColor: colors.white,

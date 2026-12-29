@@ -54,8 +54,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.xs },
   item: { flex: 1, alignItems: 'center', gap: spacing.xs },
   bubble: {
-    width: 54,
-    height: 54,
+    width: '100%',
+    maxWidth: 54,
+    aspectRatio: 1,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

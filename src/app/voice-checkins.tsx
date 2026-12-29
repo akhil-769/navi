@@ -9,7 +9,7 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { SectionHeader } from '@/components/SectionHeader';
 import { EmptyState, ErrorState, LoadingState } from '@/components/StateViews';
-import { colors, spacing } from '@/constants/theme';
+import { colors, spacing, tapArea } from '@/constants/theme';
 import { clearVoiceState, readVoiceState } from '@/lib/voiceBaseline';
 import { MIN_BASELINE_SAMPLES } from '@/lib/voiceCues';
 import { useSession } from '@/providers/SessionProvider';
@@ -158,7 +158,8 @@ export default function VoiceCheckIns() {
                     }
                     accessibilityRole="button"
                     accessibilityLabel={`Delete check-in: ${o?.label}`}
-                    hitSlop={8}>
+                    hitSlop={8}
+                    style={tapArea(10)}>
                     <AppText variant="label" color={colors.danger}>
                       Delete
                     </AppText>

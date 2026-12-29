@@ -62,3 +62,11 @@
     transform: rotate(360deg);
   }
 }
+
+/* The back arrow at the top of a page: room for a thumb. */
+a[aria-label='Go back'],
+button[aria-label='Go back'] {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}

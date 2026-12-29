@@ -27,7 +27,7 @@ import { ErrorState, LoadingState } from '@/components/StateViews';
 import { TypingBubble } from '@/components/TypingBubble';
 import { config } from '@/constants/config';
 import { CHAT_ACTIVITIES, DEFAULT_COMPANION_NAME, STYLE_CAPTION } from '@/constants/content';
-import { colors, gradients, MIN_TOUCH, radius, spacing, typography } from '@/constants/theme';
+import { colors, gradients, MIN_TOUCH, radius, spacing, tapArea, typography } from '@/constants/theme';
 import { useVoiceCheckIn } from '@/hooks/useVoiceCheckIn';
 import { friendlyError } from '@/lib/errors';
 import { listeningLanguage } from '@/lib/voice';
@@ -235,7 +235,7 @@ export default function Companion() {
   return (
     <SafeAreaView style={styles.root} edges={['top']}>
       <LinearGradient colors={gradients.companion} style={StyleSheet.absoluteFill} />
-      <View style={[styles.header, { paddingHorizontal: Math.max(spacing.xl, (width - MAX_CHAT) / 2 + spacing.lg) }]}>
+      <View style={[styles.header, { paddingHorizontal: Math.max(width < 360 ? spacing.md : spacing.xl, (width - MAX_CHAT) / 2 + spacing.lg) }]}>
         <View style={styles.who}>
           <CompanionAvatar name={companion} size={38} breathing={sending} />
           <View style={styles.flex}>
@@ -458,7 +458,7 @@ function ActivityChip({
 
 function HeaderButton({ icon, label, onPress }: { icon: string; label: string; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} hitSlop={10} accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable onPress={onPress} hitSlop={10} style={tapArea(10)} accessibilityRole="button" accessibilityLabel={label}>
       <Icon name={icon} size={22} color={colors.ink} />
     </Pressable>
   );

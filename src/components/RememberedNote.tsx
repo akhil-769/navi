@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, radius, spacing, tapArea } from '@/constants/theme';
 
 type Props = { companion: string; items: string[]; onManage: () => void };
 
@@ -12,7 +12,7 @@ export function RememberedNote({ companion, items, onManage }: Props) {
       <AppText variant="caption" color={colors.textMuted} style={{ flex: 1 }}>
         {companion} will remember: {items.join(' · ')}
       </AppText>
-      <Pressable onPress={onManage} accessibilityRole="link" hitSlop={8}>
+      <Pressable onPress={onManage} accessibilityRole="link" hitSlop={8} style={tapArea(10)}>
         <AppText variant="caption" color={colors.ink} style={styles.link}>
           Manage
         </AppText>

@@ -5,11 +5,11 @@ import human from '../../../assets/brand/hand-human.webp';
 import robot from '../../../assets/brand/hand-robot.webp';
 import whole from '../../../assets/brand/hands.webp';
 
-const PICTURES = [back, human, robot, whole].map((p) => p.uri);
+const PICTURES = [back, human, robot].map((p) => p.uri);
 
 /**
  * The person's hand and NaVi's reach in from either side and touch, just as the ball lands in the logo.
- * They wait until every picture is here, and the finished picture is the original artwork.
+ * They wait until both are here. The finished picture is the original artwork, which arrives meanwhile.
  * The parts and their places come from scripts/make-hands.py.
  */
 export function Hands() {

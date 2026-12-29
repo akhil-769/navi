@@ -131,3 +131,12 @@ AI secrets added), and `.env` is filled in. See README.md.
 - [ ] Delete a saved check-in. Switch voice check-ins off and check the "So far" count is gone.
 - [ ] On your computer, run `npm run eval:compare` with your AI key (see docs/PERSONALITY.md) and ask Telugu-speaking friends to score the report.
 
+## Publishing the website
+
+```bash
+EXPO_BASE_URL=/navi npx expo export --platform web --output-dir dist-web
+node scripts/finish-web.mjs dist-web
+```
+
+Then put the contents of `dist-web` on the `gh-pages` branch. After using an icon for the first time, run
+`python3 scripts/make-web-fonts.py` so the website has it too (`node --test scripts/tests/icons.test.mjs` checks).

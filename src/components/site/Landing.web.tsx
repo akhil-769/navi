@@ -1,6 +1,5 @@
 import './site.css';
 
-import { useFonts } from 'expo-font';
 import { useRouter } from 'expo-router';
 import { MotionConfig } from 'motion/react';
 import { useRef } from 'react';
@@ -14,18 +13,21 @@ import { TextReveal } from '@/components/magicui/text-reveal';
 import { WordRotate } from '@/components/magicui/word-rotate';
 import { AnimatedLogo } from '@/components/logo/AnimatedLogo';
 import { config } from '@/constants/config';
+import { addFont } from '@/lib/webFonts';
 import { useSession } from '@/providers/SessionProvider';
 
 import logoLight from '../../../assets/brand/logo-light.webp';
-import handFont from '../../../assets/fonts/NaViHand-Regular.ttf';
+import handIndic from '../../../assets/fonts/web/NaViHand-Regular-indic.woff2';
+import handLatin from '../../../assets/fonts/web/NaViHand-Regular-latin.woff2';
 import { Conversation } from './Conversation';
 import { EVERYDAY, HONEST, PASSING_THOUGHTS, PROMISE, UNDERNEATH } from './content';
 import { Hands } from './Hands';
 import { Pause } from './Pause';
 
+addFont('NaViHand-Regular', handLatin, handIndic);
+
 /** The website's front page. Built with Magic UI components (src/components/magicui). */
 export function Landing() {
-  useFonts({ 'NaViHand-Regular': handFont });
   const router = useRouter();
   const scroller = useRef<HTMLDivElement>(null);
   const { notice, clearNotice } = useSession();
@@ -46,7 +48,7 @@ export function Landing() {
       )}
 
       {/* A person says "I'm fine"; NaVi reaches back. The artwork always meets in the middle of the page. */}
-      <header className="@container-[size] relative h-[max(100svh,41rem)] overflow-hidden bg-mist">
+      <header className="@container-[size] relative h-[max(100svh,35.5rem)] overflow-hidden bg-mist">
         <div aria-hidden className="absolute bottom-0 left-1/2 aspect-[1672/941] w-[max(100cqw,177.7cqh)] -translate-x-1/2">
           <Hands />
         </div>
@@ -166,7 +168,7 @@ export function Landing() {
 
       <footer className="bg-ink text-paper">
         <div className="mx-auto max-w-6xl px-6 pt-24 pb-10">
-          <img src={logoLight.uri} alt="" width={888} height={348} className="mb-10 -ml-1 h-auto w-44" />
+          <img src={logoLight.uri} loading="lazy" alt="" width={888} height={348} className="mb-10 -ml-1 h-auto w-44" />
           <p className="max-w-3xl font-display text-[clamp(2.6rem,7vw,5rem)] leading-[1.05] tracking-[-0.02em]">So, how are you really?</p>
           <ShimmerButton
             onClick={begin}

@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: spacing.xxl,
     marginBottom: spacing.sm,
-    minHeight: 32,
+    minHeight: 44,
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   focusRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.md },
