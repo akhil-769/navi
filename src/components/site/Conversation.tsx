@@ -11,9 +11,9 @@ export function Conversation() {
   const { id, said, reply, lang } = EXAMPLES[picked];
 
   return (
-    <section className="mx-auto grid max-w-6xl gap-10 px-6 py-24 md:grid-cols-[5fr_7fr] md:gap-16 md:py-36">
+    <section className="mx-auto grid max-w-6xl gap-10 px-6 py-24">
       <div>
-        <h2 className="font-display text-4xl leading-[1.12] md:text-5xl">Say it the way you’d actually say it.</h2>
+        <h2 className="font-display text-4xl leading-[1.12]">Say it the way you’d actually say it.</h2>
         <p className="mt-5 max-w-md text-muted">
           Mix languages, leave it unfinished, push back. Pick one to read how NaVi answers.
         </p>
@@ -35,7 +35,7 @@ export function Conversation() {
         </div>
       </div>
 
-      <div className="flex min-h-[25rem] flex-col justify-end rounded-[2.5rem] rounded-br-lg bg-mist p-5 md:min-h-[27rem] md:p-9">
+      <div className="flex min-h-[25rem] flex-col justify-end rounded-[2.5rem] rounded-br-lg bg-mist p-5">
         <div aria-live="polite" className="flex flex-1 flex-col justify-center">
           <AnimatedList key={id} delay={650} className="flex-col-reverse gap-5">
             <div className="flex justify-end">

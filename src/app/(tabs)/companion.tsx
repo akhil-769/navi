@@ -10,7 +10,6 @@ import {
   StyleSheet,
   TextInput,
   View,
-  useWindowDimensions,
   type TextInputKeyPressEvent,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -33,6 +32,7 @@ import { useVoiceCheckIn } from '@/hooks/useVoiceCheckIn';
 import { friendlyError } from '@/lib/errors';
 import { listeningLanguage } from '@/lib/voice';
 import { useSession } from '@/providers/SessionProvider';
+import { useAppWidth } from '@/hooks/useAppWidth';
 import { ChatError, fetchMessages, listConversations, streamMessage } from '@/services/chat';
 import { listen, listeningSupported, requestMicPermission } from '@/services/voice';
 import type { ChatMessage } from '@/types';
@@ -227,7 +227,7 @@ export default function Companion() {
     if (params.c && params.c !== 'new') router.setParams({ c: 'new' });
   }
 
-  const { width } = useWindowDimensions();
+  const width = useAppWidth();
   const trimmed = draft.trim();
   const tooLong = trimmed.length > config.maxMessageLength;
   const canSend = !!trimmed && !tooLong && !sending && loadState === 'ready';
@@ -371,7 +371,7 @@ export default function Companion() {
             value={draft}
             onChangeText={setDraft}
             onKeyPress={onKeyPress}
-            placeholder={Platform.OS === 'web' && width >= 600 ? 'Type a message… (Enter to send)' : 'Type a message…'}
+            placeholder="Type a message…"
             placeholderTextColor={colors.textFaint}
             multiline
             {...webRows(draft, width)}

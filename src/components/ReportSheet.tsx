@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -8,7 +8,7 @@ import { OptionRow } from '@/components/OptionRow';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { ErrorState } from '@/components/StateViews';
 import { TextField } from '@/components/TextField';
-import { colors, radius, spacing } from '@/constants/theme';
+import { colors, PHONE_WIDTH, radius, spacing } from '@/constants/theme';
 import { reportMessage, type ReportReason } from '@/services/chat';
 
 const REASONS: { value: ReportReason; label: string; description: string }[] = [
@@ -115,12 +115,16 @@ export function ReportSheet({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: 'rgba(11,31,75,0.35)' },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(11,31,75,0.35)' },
   sheet: {
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     maxHeight: '88%',
+    marginTop: 'auto',
+    width: '100%',
+    maxWidth: Platform.OS === 'web' ? PHONE_WIDTH : undefined,
+    alignSelf: 'center',
   },
   content: { padding: spacing.xl, gap: spacing.md },
   options: { gap: spacing.sm },

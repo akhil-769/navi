@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { PhoneFrame } from '@/components/PhoneFrame';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { NewPassword } from '@/components/NewPassword';
 import { Screen } from '@/components/Screen';
@@ -20,7 +21,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SessionProvider>
         <StatusBar style="dark" />
-        <RootNavigator />
+        <PhoneFrame>
+          <RootNavigator />
+        </PhoneFrame>
       </SessionProvider>
     </SafeAreaProvider>
   );

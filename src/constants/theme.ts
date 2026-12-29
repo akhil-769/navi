@@ -126,6 +126,8 @@ export const shadows = {
 
 /** Widest a column of content gets on tablets and computers, so lines stay easy to read. */
 export const MAX_CONTENT = 640;
+/** Widest NaVi gets in a browser, so laptops show the same layout as phones. */
+export const PHONE_WIDTH = 460;
 
 /** Minimum touch target recommended by Android accessibility guidelines. */
 export const MIN_TOUCH = 48;
