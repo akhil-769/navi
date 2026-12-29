@@ -2,6 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { SideGlow } from '@/components/SideGlow';
 import { colors, PHONE_WIDTH } from '@/constants/theme';
 
 /**
@@ -16,6 +17,7 @@ export function PhoneFrame({ children }: { children: ReactNode }) {
       start={{ x: 0, y: 0.5 }}
       end={{ x: 1, y: 0.5 }}
       style={styles.around}>
+      <SideGlow />
       <View style={styles.phone}>{children}</View>
     </LinearGradient>
   );

@@ -1,0 +1,64 @@
+.navi-sides {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.navi-sides i {
+  position: absolute;
+  border-radius: 50%;
+}
+.navi-dawn {
+  left: -12vmax;
+  top: 8%;
+  width: 52vmax;
+  height: 52vmax;
+  background: radial-gradient(closest-side, rgba(255, 190, 130, 0.6), transparent);
+}
+.navi-sky {
+  right: -12vmax;
+  bottom: 0;
+  width: 56vmax;
+  height: 56vmax;
+  background: radial-gradient(closest-side, rgba(80, 155, 240, 0.5), transparent);
+}
+/* The ring from behind the two hands, carried past the edges of the app. */
+.navi-orbit {
+  left: 50%;
+  top: 50%;
+  width: 76vmax;
+  height: 58vmax;
+  margin: -29vmax 0 0 -38vmax;
+  border: 3px solid transparent;
+  border-top-color: rgba(255, 255, 255, 0.95);
+  border-bottom-color: rgba(255, 255, 255, 0.7);
+}
+@media (max-width: 700px) {
+  .navi-sides {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navi-dawn {
+    animation: navi-drift 26s ease-in-out infinite alternate;
+  }
+  .navi-sky {
+    animation: navi-drift 32s ease-in-out infinite alternate-reverse;
+  }
+  .navi-orbit {
+    animation: navi-turn 90s linear infinite;
+  }
+}
+@keyframes navi-drift {
+  from {
+    transform: translate(-3vmax, -7vmax) scale(0.95);
+  }
+  to {
+    transform: translate(6vmax, 9vmax) scale(1.12);
+  }
+}
+@keyframes navi-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -12,15 +12,15 @@ import { ScrollProgress } from '@/components/magicui/scroll-progress';
 import { ShimmerButton } from '@/components/magicui/shimmer-button';
 import { TextReveal } from '@/components/magicui/text-reveal';
 import { WordRotate } from '@/components/magicui/word-rotate';
+import { AnimatedLogo } from '@/components/logo/AnimatedLogo';
 import { config } from '@/constants/config';
 import { useSession } from '@/providers/SessionProvider';
 
-import hands from '../../../assets/brand/hands.webp';
 import logoLight from '../../../assets/brand/logo-light.webp';
-import logo from '../../../assets/brand/logo.webp';
 import handFont from '../../../assets/fonts/NaViHand-Regular.ttf';
 import { Conversation } from './Conversation';
 import { EVERYDAY, HONEST, PASSING_THOUGHTS, PROMISE, UNDERNEATH } from './content';
+import { Hands } from './Hands';
 import { Pause } from './Pause';
 
 /** The website's front page. Built with Magic UI components (src/components/magicui). */
@@ -48,12 +48,11 @@ export function Landing() {
       {/* A person says "I'm fine"; NaVi reaches back. The artwork always meets in the middle of the page. */}
       <header className="@container-[size] relative h-[max(100svh,41rem)] overflow-hidden bg-mist">
         <div aria-hidden className="absolute bottom-0 left-1/2 aspect-[1672/941] w-[max(100cqw,177.7cqh)] -translate-x-1/2">
-          <img src={hands.uri} alt="" className="block size-full" />
-          <div className="absolute top-[64.6%] left-[50.2%] size-[17%] -translate-1/2 animate-spark rounded-full bg-[radial-gradient(closest-side,#fff,#ffffff8c_28%,transparent)] motion-reduce:animate-none" />
+          <Hands />
         </div>
 
         <div className="relative z-10 flex h-full flex-col items-center px-6 pt-[3.5cqh] pb-[3.5cqh] text-center">
-          <img src={logo.uri} alt="NaVi" width={888} height={348} className="h-auto w-[min(clamp(13rem,42cqh,27rem),78cqw)]" />
+          <AnimatedLogo className="h-auto w-[min(clamp(13rem,42cqh,27rem),78cqw)]" />
           <p className="font-strong text-lg leading-snug text-royal">{config.tagline}</p>
           <BlurFade delay={0.25} duration={0.9} offset={14} blur="10px">
             <h1 className="mt-[1.6cqh] font-display text-[min(clamp(3rem,11.5cqh,6.4rem),16cqw)] leading-none whitespace-nowrap tracking-[-0.02em]">“I’m fine.”</h1>
@@ -130,10 +129,10 @@ export function Landing() {
             <h2 className="max-w-xl font-display text-4xl leading-[1.12]">Small enough for an ordinary Tuesday.</h2>
             <dl className="mt-12 grid gap-x-16 gap-y-10">
               {EVERYDAY.map((e) => (
-                <div key={e.title}>
+                <BlurFade key={e.title} inView duration={0.6} offset={18} blur="4px">
                   <dt className="font-strong text-[1.35rem] leading-snug">{e.title}</dt>
                   <dd className="mt-2 max-w-md text-muted">{e.text}</dd>
-                </div>
+                </BlurFade>
               ))}
             </dl>
           </div>

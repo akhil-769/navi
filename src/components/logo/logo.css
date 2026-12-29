@@ -1,0 +1,71 @@
+/*
+ * The logo drawing itself: the ribbon unrolls into the N, the letters arrive, and the ball travels the arc
+ * to land on the i. Every resting state is the finished logo, so it is simply still when motion is reduced.
+ */
+.navi-logo {
+  display: block;
+  overflow: visible;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navi-logo-ribbon {
+    animation: navi-draw 1.15s cubic-bezier(0.45, 0, 0.3, 1) backwards;
+  }
+  .navi-logo-letter {
+    animation: navi-letter 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+  }
+  .navi-logo-arc {
+    animation: navi-arc 1.15s 0.75s linear backwards;
+  }
+  .navi-logo-ball {
+    transform-origin: 841px 146px;
+    animation:
+      navi-ball 1.15s 0.75s linear backwards,
+      navi-show 0.2s 0.75s backwards;
+  }
+  .navi-logo-ring {
+    transform-origin: 841px 146px;
+    animation: navi-ring 1.5s 1.88s ease-out 2;
+  }
+  /* Small logos inside the app only send the ball along the arc. */
+  .navi-logo-small :is(.navi-logo-ribbon, .navi-logo-letter) {
+    animation: none;
+  }
+  .navi-logo-small :is(.navi-logo-arc, .navi-logo-ball) {
+    animation-delay: 0.2s;
+  }
+  .navi-logo-small .navi-logo-ring {
+    animation-delay: 1.33s;
+  }
+}
+.navi-logo-ring {
+  opacity: 0;
+}
+@keyframes navi-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes navi-letter {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+@keyframes navi-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes navi-ring {
+  from {
+    opacity: 0.7;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}

@@ -1,0 +1,33 @@
+/* Made by scripts/make-logo-motion.mjs. Do not edit by hand. */
+@keyframes navi-ball {
+  0% { transform: translate(-461px, -53px) scale(0.45); }
+  20.4% { transform: translate(-421px, -71px) scale(0.5); }
+  28.4% { transform: translate(-383px, -87px) scale(0.54); }
+  34.5% { transform: translate(-345px, -101px) scale(0.58); }
+  39.5% { transform: translate(-307px, -111.5px) scale(0.62); }
+  43.9% { transform: translate(-269px, -119px) scale(0.66); }
+  47.8% { transform: translate(-231px, -123px) scale(0.7); }
+  51.5% { transform: translate(-193px, -124.5px) scale(0.74); }
+  55.4% { transform: translate(-155px, -122px) scale(0.78); }
+  59.7% { transform: translate(-117px, -114.5px) scale(0.82); }
+  64.9% { transform: translate(-79px, -99px) scale(0.86); }
+  70.6% { transform: translate(-46px, -78px) scale(0.9); }
+  77.7% { transform: translate(-21px, -48px) scale(0.95); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+@keyframes navi-arc {
+  0% { stroke-dashoffset: 1; }
+  20.4% { stroke-dashoffset: 0.917; }
+  28.4% { stroke-dashoffset: 0.839; }
+  34.5% { stroke-dashoffset: 0.762; }
+  39.5% { stroke-dashoffset: 0.688; }
+  43.9% { stroke-dashoffset: 0.614; }
+  47.8% { stroke-dashoffset: 0.542; }
+  51.5% { stroke-dashoffset: 0.47; }
+  55.4% { stroke-dashoffset: 0.398; }
+  59.7% { stroke-dashoffset: 0.325; }
+  64.9% { stroke-dashoffset: 0.247; }
+  70.6% { stroke-dashoffset: 0.173; }
+  77.7% { stroke-dashoffset: 0.099; }
+  100% { stroke-dashoffset: 0; }
+}
