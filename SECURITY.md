@@ -54,7 +54,11 @@ instructions in `supabase/functions/companion-chat/index.ts` and redeploy.
 ## Recommended Supabase dashboard settings
 - **Authentication → Sign In / Providers → Email:** keep **Confirm email** on for real users.
 - **Authentication → URL Configuration:** set the Site URL to a page you control (it's where the
-  confirmation link lands).
+  confirmation link lands), with its full path, e.g. `https://akhil-769.github.io/navi/`. NaVi also
+  sends its own address with every email request. Links to other sites are refused by Supabase.
+- Email links log people in on the website. The login is removed from the address bar before the page
+  opens. The sign-up page does say when an email already has an account, so people aren't left waiting
+  for an email that never comes; the password-reset page doesn't.
 - **Authentication → Policies / Passwords:** set the minimum password length to at least 8. If your
   plan offers leaked-password protection, switch it on.
 - **Authentication → Rate Limits:** keep the defaults (they slow down password guessing).

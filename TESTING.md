@@ -11,7 +11,8 @@ AI secrets added), and `.env` is filled in. See README.md.
 1. On your PC, in the project folder: `npx expo start` and scan the QR code with Expo Go.
 
 ## B. Accounts and onboarding
-- [ ] Create an account. If email confirmation is on, confirm and log in.
+- [ ] Create an account. If email confirmation is on, tap the link in the email: it opens NaVi, logged in.
+- [ ] Log in › Forgot password?: the emailed link opens NaVi and asks for a new password.
 - [ ] Onboarding (6 steps): name and age (try 16 first: it must be refused), optional full name,
       gender, city, country and language; companion name and style; occupation (8 choices); the
       optional questions for it ("Skip for now" works); goals and interests; reminders and privacy.

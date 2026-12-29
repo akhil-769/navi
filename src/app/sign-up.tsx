@@ -1,6 +1,8 @@
 import { useRouter } from 'expo-router';
+import { useState } from 'react';
 
 import { AuthForm } from '@/components/AuthForm';
+import { CheckEmail } from '@/components/CheckEmail';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { useSession } from '@/providers/SessionProvider';
@@ -8,28 +10,25 @@ import { useSession } from '@/providers/SessionProvider';
 export default function SignUp() {
   const { signUp } = useSession();
   const router = useRouter();
+  const [waiting, setWaiting] = useState<{ email: string; password: string } | null>(null);
 
   return (
     <Screen keyboard edges={['bottom']}>
-      <AuthForm
-        title="Create your account"
-        subtitle="Your account keeps your conversations and check-ins private to you."
-        submitLabel="Create account"
-        passwordAutoComplete="new-password"
-        onSubmit={async (email, password) => {
-          const { needsEmailConfirmation } = await signUp(email, password);
-          if (needsEmailConfirmation) {
-            return `Almost done! We sent a confirmation link to ${email}. Open the link, then come back here and log in.`;
-          }
-        }}
-        footer={
-          <PrimaryButton
-            title="Already have an account? Log in"
-            variant="ghost"
-            onPress={() => router.replace('/sign-in')}
-          />
-        }
-      />
+      {waiting ? (
+        <CheckEmail {...waiting} justSent onBack={() => setWaiting(null)} />
+      ) : (
+        <AuthForm
+          title="Create your account"
+          subtitle="Your account keeps your conversations and check-ins private to you."
+          submitLabel="Create account"
+          isNew
+          onSubmit={async (email, password) => {
+            if ((await signUp(email, password)).needsEmailConfirmation) setWaiting({ email, password });
+          }}
+          onForgot={(email) => router.push({ pathname: '/forgot-password', params: { email } })}
+          footer={<PrimaryButton title="Already have an account? Log in" variant="ghost" onPress={() => router.replace('/sign-in')} />}
+        />
+      )}
     </Screen>
   );
 }

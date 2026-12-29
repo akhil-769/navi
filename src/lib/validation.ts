@@ -9,6 +9,20 @@ export function validateEmail(email: string): string | null {
   return null;
 }
 
+const MISTYPED: Record<string, string> = {
+  'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gamil.com': 'gmail.com', 'gnail.com': 'gmail.com',
+  'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cm': 'gmail.com', 'gmaill.com': 'gmail.com', 'gmail.in': 'gmail.com',
+  'yaho.com': 'yahoo.com', 'yahooo.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com',
+  'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com',
+};
+
+/** A likely correction for a mistyped email service ("gmial.com"), offered but never applied by itself. */
+export function suggestEmail(email: string): string | null {
+  const [name, domain] = email.trim().split('@');
+  const right = domain && MISTYPED[domain.toLowerCase()];
+  return name && right ? `${name}@${right}` : null;
+}
+
 const COMMON_PASSWORDS = new Set([
   'password', 'password1', 'password123', '12345678', '123456789', '1234567890', 'qwerty123',
   'qwertyuiop', 'iloveyou', 'abcd1234', '11111111', '00000000', 'india123', 'welcome1', 'navi1234',

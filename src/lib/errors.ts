@@ -23,6 +23,13 @@ export function friendlyError(error: unknown, fallback = 'Something went wrong. 
   if (msg.includes('user already registered') || code === 'user_already_exists') {
     return 'An account with this email already exists. Try logging in instead.';
   }
+  if (msg.includes('email rate limit')) {
+    return 'NaVi can only send a few emails an hour, and that limit is used up. Please try again in about an hour.';
+  }
+  if (code === 'email_address_not_authorized') {
+    return "NaVi can't send email to that address yet. Please try another one.";
+  }
+  if (code === 'same_password') return 'That is already your password. Choose a different one, or keep it.';
   if (msg.includes('rate limit') || code === 'over_email_send_rate_limit' || code === 'over_request_rate_limit') {
     return 'Too many attempts. Please wait a few minutes and try again.';
   }

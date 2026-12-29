@@ -3,6 +3,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/PrimaryButton';
+import { NewPassword } from '@/components/NewPassword';
 import { Screen } from '@/components/Screen';
 import { LockScreen } from '@/components/LockScreen';
 import { SetupRequired } from '@/components/SetupRequired';
@@ -33,7 +34,7 @@ export default function RootLayout() {
  * Privacy, About and Crisis Support are always reachable.
  */
 function RootNavigator() {
-  const { status, configMissing, user, profile, loadError, reload, signOut } = useSession();
+  const { status, configMissing, user, profile, loadError, reload, signOut, choosingPassword } = useSession();
 
   if (configMissing) return <SetupRequired />;
   if (status === 'loading') return <LoadingState fullscreen />;
@@ -45,6 +46,8 @@ function RootNavigator() {
       </Screen>
     );
   }
+
+  if (user && choosingPassword) return <NewPassword />;
 
   const signedIn = !!user;
   const onboarded = !!profile?.onboardingCompleted;
@@ -78,6 +81,7 @@ function AppStack({ signedIn, onboarded }: { signedIn: boolean; onboarded: boole
         <Stack.Screen name="index" />
         <Stack.Screen name="sign-in" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="sign-up" options={{ headerShown: true, title: '' }} />
+        <Stack.Screen name="forgot-password" options={{ headerShown: true, title: '' }} />
       </Stack.Protected>
 
       <Stack.Protected guard={signedIn && !onboarded} redirectTo={signedIn ? '(tabs)' : 'index'}>

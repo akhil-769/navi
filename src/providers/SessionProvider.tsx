@@ -11,6 +11,7 @@ import {
 import { clearActivityCache } from '@/lib/activityCache';
 import { clearVoiceState } from '@/lib/voiceBaseline';
 import { clearAppLock } from '@/lib/appLock';
+import { emailReturnUrl, takeAuthLink } from '@/lib/authLink';
 import { friendlyError } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { deleteAccountOnServer } from '@/services/account';
@@ -41,9 +42,16 @@ export interface SessionContextValue {
   profile: Profile | null;
   notificationPrefs: NotificationPreferences | null;
   loadError: string | null;
-  signIn: (email: string, password: string) => Promise<void>;
+  /** Resolves with needsEmailConfirmation=true when the password is right but the email isn't confirmed yet. */
+  signIn: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
   /** Resolves with needsEmailConfirmation=true when Supabase requires the email to be confirmed first. */
   signUp: (email: string, password: string) => Promise<{ needsEmailConfirmation: boolean }>;
+  resendConfirmation: (email: string) => Promise<void>;
+  sendPasswordReset: (email: string) => Promise<void>;
+  /** True after opening the link in a password-reset email, until a new password is saved or skipped. */
+  choosingPassword: boolean;
+  setNewPassword: (password: string) => Promise<void>;
+  skipNewPassword: () => void;
   /** Deletes the chats from this login, then logs out. */
   signOut: () => Promise<void>;
   /** Permanently deletes the account and all data, then signs out and clears this phone. */
@@ -62,6 +70,10 @@ export interface SessionContextValue {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
+/** The right password, but the email link hasn't been tapped yet. Older servers send only the message. */
+const isUnconfirmed = (e: { code?: string; message: string }) =>
+  e.code === 'email_not_confirmed' || /email not confirmed/i.test(e.message);
+
 export function SessionProvider({ children }: { children: ReactNode }) {
   const configMissing = !supabase;
   const [authChecked, setAuthChecked] = useState(configMissing);
@@ -75,6 +87,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   } | null>(null);
   const [failure, setFailure] = useState<{ userId: string; attempt: number; message: string } | null>(null);
   const [attempt, setAttempt] = useState(0);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [choosingPassword, setChoosingPassword] = useState(false);
 
   // 1. Restore the saved session and listen for sign-in / sign-out / expiry.
   useEffect(() => {
@@ -82,9 +96,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     const toUser = (u: { id: string; email?: string } | null | undefined): SessionUser | null =>
       u ? { id: u.id, email: u.email ?? '' } : null;
 
-    supabase.auth
-      .getSession()
-      .then(({ data }) => setUser(toUser(data.session?.user)))
+    // Opened from an email link? Then that link decides who is logged in.
+    const auth = supabase.auth;
+    const link = takeAuthLink();
+    const restore = async () => {
+      if (link?.kind === 'session') {
+        const { data, error } = await auth.setSession({ access_token: link.accessToken, refresh_token: link.refreshToken });
+        if (data.session) {
+          setChoosingPassword(link.recovery);
+          return data.session;
+        }
+        if (error) setNotice("Your email link worked, but we couldn't log you in. Please log in with your password.");
+      }
+      const { data } = await auth.getSession();
+      if (link?.kind === 'error' && !data.session) setNotice(link.message);
+      return data.session;
+    };
+    restore()
+      .then((session) => setUser(toUser(session?.user)))
       .catch(() => setUser(null))
       .finally(() => setAuthChecked(true));
 
@@ -130,22 +159,52 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
     const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error && isUnconfirmed(error)) return { needsEmailConfirmation: true };
     if (error) throw new Error(friendlyError(error));
+    return { needsEmailConfirmation: false };
   }, []);
 
   const signUp = useCallback(async (email: string, password: string) => {
     if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
-    const { data, error } = await supabase.auth.signUp({ email, password });
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: emailReturnUrl() } });
     if (error) throw new Error(friendlyError(error));
+    // For an email that already has an account, Supabase sends nothing and returns a user without
+    // identities. If the password is right, simply log them in; otherwise say what happened.
+    if (!data.session && data.user?.identities?.length === 0) {
+      const existing = await supabase.auth.signInWithPassword({ email, password });
+      if (existing.error && isUnconfirmed(existing.error)) return { needsEmailConfirmation: true };
+      if (existing.error) throw new Error('This email already has an account. Log in instead, or reset your password if you have forgotten it.');
+      return { needsEmailConfirmation: false };
+    }
     // With "Confirm email" switched on, Supabase returns a user but no session yet.
     return { needsEmailConfirmation: !data.session };
   }, []);
 
-  const [notice, setNotice] = useState<string | null>(null);
+  const resendConfirmation = useCallback(async (email: string) => {
+    if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
+    const { error } = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: emailReturnUrl() } });
+    if (error) throw new Error(friendlyError(error));
+  }, []);
+
+  const sendPasswordReset = useCallback(async (email: string) => {
+    if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: emailReturnUrl() });
+    if (error) throw new Error(friendlyError(error));
+  }, []);
+
+  const setNewPassword = useCallback(async (password: string) => {
+    if (!supabase) throw new Error(friendlyError(new Error('not connected to its server')));
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(friendlyError(error));
+    setChoosingPassword(false);
+  }, []);
+
+  const skipNewPassword = useCallback(() => setChoosingPassword(false), []);
 
   const signOut = useCallback(async () => {
     if (!supabase) return;
     setNotice(null);
+    setChoosingPassword(false);
     // Chats from this login go first, while we are still allowed to delete them. If that fails (for
     // example offline), the person can still log out, and is told the chats are still there.
     try {
@@ -278,6 +337,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       loadError,
       signIn,
       signUp,
+      resendConfirmation,
+      sendPasswordReset,
+      choosingPassword,
+      setNewPassword,
+      skipNewPassword,
       signOut,
       deleteAccount,
       notice,
@@ -298,6 +362,11 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       loadError,
       signIn,
       signUp,
+      resendConfirmation,
+      sendPasswordReset,
+      choosingPassword,
+      setNewPassword,
+      skipNewPassword,
       signOut,
       deleteAccount,
       notice,

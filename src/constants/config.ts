@@ -6,6 +6,8 @@
 export const config = {
   appName: 'NaVi',
   tagline: 'Listening Beyond Words',
+  /** Where email links bring people back to when they signed up in the phone app. */
+  websiteUrl: 'https://akhil-769.github.io/navi/',
   minimumAge: 18,
   dailyActivityCount: 3,
   /** Maximum characters in a single chat message (also enforced on the server). */
