@@ -17,12 +17,12 @@ const card = { gradientColor: '#eaf2fc', gradientFrom: '#2f7fe0', gradientTo: '#
 /** Two of the app's calm toys, working right on the page. */
 export function Pause() {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-24">
+    <section className="mx-auto max-w-6xl px-6 py-24 md:py-36">
       <div className="max-w-xl">
-        <h2 className="font-display text-4xl leading-[1.12]">Not in the mood to talk? Stay anyway.</h2>
+        <h2 className="font-display text-4xl leading-[1.12] md:text-5xl">Not in the mood to talk? Stay anyway.</h2>
         <p className="mt-5 text-muted">These work right here, no account needed. The app has a sand garden and a spinner too.</p>
       </div>
-      <div className="mt-12 grid gap-5">
+      <div className="mt-12 grid gap-5 md:grid-cols-[7fr_5fr]">
         <BubbleWrap />
         <Breathe />
       </div>
@@ -35,7 +35,7 @@ function BubbleWrap() {
   const done = popped.size === BUBBLES;
   return (
     <MagicCard {...card} className="rounded-[2.5rem]">
-      <div className="p-6">
+      <div className="p-6 md:p-10">
         <div className="flex min-h-12 items-center justify-between gap-4">
           <h3 className="font-strong text-xl">Bubble wrap</h3>
           {popped.size > 0 && (
@@ -44,7 +44,7 @@ function BubbleWrap() {
             </button>
           )}
         </div>
-        <div className="mt-5 grid grid-cols-7 gap-1.5">
+        <div className="mt-5 grid grid-cols-7 gap-1.5 md:gap-3">
           {Array.from({ length: BUBBLES }, (_, i) => {
             const flat = popped.has(i);
             return (
@@ -81,7 +81,7 @@ function Breathe() {
 
   return (
     <MagicCard {...card} className="rounded-[2.5rem]">
-      <div className="flex h-full flex-col p-6">
+      <div className="flex h-full flex-col p-6 md:p-10">
         <h3 className="flex min-h-12 items-center font-strong text-xl">One slow breath</h3>
         <button
           type="button"

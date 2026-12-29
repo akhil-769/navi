@@ -17,6 +17,7 @@ import { FadeIn } from '@/components/FadeIn';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { Screen } from '@/components/Screen';
 import { colors, radius, spacing } from '@/constants/theme';
+import { useWide } from '@/hooks/useAppWidth';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 
 /**
@@ -60,30 +61,33 @@ function tick(ms = 8) {
 
 export default function CalmToys() {
   const [toy, setToy] = useState<Toy | null>(null);
+  const wide = useWide();
   const back = () => setToy(null);
 
   return (
-    <Screen gradient="calm" edges={[]} scroll={toy !== 'sand' && toy !== 'spinner'}>
+    <Screen gradient="calm" edges={[]} scroll={toy !== 'sand' && toy !== 'spinner'} wide={toy === null}>
       {toy === null && (
         <View style={styles.menu}>
           <AppText color={colors.textMuted}>A little break for your hands and mind. No scores, no rush.</AppText>
-          {TOYS.map((t, i) => (
-            <FadeIn key={t.id} delay={i * 90}>
-              <Pressable
-                onPress={() => setToy(t.id)}
-                accessibilityRole="button"
-                accessibilityLabel={`Open ${t.title}`}
-                style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}>
-                <Card style={styles.toyCard}>
-                  <ToyPicture toy={t.id} />
-                  <View style={styles.flex}>
-                    <AppText variant="heading">{t.title}</AppText>
-                    <AppText color={colors.textMuted}>{t.text}</AppText>
-                  </View>
-                </Card>
-              </Pressable>
-            </FadeIn>
-          ))}
+          <View style={[styles.menu, wide && styles.menuWide]}>
+            {TOYS.map((t, i) => (
+              <FadeIn key={t.id} delay={i * 90} style={wide && styles.toyWide}>
+                <Pressable
+                  onPress={() => setToy(t.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open ${t.title}`}
+                  style={({ pressed }) => pressed && { transform: [{ scale: 0.98 }] }}>
+                  <Card style={styles.toyCard}>
+                    <ToyPicture toy={t.id} />
+                    <View style={styles.flex}>
+                      <AppText variant="heading">{t.title}</AppText>
+                      <AppText color={colors.textMuted}>{t.text}</AppText>
+                    </View>
+                  </Card>
+                </Pressable>
+              </FadeIn>
+            ))}
+          </View>
         </View>
       )}
       {toy === 'sand' && <SandGarden onBack={back} />}
@@ -134,15 +138,44 @@ function ToyPicture({ toy }: { toy: Toy }) {
 function GardenStone({ kind, size }: { kind: StoneKind; size: number }) {
   if (kind === 'leaf') {
     return (
-      <View testID="garden-stone" style={{ width: size * 0.9, height: size * 0.55, borderTopLeftRadius: size, borderBottomRightRadius: size, backgroundColor: '#7C9A5E', justifyContent: 'center', transform: [{ rotate: '-24deg' }] }}>
+      <View
+        testID="garden-stone"
+        style={{
+          width: size * 0.9,
+          height: size * 0.55,
+          borderTopLeftRadius: size,
+          borderBottomRightRadius: size,
+          backgroundColor: '#7C9A5E',
+          justifyContent: 'center',
+          transform: [{ rotate: '-24deg' }],
+        }}>
         <View style={{ height: 1.5, marginHorizontal: size * 0.12, backgroundColor: '#5F7B45' }} />
       </View>
     );
   }
   const [base, shine] = kind === 'dark' ? ['#6F7688', '#9AA1B2'] : ['#A9A39B', '#CBC6BF'];
   return (
-    <View testID="garden-stone" style={{ width: size, height: size * 0.72, borderRadius: size / 2, borderBottomLeftRadius: size * 0.38, backgroundColor: base, overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', top: '12%', left: '18%', width: '46%', height: '34%', borderRadius: size, backgroundColor: shine }} />
+    <View
+      testID="garden-stone"
+      style={{
+        width: size,
+        height: size * 0.72,
+        borderRadius: size / 2,
+        borderBottomLeftRadius: size * 0.38,
+        backgroundColor: base,
+        overflow: 'hidden',
+      }}>
+      <View
+        style={{
+          position: 'absolute',
+          top: '12%',
+          left: '18%',
+          width: '46%',
+          height: '34%',
+          borderRadius: size,
+          backgroundColor: shine,
+        }}
+      />
     </View>
   );
 }
@@ -608,15 +641,48 @@ const SAND_DARK = '#D2BE97';
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   menu: { gap: spacing.lg },
+  menuWide: { flexDirection: 'row', flexWrap: 'wrap' },
+  toyWide: { width: '48%', flexGrow: 1 },
   toyCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  picture: { width: 60, height: 60, borderRadius: radius.md, backgroundColor: colors.skySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  picture: {
+    width: 60,
+    height: 60,
+    borderRadius: radius.md,
+    backgroundColor: colors.skySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    overflow: 'hidden',
+  },
   pictureGroove: { position: 'absolute', left: 6, right: 6, height: 2.5, borderRadius: 2, backgroundColor: SAND_DARK },
-  pictureRing: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.skyLight, borderWidth: 2, borderColor: colors.white, alignItems: 'center', justifyContent: 'center' },
+  pictureRing: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.skyLight,
+    borderWidth: 2,
+    borderColor: colors.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pictureCore: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.apricot },
   pictureSheet: { width: 46, flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  pictureBubble: { width: 21, height: 21, borderRadius: 11, backgroundColor: colors.sky, borderWidth: 1, borderColor: colors.royal },
+  pictureBubble: {
+    width: 21,
+    height: 21,
+    borderRadius: 11,
+    backgroundColor: colors.sky,
+    borderWidth: 1,
+    borderColor: colors.royal,
+  },
   pictureArm: { position: 'absolute', width: 60, height: 60, alignItems: 'center', paddingTop: 7 },
-  pictureWeight: { width: 19, height: 19, borderRadius: 10, backgroundColor: colors.apricot, borderWidth: 3, borderColor: colors.sky },
+  pictureWeight: {
+    width: 19,
+    height: 19,
+    borderRadius: 10,
+    backgroundColor: colors.apricot,
+    borderWidth: 3,
+    borderColor: colors.sky,
+  },
   game: { gap: spacing.md, paddingBottom: spacing.xl },
   toyHeader: {
     flexDirection: 'row',

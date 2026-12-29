@@ -39,6 +39,7 @@ export function ActivityCard({ text, icon, completed, onToggle, disabled }: Prop
 
 const styles = StyleSheet.create({
   card: {
+    flexGrow: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

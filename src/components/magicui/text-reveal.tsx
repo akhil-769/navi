@@ -40,7 +40,7 @@ export const TextReveal: FC<TextRevealProps> = ({ children, className, container
       >
         <span
           className={
-            "flex flex-wrap p-5 text-[1.7rem] leading-snug"
+            "flex flex-wrap p-5 text-[1.7rem] leading-snug md:p-8 md:text-4xl md:leading-snug lg:p-10 xl:text-5xl xl:leading-snug"
           }
         >
           {words.map((word, i) => {
@@ -67,7 +67,7 @@ interface WordProps {
 const Word: FC<WordProps> = ({ children, progress, range }) => {
   const opacity = useTransform(progress, range, [0, 1])
   return (
-    <span className="xl:lg-3 relative mx-1">
+    <span className="xl:lg-3 relative mx-1 lg:mx-1.5">
       <span aria-hidden className="absolute opacity-30">{children}</span>
       <motion.span
         style={{ opacity: opacity }}

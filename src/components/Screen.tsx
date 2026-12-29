@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { colors, gradients, MAX_CONTENT, spacing } from '@/constants/theme';
+import { colors, gradients, MAX_CONTENT, MAX_WIDE, spacing } from '@/constants/theme';
+import { useWide } from '@/hooks/useAppWidth';
 
 type Props = {
   children: ReactNode;
@@ -14,6 +15,8 @@ type Props = {
   padded?: boolean;
   edges?: Edge[];
   contentStyle?: ViewStyle;
+  /** Use more of a laptop's screen (pages with columns). */
+  wide?: boolean;
   /** Avoid the keyboard (screens with text inputs). */
   keyboard?: boolean;
 };
@@ -27,10 +30,12 @@ export function Screen({
   edges = ['top'],
   contentStyle,
   keyboard = false,
+  wide = false,
 }: Props) {
+  const laptop = useWide();
   const inner = scroll ? (
     <ScrollView
-      contentContainerStyle={[styles.column, padded && styles.padded, styles.scrollContent, contentStyle]}
+      contentContainerStyle={[styles.column, padded && styles.padded, wide && laptop && styles.wide, styles.scrollContent, contentStyle]}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}>
       {children}
@@ -66,5 +71,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   column: { width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' },
   padded: { paddingHorizontal: spacing.xl, paddingTop: spacing.lg },
+  wide: { maxWidth: MAX_WIDE, paddingHorizontal: spacing.xxxl, paddingTop: spacing.xxl },
   scrollContent: { paddingBottom: spacing.xxxl, flexGrow: 1 },
 });

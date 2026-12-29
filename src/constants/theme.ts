@@ -126,8 +126,13 @@ export const shadows = {
 
 /** Widest a column of content gets on tablets and computers, so lines stay easy to read. */
 export const MAX_CONTENT = 640;
-/** Widest NaVi gets in a browser, so laptops show the same layout as phones. */
+/** Width of pages that have two columns on a laptop. */
+export const MAX_WIDE = 1120;
+/** Tablets show the phone layout at this width. From WIDE_FROM up, NaVi fills the browser window. */
 export const PHONE_WIDTH = 460;
+export const WIDE_FROM = 900;
+/** The side menu on laptops. */
+export const SIDEBAR_WIDTH = 236;
 
 /** Browsers ignore hitSlop, so small buttons there get the same extra tapping room as real, unseen space. */
 export const tapArea = (extra: number): ViewStyle => (Platform.OS === 'web' ? { padding: extra, margin: -extra } : {});

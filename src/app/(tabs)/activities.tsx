@@ -8,6 +8,7 @@ import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { LoadingState } from '@/components/StateViews';
 import { colors, radius, spacing } from '@/constants/theme';
+import { useAppWidth, useWide } from '@/hooks/useAppWidth';
 import { useActivities } from '@/providers/ActivitiesProvider';
 
 /** Today's Growth: three small suggestions a day, with progress that is saved and synced. */
@@ -15,9 +16,12 @@ export default function Activities() {
   const { status, items, completedCount, weekCompleted, pendingSync, offline, toggle } = useActivities();
   const progress = items.length ? completedCount / items.length : 0;
   const router = useRouter();
+  // Side by side only on laptops where each step has room for its words.
+  const width = useAppWidth();
+  const wide = useWide() && width >= 960;
 
   return (
-    <Screen gradient="calm">
+    <Screen gradient="calm" wide>
       <AppText variant="title">Today&apos;s Growth</AppText>
       <AppText color={colors.textMuted} style={{ marginTop: spacing.xs }}>
         A few small steps for today. No pressure, and fresh ones arrive tomorrow.
@@ -67,19 +71,24 @@ export default function Activities() {
             </View>
           )}
 
-          <View style={styles.list}>
+          <View style={[styles.list, wide && styles.listWide]}>
             {items.map((a) => (
-              <ActivityCard
-                key={a.templateId}
-                text={a.text}
-                icon={a.icon}
-                completed={a.completed}
-                onToggle={() => toggle(a.templateId)}
-              />
+              <View key={a.templateId} style={wide && styles.step}>
+                <ActivityCard
+                  text={a.text}
+                  icon={a.icon}
+                  completed={a.completed}
+                  onToggle={() => toggle(a.templateId)}
+                />
+              </View>
             ))}
           </View>
 
-          <Card tone="sky" style={{ marginTop: spacing.xl }} onPress={() => router.push('/games')} accessibilityLabel="Open calm toys">
+          <Card
+            tone="sky"
+            style={{ marginTop: spacing.xl }}
+            onPress={() => router.push('/games')}
+            accessibilityLabel="Open calm toys">
             <View style={styles.progressHeader}>
               <View style={{ flex: 1 }}>
                 <AppText variant="bodyStrong">Need a little break?</AppText>
@@ -97,9 +106,16 @@ export default function Activities() {
 }
 
 const styles = StyleSheet.create({
-  progressHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.md },
+  progressHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: spacing.md,
+  },
   track: { height: 10, borderRadius: radius.pill, backgroundColor: colors.skyLight, overflow: 'hidden' },
   fill: { height: '100%', backgroundColor: colors.royal, borderRadius: radius.pill },
+  listWide: { flexDirection: 'row', gap: spacing.lg },
+  step: { flex: 1 },
   list: { gap: spacing.md, marginTop: spacing.xl },
   syncNote: {
     flexDirection: 'row',

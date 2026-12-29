@@ -10,6 +10,13 @@
 @source '../magicui';
 
 @theme {
+  /* The laptop layout starts where the app's does: WIDE_FROM in constants/theme.ts. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 900px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1100px;
+  --breakpoint-xl: 1280px;
+
   --color-background: #fbfafc;
   --color-foreground: #0b1f4b;
   --color-primary: #0b1f4b;

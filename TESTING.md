@@ -80,6 +80,7 @@ AI secrets added), and `.env` is filled in. See README.md.
       rather**: the companion plays along, one turn at a time, and offers another round.
 - [ ] Say something sad in the middle of a game: the companion drops the game and listens.
 - [ ] On a laptop: Enter sends, Shift+Enter adds a new line.
+- [ ] On a laptop (window 900 px or wider): NaVi fills the window, with a side menu, two columns and the hands beside the login form. Narrower windows show the phone layout.
 - [ ] 🫧 Calm toys (from the chat row or the Growth tab): rake the Zen Sand Garden and place stones;
       follow a few Breathing Bubble breaths; pop a whole Bubble Wrap sheet; flick the Fidget Spinner.
 - [ ] Home shows a 😂 Joke of the Day using your name and interests (the same all day); "Another one"

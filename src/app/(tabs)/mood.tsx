@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText';
+import { Columns } from '@/components/Columns';
 import { Card } from '@/components/Card';
 import { ChoiceChips } from '@/components/ChoiceChips';
 import { HappyMeter } from '@/components/HappyMeter';
@@ -30,7 +31,7 @@ export default function Mood() {
   const [shown, setShown] = useState(PAGE);
 
   return (
-    <Screen keyboard gradient="calm">
+    <Screen keyboard gradient="calm" wide>
       <AppText variant="title">How are you feeling?</AppText>
       <AppText color={colors.textMuted} style={{ marginTop: spacing.xs }}>
         {todayEntry
@@ -46,40 +47,43 @@ export default function Mood() {
       )}
 
       {status === 'ready' && (
-        <>
-          {/* Starts from today's saved values; re-mounts (empty) when a new day begins. */}
-          <CheckInForm key={dateKey} todayEntry={todayEntry} />
+        <Columns>
+          <>
+            {/* Starts from today's saved values; re-mounts (empty) when a new day begins. */}
+            <CheckInForm key={dateKey} todayEntry={todayEntry} />
+          </>
+          <>
+            <SectionHeader title="This week" />
+            <HappyMeter summary={summary} />
 
-          <SectionHeader title="This week" />
-          <HappyMeter summary={summary} />
-
-          <SectionHeader title="Previous entries" />
-          <Card>
-            {entries.length === 0 ? (
-              <EmptyState
-                icon="journal-outline"
-                title="No entries yet"
-                message="Your check-ins and notes will appear here."
-              />
-            ) : (
-              <>
-                {entries.slice(0, shown).map((e, i) => (
-                  <View key={e.id} style={i > 0 && styles.divider}>
-                    <MoodHistoryItem entry={e} isToday={e.entryDate === dateKey} />
-                  </View>
-                ))}
-                {entries.length > shown && (
-                  <PrimaryButton
-                    title="Show more"
-                    variant="ghost"
-                    compact
-                    onPress={() => setShown((n) => n + PAGE)}
-                  />
-                )}
-              </>
-            )}
-          </Card>
-        </>
+            <SectionHeader title="Previous entries" />
+            <Card>
+              {entries.length === 0 ? (
+                <EmptyState
+                  icon="journal-outline"
+                  title="No entries yet"
+                  message="Your check-ins and notes will appear here."
+                />
+              ) : (
+                <>
+                  {entries.slice(0, shown).map((e, i) => (
+                    <View key={e.id} style={i > 0 && styles.divider}>
+                      <MoodHistoryItem entry={e} isToday={e.entryDate === dateKey} />
+                    </View>
+                  ))}
+                  {entries.length > shown && (
+                    <PrimaryButton
+                      title="Show more"
+                      variant="ghost"
+                      compact
+                      onPress={() => setShown((n) => n + PAGE)}
+                    />
+                  )}
+                </>
+              )}
+            </Card>
+          </>
+        </Columns>
       )}
     </Screen>
   );

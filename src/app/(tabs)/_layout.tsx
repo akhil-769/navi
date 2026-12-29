@@ -1,12 +1,14 @@
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/Logo';
 import { Icon, type IconName } from '@/components/Icon';
-import { useAppWidth } from '@/hooks/useAppWidth';
+import { useAppWidth, useWide } from '@/hooks/useAppWidth';
 import { useReminderSync } from '@/hooks/useReminderSync';
 import { ActivitiesProvider } from '@/providers/ActivitiesProvider';
 import { MoodProvider } from '@/providers/MoodProvider';
-import { colors, MAX_CONTENT, typography } from '@/constants/theme';
+import { colors, MAX_CONTENT, radius, SIDEBAR_WIDTH, spacing, typography } from '@/constants/theme';
 
 const TABS: { name: string; title: string; icon: IconName; iconActive: IconName }[] = [
   { name: 'home', title: 'Home', icon: 'home-outline', iconActive: 'home' },
@@ -16,9 +18,33 @@ const TABS: { name: string; title: string; icon: IconName; iconActive: IconName 
   { name: 'profile', title: 'Profile', icon: 'person-circle-outline', iconActive: 'person-circle' },
 ];
 
+/** On laptops the tabs become a side menu under the logo. */
+const sideMenu = {
+  tabBarPosition: 'left',
+  tabBarLabelPosition: 'beside-icon',
+  tabBarActiveBackgroundColor: colors.skySoft,
+  tabBarLabelStyle: { ...typography.bodyStrong, marginLeft: spacing.md },
+  tabBarItemStyle: { height: 52, borderRadius: radius.lg, marginVertical: 3, paddingHorizontal: spacing.md },
+  tabBarStyle: {
+    width: SIDEBAR_WIDTH,
+    minWidth: SIDEBAR_WIDTH,
+    paddingTop: 116,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.white,
+    borderRightWidth: 1,
+    borderRightColor: colors.border,
+  },
+  tabBarBackground: () => (
+    <View style={{ paddingTop: spacing.xxl, paddingLeft: spacing.xl }}>
+      <Logo size={56} />
+    </View>
+  ),
+} as const;
+
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const width = useAppWidth();
+  const wide = useWide();
   useReminderSync();
   // Mood and activity data are shared by several tabs, and cleared when the user logs out.
   return (
@@ -43,6 +69,7 @@ export default function TabLayout() {
           paddingBottom: 8 + insets.bottom,
         },
         tabBarHideOnKeyboard: true,
+        ...(wide ? sideMenu : null),
       }}>
       {TABS.map((t) => (
         <Tabs.Screen
