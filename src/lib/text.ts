@@ -16,3 +16,20 @@ export function withoutEmoji(text: string): string {
     .replace(/[ \t]+(?=\n|$)/g, '')
     .trim();
 }
+
+/** Most bubbles one reply is shown as. More than this reads as an article, not a chat. */
+const MAX_BUBBLES = 3;
+
+/**
+ * An AI reply the way a friend would text it: no emoji, no leftover formatting marks, and a new bubble
+ * for each separate thought (a blank line in the reply). Works on a half-written reply too.
+ */
+export function replyBubbles(text: string): string[] {
+  const plain = withoutEmoji(text)
+    .replace(/\*\*(?=\S)([^*\n]+?)\*\*/g, '$1')
+    .replace(/^#{2,6}[ \t]+/gm, '')
+    .replace(/[ \t]*—[ \t]*/g, ', ');
+  const parts = plain.split(/\n[ \t]*\n\s*/).map((p) => p.trim()).filter(Boolean);
+  if (parts.length <= MAX_BUBBLES) return parts;
+  return [...parts.slice(0, MAX_BUBBLES - 1), parts.slice(MAX_BUBBLES - 1).join('\n\n')];
+}

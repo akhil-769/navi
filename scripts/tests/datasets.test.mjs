@@ -71,7 +71,7 @@ test('still at most three examples, so the prompt stays short', () => {
 
 test('human-tone rules are in the personality', () => {
   const block = persona.personalityBlock('hi', tone);
-  for (const rule of [/one specific detail/, /tentatively/, /Mixed feelings/, /Listen before fixing/, /Don't force depth/, /own the miss/]) {
+  for (const rule of [/guess they can correct/, /mixed feelings/, /Listen before fixing/, /own it in a few words/, /never invent slang/]) {
     assert.match(block, rule);
   }
 });

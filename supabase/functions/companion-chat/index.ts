@@ -12,6 +12,8 @@
 //   AI_API_KEY   key for an OpenAI-compatible chat API (Groq, OpenRouter, etc.)
 //   AI_BASE_URL  e.g. https://api.groq.com/openai/v1
 //   AI_MODEL     a model id from your provider's model list
+//   AI_FALLBACK_MODEL  optional: a second model to use when the first is busy (on Groq this is
+//                      chosen automatically, because each Groq model has its own free limit)
 // Supabase provides SUPABASE_URL and the secret/service-role key automatically.
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -35,7 +37,11 @@ const RATE_LIMIT_PER_MINUTE = 8;
 const RATE_LIMIT_PER_DAY = 150;
 const AI_TIMEOUT_MS = 25_000; // whole reply, non-streamed
 const AI_STREAM_TIMEOUT_MS = 60_000; // whole reply, streamed
-const MAX_REPLY_TOKENS = 600;
+const CONTEXT_CHARS = 5000; // and never more than this much text, oldest dropped first
+// Room for a story or a game turn. Telugu, Hindi and other Indian scripts need about twice the tokens.
+const MAX_REPLY_TOKENS = 420;
+const MAX_REPLY_TOKENS_INDIC = 750;
+const MAX_BUSY_WAIT_MS = 6_000; // longest pause before trying again when every model is busy
 
 // Phrases that suggest possible crisis. Detection is never perfect: the system prompt above is a
 // second layer, and the app always offers the "Get help now" screen.
@@ -172,16 +178,41 @@ type ChatTurn = { role: string; content: string };
  * so it is not sent.
  */
 function modelOptions(model: string, maxTokens: number): Record<string, unknown> {
-  if (/gpt-oss/i.test(model)) return { reasoning_effort: 'low', max_tokens: maxTokens + 500 };
+  if (/gpt-oss/i.test(model)) return { reasoning_effort: 'low', max_tokens: maxTokens + 400 };
   if (/qwen-?3/i.test(model)) return { max_tokens: maxTokens + 1000 };
   return { max_tokens: maxTokens };
 }
 
-/** Starts a chat-completions request and returns once the provider has accepted it. */
+/**
+ * The models to try, in order. Free plans limit each model separately, so when the first one is busy
+ * the next can usually answer straight away.
+ */
+function modelList(baseUrl: string, model: string): string[] {
+  const chosen = Deno.env.get('AI_FALLBACK_MODEL')?.trim();
+  if (chosen) return chosen === model ? [model] : [model, chosen];
+  if (!/\bgroq\.com$/i.test(new URL(baseUrl).hostname)) return [model];
+  return [model, /gpt-oss-20b/i.test(model) ? 'openai/gpt-oss-120b' : 'openai/gpt-oss-20b'];
+}
+
+/** How long the provider asks us to wait, if it says so. */
+function retryAfterMs(res: Response): number {
+  const seconds = Number(res.headers.get('retry-after'));
+  return Number.isFinite(seconds) && seconds > 0 ? seconds * 1000 : 2000;
+}
+
+interface AIOptions {
+  maxTokens?: number;
+  temperature?: number;
+  timeoutMs?: number;
+  /** Background work: uses the second model first and never waits, so it can't slow the chat down. */
+  background?: boolean;
+}
+
+/** Starts a chat-completions request and returns once a provider model has accepted it. */
 async function startAI(
   messages: ChatTurn[],
   stream: boolean,
-  options: { maxTokens?: number; temperature?: number; timeoutMs?: number } = {},
+  options: AIOptions = {},
 ): Promise<{ res: Response; finish: () => void }> {
   const apiKey = Deno.env.get('AI_API_KEY');
   const baseUrl = (Deno.env.get('AI_BASE_URL') ?? '').replace(/\/+$/, '');
@@ -192,33 +223,63 @@ async function startAI(
   const timeout = options.timeoutMs ?? (stream ? AI_STREAM_TIMEOUT_MS : AI_TIMEOUT_MS);
   const timer = setTimeout(() => controller.abort(), timeout);
   const finish = () => clearTimeout(timer);
+  const models = modelList(baseUrl, model);
+  if (options.background) models.reverse();
   try {
-    const res = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model,
-        messages,
-        ...modelOptions(model, options.maxTokens ?? MAX_REPLY_TOKENS),
-        temperature: options.temperature ?? 0.8,
-        stream,
-      }),
-      signal: controller.signal,
-    });
-    if (!res.ok) {
-      // Log status only: never log message content.
-      console.error(`AI provider returned HTTP ${res.status}`);
-      await res.body?.cancel();
-      throw new Error(res.status === 429 ? 'provider_rate_limited' : 'provider_error');
+    let failure = 'provider_error';
+    for (let round = 0; round < 2; round++) {
+      let wait = Infinity;
+      for (const name of models) {
+        const res = await fetch(`${baseUrl}/chat/completions`, {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: name,
+            messages,
+            ...modelOptions(name, options.maxTokens ?? MAX_REPLY_TOKENS),
+            temperature: options.temperature ?? 0.8,
+            stream,
+          }),
+          signal: controller.signal,
+        });
+        if (res.ok) return { res, finish };
+        // Log status and model only: never log message content.
+        console.error(`AI provider returned HTTP ${res.status} (${name})`);
+        await res.body?.cancel();
+        if (res.status === 429) {
+          failure = 'provider_rate_limited';
+          wait = Math.min(wait, retryAfterMs(res));
+        } else if (res.status === 401 || res.status === 403) {
+          throw new Error('provider_error'); // a bad key fails for every model
+        }
+      }
+      // Everything was busy: if it frees up in a few seconds, wait for it instead of giving up.
+      if (options.background || wait > MAX_BUSY_WAIT_MS) break;
+      await new Promise((r) => setTimeout(r, wait));
     }
-    return { res, finish };
+    throw new Error(failure);
   } catch (e) {
     finish();
     throw e;
   }
 }
 
-async function callAI(messages: ChatTurn[], options?: Parameters<typeof startAI>[2]): Promise<string> {
+/** The newest messages that fit, oldest dropped first, starting with something the person said. */
+function recentContext(history: ChatTurn[]): ChatTurn[] {
+  const kept: ChatTurn[] = [];
+  let size = 0;
+  for (const m of [...history].reverse()) {
+    size += m.content.length;
+    if (kept.length >= 2 && size > CONTEXT_CHARS) break;
+    kept.unshift(m);
+  }
+  while (kept.length && kept[0].role !== 'user') kept.shift();
+  return kept;
+}
+
+const INDIC_SCRIPT = /[\u0900-\u0DFF]/;
+
+async function callAI(messages: ChatTurn[], options?: AIOptions): Promise<string> {
   const { res, finish } = await startAI(messages, false, options);
   try {
     const data = await res.json();
@@ -432,9 +493,11 @@ Deno.serve(async (req) => {
           },
         ),
       },
-      ...history,
+      ...recentContext(history),
       { role: 'user', content: message },
     ];
+    const prefersIndic = INDIC_SCRIPT.test(message) || (profile as { script_pref?: string } | null)?.script_pref === 'telugu';
+    const maxTokens = prefersIndic ? MAX_REPLY_TOKENS_INDIC : MAX_REPLY_TOKENS;
 
     // 6. Crisis-aware handling: a fixed, safe reply instead of an AI-generated one.
     const crisisHindi = CRISIS_PATTERN_HI.test(message);
@@ -445,7 +508,7 @@ Deno.serve(async (req) => {
     // sensitive messages. Nothing is saved unless the conversation itself is saved.
     const noticed: Promise<Memory[]> =
       memoryOn && !crisis && worthChecking(message)
-        ? callAI(extractionMessages(message, known), { maxTokens: 600, temperature: 0, timeoutMs: 15_000 })
+        ? callAI(extractionMessages(message, known), { maxTokens: 300, temperature: 0, timeoutMs: 15_000, background: true })
             .then((raw) => parseMemories(raw, known))
             .catch(() => [])
         : Promise.resolve([]);
@@ -505,7 +568,7 @@ Deno.serve(async (req) => {
         reply = crisisReply;
       } else {
         try {
-          reply = await callAI(aiMessages);
+          reply = await callAI(aiMessages, { maxTokens });
         } catch (e) {
           return aiFailure(e, companion);
         }
@@ -519,7 +582,7 @@ Deno.serve(async (req) => {
     let ai: { res: Response; finish: () => void } | null = null;
     if (!crisis) {
       try {
-        ai = await startAI(aiMessages, true);
+        ai = await startAI(aiMessages, true, { maxTokens });
       } catch (e) {
         return aiFailure(e, companion);
       }

@@ -7,8 +7,8 @@ each part really is: **prompting**, **retrieval**, **memory** or **model trainin
 
 | Part | File | What it is |
 |---|---|---|
-| Personality text (versioned `telugu-companion-v2`) | `supabase/functions/companion-chat/personality.ts` | Prompt |
-| Curated examples (20, from `EXAMPLE_CONVERSATIONS.md`) and their selection | same file: `EXAMPLES`, `selectExamples` | Prompt plus simple retrieval |
+| Personality text (versioned `telugu-companion-v3`) | `supabase/functions/companion-chat/personality.ts` | Prompt |
+| Curated examples (from `EXAMPLE_CONVERSATIONS.md`) and their selection | same file: `EXAMPLES`, `selectExamples` | Prompt plus simple retrieval |
 | Dataset examples (66 from `data/conversations/`, generated) | `supabase/functions/companion-chat/examples.ts` | Retrieval: only the closest 2–3 are sent |
 | Language detection (Telugu script, Tenglish, Dakhni, Hindi in Devanagari, English) and situation detection | same file: `detectLanguage`, `detectSituation` | Keyword rules (no AI) |
 | Rule against repeating openings | same file: `antiRepetition` | Prompt, built from the conversation |
@@ -56,8 +56,17 @@ The files in `data/` (from the human-tone pack; **marked synthetic, needing revi
 3. The person's **confirmed mood check-in**, if they gave one in this conversation.
 4. Background they chose to share, their life stage, and their memories (inside jokes are labelled).
 
-Only the parts that fit are sent, which keeps the prompt at about 2,800 tokens. Free Groq models
+Only the parts that fit are sent, which keeps the prompt at about 2,000 tokens. Free Groq models
 have per-minute token limits; if replies often say "very busy", choose a model with a higher limit.
+
+## Sounding like a friend, not a bot (v3)
+
+- **Reply shape:** `replyShape` in `personality.ts` looks at the conversation and adds a hint for this message: keep it to a line or two after a short message, give a real answer when they ask for help, no advice when they want to vent, and no question at all after two replies in a row that asked one. Games are left alone.
+- **Banned stock lines** ("That sounds…", "I hear you", "I'm here for you") are listed in `prompt.ts`.
+- **Bubbles:** a blank line in a reply starts a new bubble (`replyBubbles` in `src/lib/text.ts`, three at most). It is still saved as one message.
+- **Size:** the instructions went from about 2,300 to about 1,950 tokens (measured with gpt-oss-20b on the same conversations), and `scripts/tests/conversation.test.mjs` keeps them short.
+- **Busy provider:** each Groq model has its own free limit, so `index.ts` tries a second gpt-oss model when the first is busy, then waits up to 6 seconds once. Set `AI_FALLBACK_MODEL` to choose the second model yourself.
+- **Checked with:** a handful of conversations on gpt-oss-20b run locally, old and new side by side. That is a small check by eye, not proof of improvement: use the comparison below for that.
 
 ## Tuning without touching app logic
 

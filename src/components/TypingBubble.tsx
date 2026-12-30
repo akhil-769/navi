@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, View } from 'react-native';
 
-import { AppText } from '@/components/AppText';
+import { CHAT_AVATAR } from '@/components/ChatBubble';
+import { CompanionAvatar } from '@/components/CompanionAvatar';
 import { colors, radius, spacing } from '@/constants/theme';
 
 /** Three gently pulsing dots in a reply bubble, shown until the first words of a reply arrive. */
@@ -31,30 +32,26 @@ export function TypingBubble({ name }: { name: string }) {
 
   return (
     <View style={styles.row} accessibilityLiveRegion="polite">
-      <View style={styles.bubble} accessibilityLabel={`${name} is thinking`}>
+      <CompanionAvatar name={name} size={CHAT_AVATAR} />
+      <View style={styles.bubble} accessible accessibilityLabel={`${name} is writing`}>
         {dots.map((v, i) => (
           <Animated.View key={i} style={[styles.dot, { opacity: v }]} />
         ))}
       </View>
-      <AppText variant="caption" color={colors.textMuted}>
-        {name} is thinking…
-      </AppText>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginVertical: spacing.sm - 2 },
   bubble: {
     flexDirection: 'row',
     gap: 5,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md + 2,
     borderRadius: radius.lg,
-    borderBottomLeftRadius: radius.sm,
+    borderBottomLeftRadius: spacing.xs + 2,
     backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.sky },
 });

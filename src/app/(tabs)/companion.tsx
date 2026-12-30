@@ -29,6 +29,7 @@ import { config } from '@/constants/config';
 import { CHAT_ACTIVITIES, DEFAULT_COMPANION_NAME, STYLE_CAPTION } from '@/constants/content';
 import { colors, gradients, MIN_TOUCH, radius, spacing, tapArea, typography } from '@/constants/theme';
 import { useVoiceCheckIn } from '@/hooks/useVoiceCheckIn';
+import { needsTimeMark, timeMark } from '@/lib/chatTime';
 import { friendlyError } from '@/lib/errors';
 import { listeningLanguage } from '@/lib/voice';
 import { useSession } from '@/providers/SessionProvider';
@@ -271,9 +272,15 @@ export default function Companion() {
             ref={listRef}
             data={messages}
             keyExtractor={(m) => m.id}
-            renderItem={({ item }) => (
+            renderItem={({ item, index }) => (
               <>
+                {needsTimeMark(messages[index - 1]?.createdAt, item.createdAt) && (
+                  <AppText variant="caption" color={colors.textFaint} center style={styles.timeMark}>
+                    {timeMark(item.createdAt)}
+                  </AppText>
+                )}
                 <ChatBubble
+                  companion={companion}
                   message={item}
                   onRetry={() => send(item.content, item.id)}
                   onReport={item.role === 'assistant' && !item.status ? () => setReportingId(item.id) : undefined}
@@ -307,6 +314,7 @@ export default function Companion() {
               <>
                 {sending && !!streamingText && (
                   <ChatBubble
+                    companion={companion}
                     message={{ id: 'streaming', role: 'assistant', content: streamingText, createdAt: new Date().toISOString() }}
                   />
                 )}
@@ -539,5 +547,6 @@ const styles = StyleSheet.create({
   },
   activityPressed: { backgroundColor: colors.skyLight, transform: [{ scale: 0.96 }] },
   limit: { marginHorizontal: spacing.xl, marginTop: spacing.xs },
+  timeMark: { marginTop: spacing.md, marginBottom: spacing.xs },
   note: { marginVertical: spacing.sm, marginHorizontal: spacing.xl },
 });

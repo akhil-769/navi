@@ -189,5 +189,5 @@ test('before/after: personality is the only difference when switched off', () =>
   });
   assert.ok(!before.includes('Personality (') && after.includes(`Personality (${persona.PERSONALITY_VERSION})`));
   assert.ok(!before.includes('{{') && !after.includes('{{'));
-  assert.ok(after.includes('Never claim to be human') && after.includes('Tele-MANAS'), 'safety kept');
+  assert.ok(after.includes('never claim a body, a past or a day of your own') && after.includes('Tele-MANAS'), 'safety kept');
 });
